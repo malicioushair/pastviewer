@@ -14,6 +14,7 @@ add_executable(PastViewerTests
     ${CMAKE_SOURCE_DIR}/src/App/Analytics/platform/mac/DeviceInfo.cpp
     DirectionUtilsTest.cpp
     PositionPathFilterTest.cpp
+    PastVuUrlsTest.cpp
     FileHashTest.cpp
     MultiImageTourStopTest.cpp
     TourDraftPublishingTest.cpp
@@ -39,6 +40,7 @@ add_executable(PastViewerTests
     ${CMAKE_SOURCE_DIR}/src/App/Models/ClusterModel.cpp
     ${CMAKE_SOURCE_DIR}/src/App/Models/ScreenObjectsModel.cpp
     ${CMAKE_SOURCE_DIR}/src/App/Models/BaseModel.cpp
+    ${CMAKE_SOURCE_DIR}/src/App/Utils/PastVuUrls.cpp
     ${CMAKE_SOURCE_DIR}/src/App/Controllers/ModelController/PhotoProximityTracker.cpp
     ${CMAKE_SOURCE_DIR}/src/App/Controllers/ModelController/PhotoNotificationCoordinator.cpp
     ${CMAKE_SOURCE_DIR}/src/App/Controllers/GuiController/PhotoNotificationPresenter.cpp

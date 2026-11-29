@@ -9,8 +9,6 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPointer>
-#include <QUrl>
-#include <QUrlQuery>
 #include <QVariant>
 
 #include <algorithm>
@@ -22,6 +20,7 @@
 #include "glog/logging.h"
 
 #include "App/Utils/DirectionUtils.h"
+#include "App/Utils/PastVuUrls.h"
 
 namespace {
 
@@ -56,7 +55,6 @@ struct BaseModel::Impl
     QPointer<QNetworkReply> activeReply;
     Items items { &Item::cid };
     QGeoPositionInfoSource * positionSource;
-    QUrl url { "https://pastvu.com/api2" };
     int zoomLevel;
     quint64 requestNumber { 0 };
     QGeoRectangle lastKnownViewport {};
@@ -76,24 +74,7 @@ BaseModel::BaseModel(QGeoPositionInfoSource * positionSource, QObject * parent)
 
         emit LoadingItems();
         m_impl->lastKnownViewport = viewport;
-        const auto paramsJson = QString(R"({"z":17,"geometry":{"type":"Polygon","coordinates":[[[%1,%2],[%3,%4],[%5,%6],[%7,%8],[%9,%10]]]},"localWork":1})")
-                                    .arg(QString::number(viewport.topLeft().longitude(), 'f', 15))
-                                    .arg(QString::number(viewport.topLeft().latitude(), 'f', 15))
-                                    .arg(QString::number(viewport.bottomLeft().longitude(), 'f', 15))
-                                    .arg(QString::number(viewport.bottomLeft().latitude(), 'f', 15))
-                                    .arg(QString::number(viewport.bottomRight().longitude(), 'f', 15))
-                                    .arg(QString::number(viewport.bottomRight().latitude(), 'f', 15))
-                                    .arg(QString::number(viewport.topRight().longitude(), 'f', 15))
-                                    .arg(QString::number(viewport.topRight().latitude(), 'f', 15))
-                                    .arg(QString::number(viewport.topLeft().longitude(), 'f', 15))
-                                    .arg(QString::number(viewport.topLeft().latitude(), 'f', 15));
-
-        QUrlQuery query;
-        query.addQueryItem("method", "photo.getByBounds");
-        query.addQueryItem("params", paramsJson);
-        m_impl->url.setQuery(query);
-
-        QNetworkRequest request(m_impl->url);
+        QNetworkRequest request(PastVuUrls::GetPhotosByBoundsRequest(viewport));
         auto * reply = m_impl->networkManager->get(request);
         reply->setProperty("requestNumber", ++m_impl->requestNumber);
         m_impl->activeReply = reply;
@@ -125,8 +106,6 @@ QVariant BaseModel::data(const QModelIndex & index, int role) const
     if (index.row() < 0 || index.row() >= static_cast<int>(m_impl->items.Size()))
         return assert(false && "Invalid index"), QVariant();
 
-    static constexpr auto fullSizeImageUrl = "https://pastvu.com/_p/a/";
-    static constexpr auto thumbnailUrl = "https://pastvu.com/_p/h/";
     const auto item = m_impl->items.At(index.row());
     switch (role)
     {
@@ -137,9 +116,9 @@ QVariant BaseModel::data(const QModelIndex & index, int role) const
         case Roles::Title:
             return item.title;
         case Roles::Photo:
-            return fullSizeImageUrl + item.file;
+            return PastVuUrls::OriginalImage(item.file);
         case Roles::Thumbnail:
-            return thumbnailUrl + item.file;
+            return PastVuUrls::ThumbnailImage(item.file);
         case Roles::Bearing:
             return item.bearing;
         case Roles::Year:
