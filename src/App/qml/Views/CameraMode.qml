@@ -29,6 +29,26 @@ BasePage {
     property double thumbnailScale: 0.2
     property bool savedInThisVisit: false
 
+    QtObject {
+        id: metrics
+
+        readonly property int navigationHeight: 48
+        readonly property int brandIconSize: 14
+        readonly property int contentSpacing: 8
+        readonly property int badgeHorizontalPadding: 20
+        readonly property int badgeVerticalPadding: 8
+        readonly property int controlMargin: 12
+        readonly property int shutterSize: 72
+        readonly property int shutterInnerInset: 12
+        readonly property int thumbnailAnimationDuration: 450
+        readonly property int thumbnailImageMargin: 3
+        readonly property int busyIndicatorSize: 80
+        readonly property int shareBadgeSize: 28
+        readonly property int shareIconLeftMargin: 5
+        readonly property int shareIconVerticalMargin: 6
+        readonly property int shareIconRightMargin: 7
+    }
+
     StackView.onDeactivated: {
         if (rootID.savedInThisVisit)
             GuiController.NotifyCameraModeLeft()
@@ -50,6 +70,10 @@ BasePage {
         thumbnailShrinkAnimationID.restart()
     }
 
+    MediaDevices {
+        id: mediaDevicesID
+    }
+
     CaptureSession {
         id: captureSessionID
 
@@ -61,68 +85,147 @@ BasePage {
         videoOutput: videoOutputID
     }
 
-    header: Header {
-        label.text: qsTr("Back")
+    header: ToolBar {
         visible: !rootID.controlsHidden
-    }
+        implicitHeight: brandRowID.implicitHeight + metrics.navigationHeight
 
-    footer: Footer {
-        text: "PastViewer"
+        background: Rectangle { color: Colors.bg }
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 0
+
+            Row {
+                id: brandRowID
+
+                Layout.alignment: Qt.AlignHCenter
+                spacing: metrics.contentSpacing
+
+                Image {
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    width: metrics.brandIconSize
+                    height: metrics.brandIconSize
+                    source: "qrc:/branding/AppIcon1024x1024.png"
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                }
+
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    text: "PastViewer"
+                    color: "#123b38"
+                    font.pixelSize: 12
+                    font.bold: true
+                }
+            }
+
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: metrics.navigationHeight
+
+                ToolButton {
+                    Accessible.name: "Back"
+                    anchors {
+                        left: parent.left
+                        verticalCenter: parent.verticalCenter
+                    }
+
+                    width: metrics.navigationHeight
+                    text: "←"
+                    font.pixelSize: 24
+                    onClicked: rootID.goBack()
+                    contentItem: Text {
+                        text: parent.text
+                        font: parent.font
+                        color: Colors.text
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Item {}
+                }
+
+                Label {
+                    anchors.centerIn: parent
+
+                    width: Math.max(0, parent.width - 112)
+                    text: rootID.title
+                    color: Colors.text
+                    font.pixelSize: 16
+                    font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                }
+            }
+        }
     }
 
     ColumnLayout {
+        id: imagesViewID
+
         anchors {
             left: parent.left
             right: parent.right
             top: parent.top
-            margins: 10
+            bottom: parent.bottom
+            margins: 12
+            topMargin: 22
         }
+        spacing: metrics.contentSpacing
 
-        spacing: 0
-
-        Text {
+        Item {
             Layout.fillWidth: true
+            Layout.minimumHeight: 0
+            Layout.preferredHeight: imageID.sourceSize.width > 0 && imageID.sourceSize.height > 0
+                    ? Math.min((imagesViewID.height - imagesViewID.spacing) / 2, width * imageID.sourceSize.height / imageID.sourceSize.width)
+                    : (imagesViewID.height - imagesViewID.spacing) / 2
 
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-            text: rootID.title
-            font {
-                bold: true
-                pixelSize: 16
+            Image {
+                id: imageID
+
+                anchors.fill: parent
+
+                source: rootID.imageSource
+                asynchronous: true
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+                visible: status === Image.Ready
             }
-        }
 
-        Image {
-            id: imageID
+            StyledBusyIndicator {
+                anchors.centerIn: parent
+                visible: imageID.status !== Image.Ready
+            }
 
-            Layout.fillWidth: true
-            Layout.maximumHeight: 250
+            Rectangle {
+                anchors {
+                    left: parent.left
+                    top: parent.top
+                }
 
-            source: rootID.imageSource
-            asynchronous: true
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-            antialiasing: true
-            visible: status === Image.Ready
-        }
+                radius: height / 2
+                color: Colors.accent
+                width: thenLabelID.implicitWidth + metrics.badgeHorizontalPadding
+                height: thenLabelID.implicitHeight + metrics.badgeVerticalPadding
 
-        StyledBusyIndicator {
-            visible: imageID.status !== Image.Ready
-        }
+                Text {
+                    id: thenLabelID
 
-        Text {
-            Layout.fillWidth: true
-
-            text: rootID.year
-            horizontalAlignment: Text.AlignRight
+                    anchors.centerIn: parent
+                    text: qsTr("Then · %1").arg(rootID.year)
+                    color: "white"
+                    font.bold: true
+                }
+            }
         }
 
         Rectangle {
             id: videoContainerID
 
             Layout.fillWidth: true
-            Layout.preferredHeight: 200
-            Layout.topMargin: 15
+            Layout.fillHeight: true
+            Layout.minimumHeight: 80
 
             color: "black"
             clip: true
@@ -133,13 +236,157 @@ BasePage {
                 anchors.fill: parent
                 fillMode: VideoOutput.PreserveAspectCrop
             }
+
+            Rectangle {
+                anchors {
+                    left: parent.left
+                    top: parent.top
+                    margins: 8
+                }
+
+                radius: height / 2
+                color: Colors.accent
+                width: nowLabelID.implicitWidth + metrics.badgeHorizontalPadding
+                height: nowLabelID.implicitHeight + metrics.badgeVerticalPadding
+
+                Text {
+                    id: nowLabelID
+                    anchors.centerIn: parent
+                    text: qsTr("Now")
+                    color: "white"
+                    font.bold: true
+                }
+            }
+
+            PinchHandler {
+                target: null
+                enabled: cameraID.active && !rootID.controlsHidden
+                onScaleChanged: (delta) => {
+                    cameraID.zoomFactor = Math.max(cameraID.minimumZoomFactor,
+                        Math.min(cameraID.maximumZoomFactor, cameraID.zoomFactor * delta))
+                }
+            }
+
+            Label {
+                anchors {
+                    left: parent.left
+                    leftMargin: metrics.controlMargin
+                    verticalCenter: captureButtonID.verticalCenter
+                }
+
+                visible: !rootID.controlsHidden
+                padding: 8
+                color: "white"
+                text: qsTr("%1×").arg(cameraID.zoomFactor.toFixed(1))
+                background: Rectangle { color: Colors.seeThroughBlack; radius: 12 }
+            }
+
+            Button {
+                anchors {
+                    right: parent.right
+                    rightMargin: metrics.controlMargin
+                    verticalCenter: captureButtonID.verticalCenter
+                }
+
+                visible: GuiController.cameraDiagnosticsEnabled && !rootID.controlsHidden && !rootID.thumbnailVisible
+                text: qsTr("Camera info")
+                onClicked: cameraInfoID.open()
+            }
+
+            Rectangle {
+                id: captureButtonID
+
+                anchors {
+                    bottom: parent.bottom
+                    horizontalCenter: parent.horizontalCenter
+                    bottomMargin: metrics.controlMargin
+                }
+
+                width: metrics.shutterSize
+                height: metrics.shutterSize
+                radius: width / 2
+                visible: !rootID.controlsHidden
+                color: "transparent"
+                border.color: "white"
+                border.width: 4
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width - metrics.shutterInnerInset
+                    height: parent.height - metrics.shutterInnerInset
+                    radius: width / 2
+                    color: "white"
+                    opacity: 0.45
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        rootID.triggerShutterEffect()
+
+                        // Take screenshot of the app window
+                        // Access the ApplicationWindow through the StackView's parent hierarchy
+                        let window = rootID.StackView.view
+                        while (window && window.parent) {
+                            window = window.parent
+                        }
+
+                        rootID.controlsHidden = true
+                        if (!window) {
+                            console.error("Could not find window to capture")
+                            rootID.controlsHidden = false
+                        } else {
+                            window.grabToImage((result) => {
+                                const savedImageUrl = GuiController.SaveImage(result)
+                                if (savedImageUrl.length > 0) {
+                                    rootID.savedInThisVisit = true
+                                    rootID.animateThumbnail(savedImageUrl)
+                                } else {
+                                    rootID.controlsHidden = false
+                                }
+                            })
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: cameraInfoID
+        anchors.centerIn: parent
+        width: Math.min(rootID.width - 24, 500)
+        height: Math.min(rootID.height - 24, 400)
+        modal: true
+        title: qsTr("Camera info")
+        standardButtons: Dialog.Close
+
+        onOpened: {
+            const format = cameraID.cameraFormat
+            const size = format.resolution
+            let lines = [qsTr("Selected format: %1×%2, up to %3 fps")
+                .arg(size.width).arg(size.height).arg(format.maxFrameRate.toFixed(1)),
+                qsTr("Available cameras:")]
+            const devices = mediaDevicesID.videoInputs
+            for (let i = 0; i < devices.length; ++i) {
+                const device = devices[i]
+                lines.push(device.description + " | ID: " + device.id.toString())
+            }
+            lines.push(GuiController.GetCameraDiagnostics(cameraID.cameraDevice.id.toString()))
+            cameraInfoTextID.text = lines.join("\n")
         }
 
-        Text {
-            Layout.fillWidth: true
+        ScrollView {
+            anchors.fill: parent
+            clip: true
+            contentWidth: availableWidth
 
-            text: qsTr("Now")
-            horizontalAlignment: Text.AlignRight
+            TextArea {
+                id: cameraInfoTextID
+                readOnly: true
+                selectByMouse: true
+                wrapMode: TextEdit.WrapAnywhere
+            }
         }
     }
 
@@ -188,8 +435,10 @@ BasePage {
         Image {
             id: thumbnailImageID
 
-            anchors.fill: parent
-            anchors.margins: parent.radius > 0 ? 3 : 0
+            anchors {
+                fill: parent
+                margins: parent.radius > 0 ? metrics.thumbnailImageMargin : 0
+            }
             source: rootID.thumbnailSource
             asynchronous: true
             fillMode: Image.PreserveAspectCrop
@@ -199,7 +448,7 @@ BasePage {
 
         StyledBusyIndicator {
             anchors.centerIn: parent
-            implicitWidth: 80
+            implicitWidth: metrics.busyIndicatorSize
             implicitHeight: implicitWidth
             visible: thumbnailImageID.status !== thumbnailImageID
         }
@@ -212,7 +461,7 @@ BasePage {
             target: thumbnailAnimationID
             property: "x"
             to: thumbnailButtonID.x
-            duration: 450
+            duration: metrics.thumbnailAnimationDuration
             easing.type: Easing.OutCubic
         }
 
@@ -220,7 +469,7 @@ BasePage {
             target: thumbnailAnimationID
             property: "y"
             to: thumbnailButtonID.y
-            duration: 450
+            duration: metrics.thumbnailAnimationDuration
             easing.type: Easing.OutCubic
         }
 
@@ -228,7 +477,7 @@ BasePage {
             target: thumbnailAnimationID
             property: "width"
             to: rootID.width * rootID.thumbnailScale
-            duration: 450
+            duration: metrics.thumbnailAnimationDuration
             easing.type: Easing.OutCubic
         }
 
@@ -236,7 +485,7 @@ BasePage {
             target: thumbnailAnimationID
             property: "height"
             to: rootID.height * rootID.thumbnailScale
-            duration: 450
+            duration: metrics.thumbnailAnimationDuration
             easing.type: Easing.OutCubic
         }
 
@@ -244,7 +493,7 @@ BasePage {
             target: thumbnailAnimationID
             property: "radius"
             to: thumbnailButtonID.radius
-            duration: 450
+            duration: metrics.thumbnailAnimationDuration
             easing.type: Easing.OutCubic
         }
 
@@ -279,8 +528,10 @@ BasePage {
         Image {
             id: thumbnailButtonImageID
 
-            anchors.fill: parent
-            anchors.margins: 3
+            anchors {
+                fill: parent
+                margins: metrics.thumbnailImageMargin
+            }
             source: rootID.thumbnailSource
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
@@ -290,7 +541,7 @@ BasePage {
 
         StyledBusyIndicator {
             anchors.centerIn: parent
-            implicitWidth: 80
+            implicitWidth: metrics.busyIndicatorSize
             implicitHeight: implicitWidth
             visible: thumbnailButtonImageID.status !== Image.Ready
         }
@@ -304,8 +555,8 @@ BasePage {
                 margins: 6
             }
 
-            width: 28
-            height: 28
+            width: metrics.shareBadgeSize
+            height: metrics.shareBadgeSize
             radius: width / 4
             color: Colors.toolbar
             opacity: 0.92
@@ -319,10 +570,10 @@ BasePage {
 
                 anchors {
                     fill: parent
-                    leftMargin: 5
-                    topMargin: 6
-                    rightMargin: 7
-                    bottomMargin: 6
+                    leftMargin: metrics.shareIconLeftMargin
+                    topMargin: metrics.shareIconVerticalMargin
+                    rightMargin: metrics.shareIconRightMargin
+                    bottomMargin: metrics.shareIconVerticalMargin
                 }
                 source: "../resources/share.png"
                 fillMode: Image.PreserveAspectFit
@@ -332,10 +583,10 @@ BasePage {
             StyledBusyIndicator {
                 anchors {
                     fill: parent
-                    leftMargin: 5
-                    topMargin: 6
-                    rightMargin: 7
-                    bottomMargin: 6
+                    leftMargin: metrics.shareIconLeftMargin
+                    topMargin: metrics.shareIconVerticalMargin
+                    rightMargin: metrics.shareIconRightMargin
+                    bottomMargin: metrics.shareIconVerticalMargin
                 }
                 visible: shareBadgeImageID.status !== Image.Ready
             }
@@ -347,60 +598,5 @@ BasePage {
         }
     }
 
-    Rectangle {
-        id: captureButtonID
 
-        anchors {
-            bottom: parent.bottom
-            horizontalCenter: parent.horizontalCenter
-            bottomMargin: 20
-        }
-
-        width: 72
-        height: 72
-        radius: width / 2
-        visible: !rootID.controlsHidden
-        color: "transparent"
-        border.color: "white"
-        border.width: 4
-
-        Rectangle {
-            anchors.centerIn: parent
-            width: parent.width - 12
-            height: parent.height - 12
-            radius: width / 2
-            color: "white"
-            opacity: 0.5
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {
-                rootID.triggerShutterEffect()
-
-                // Take screenshot of the app window
-                // Access the ApplicationWindow through the StackView's parent hierarchy
-                let window = rootID.StackView.view
-                while (window && window.parent) {
-                    window = window.parent
-                }
-
-                rootID.controlsHidden = true
-                if (!window) {
-                    console.error("Could not find window to capture")
-                    rootID.controlsHidden = false
-                } else {
-                    window.grabToImage((result) => {
-                        const savedImageUrl = GuiController.SaveImage(result)
-                        if (savedImageUrl.length > 0) {
-                            rootID.savedInThisVisit = true
-                            rootID.animateThumbnail(savedImageUrl)
-                        } else {
-                            rootID.controlsHidden = false
-                        }
-                    })
-                }
-            }
-        }
-    }
 }

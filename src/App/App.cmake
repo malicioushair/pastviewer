@@ -113,6 +113,7 @@ if (NOT DEFINED CACHE{SENTRY_DSN})
 endif()
 target_compile_definitions(${PROJECT_NAME} PRIVATE API_KEY="${OSM_API_KEY}") # pass API key via -D in cmake
 target_compile_definitions(${PROJECT_NAME} PRIVATE SENTRY_DSN="${SENTRY_DSN}") # pass SENTRY DSN key via -D in cmake
+target_compile_definitions(${PROJECT_NAME} PRIVATE ENABLE_CAMERA_DIAGNOSTICS=$<BOOL:${ENABLE_CAMERA_DIAGNOSTICS}>)
 target_compile_definitions(${PROJECT_NAME} PRIVATE VERSION_MAJOR="${CMAKE_PROJECT_VERSION_MAJOR}")
 target_compile_definitions(${PROJECT_NAME} PRIVATE VERSION_MINOR="${CMAKE_PROJECT_VERSION_MINOR}")
 target_compile_definitions(${PROJECT_NAME} PRIVATE VERSION_PATCH="${CMAKE_PROJECT_VERSION_PATCH}")
@@ -249,6 +250,12 @@ qt_add_resources(${PROJECT_NAME} "legal_texts"
     PREFIX "/legal"
     BASE "${CMAKE_SOURCE_DIR}/resources/legalTexts"
     FILES ${_pastviewer_legal_texts}
+)
+
+qt_add_resources(${PROJECT_NAME} "branding"
+    PREFIX "/branding"
+    BASE "${CMAKE_SOURCE_DIR}/resources/ios/Assets.xcassets/AppIcon.appiconset"
+    FILES "${CMAKE_SOURCE_DIR}/resources/ios/Assets.xcassets/AppIcon.appiconset/AppIcon1024x1024.png"
 )
 
 list(REMOVE_ITEM REL_QML "src/App/qml/Helpers/Colors.qml")
