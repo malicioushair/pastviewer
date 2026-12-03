@@ -100,6 +100,7 @@ ToolBar {
                 Layout.fillHeight: true
                 Layout.preferredHeight: 80
                 Layout.preferredWidth: 72
+                Layout.topMargin: 10
 
                 source: "../../resources/postage-stamp.png"
                 fillMode: Image.PreserveAspectFit

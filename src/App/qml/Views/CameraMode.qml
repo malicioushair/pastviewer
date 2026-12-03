@@ -34,7 +34,7 @@ BasePage {
 
         readonly property int navigationHeight: 48
         readonly property int brandIconSize: 14
-        readonly property int contentSpacing: 8
+        readonly property int contentSpacing: 18
         readonly property int badgeHorizontalPadding: 20
         readonly property int badgeVerticalPadding: 8
         readonly property int controlMargin: 12
@@ -106,15 +106,45 @@ BasePage {
                     : (imagesViewID.height - imagesViewID.spacing) / 2
 
             FramedImage {
-                id: imageID
-
                 anchors.fill: parent
+                frameForContent: true
+                frameEnabled: imageID.status === Image.Ready
 
-                source: rootID.imageSource
-                asynchronous: true
-                fillMode: Image.PreserveAspectFit
-                smooth: true
-                visible: status === Image.Ready
+                Flickable {
+                    id: photoViewportID
+
+                    anchors.fill: parent
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    contentWidth: imageID.width
+                    contentHeight: imageID.height
+                    interactive: contentWidth > width || contentHeight > height
+
+                    function centerImage() {
+                        contentX = Math.max(0, (contentWidth - width) / 2)
+                        contentY = Math.max(0, (contentHeight - height) / 2)
+                    }
+
+                    onWidthChanged: Qt.callLater(centerImage)
+                    onHeightChanged: Qt.callLater(centerImage)
+                    onContentWidthChanged: Qt.callLater(centerImage)
+                    onContentHeightChanged: Qt.callLater(centerImage)
+
+                    Image {
+                        id: imageID
+
+                        readonly property real imageScale: sourceSize.width > 0 && sourceSize.height > 0
+                                ? Math.max(photoViewportID.width / sourceSize.width, photoViewportID.height / sourceSize.height)
+                                : 0
+
+                        width: sourceSize.width * imageScale
+                        height: sourceSize.height * imageScale
+                        source: rootID.imageSource
+                        asynchronous: true
+                        smooth: true
+                        visible: status === Image.Ready
+                    }
+                }
             }
 
             StyledBusyIndicator {
