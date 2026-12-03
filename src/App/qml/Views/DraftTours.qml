@@ -37,13 +37,6 @@ BasePage {
         onAccepted: TourController.BackupDraft(draftId, selectedFile)
     }
 
-    header: Header {
-        label.font {
-            bold: true
-            pixelSize: 16
-        }
-    }
-
     ColumnLayout {
         anchors.fill: parent
 

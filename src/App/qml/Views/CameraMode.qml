@@ -30,16 +30,6 @@ BasePage {
     property double thumbnailScale: 0.2
     property bool savedInThisVisit: false
 
-    QtObject {
-        id: postcard
-        readonly property color ink: "#843c28"
-        readonly property color text: "#493722"
-        readonly property color paper: "#f7e4c6"
-        readonly property color frame: "#ad7950"
-        readonly property color corner: "#796039"
-        readonly property color cornerEdge: "#e2c792"
-    }
-
     component PhotoCorners: Item {
         Repeater {
             model: 4
@@ -54,8 +44,8 @@ BasePage {
                 rotation: index * 90
 
                 ShapePath {
-                    fillColor: postcard.corner
-                    strokeColor: postcard.cornerEdge
+                    fillColor: Colors.postcardCorner
+                    strokeColor: Colors.postcardCornerEdge
                     strokeWidth: 1.5
                     startX: 1; startY: 18
                     PathLine { x: 1; y: 1 }
@@ -164,7 +154,7 @@ BasePage {
                 width: imageID.paintedWidth
                 height: imageID.paintedHeight
                 color: "transparent"
-                border.color: postcard.frame
+                border.color: Colors.postcardFrame
                 border.width: 1
                 visible: imageID.status === Image.Ready
                 PhotoCorners { anchors.fill: parent }
@@ -178,7 +168,7 @@ BasePage {
 
                 anchors.margins: 8
                 radius: 2
-                color: postcard.ink
+                color: Colors.postcardInk
                 width: thenLabelID.implicitWidth + metrics.badgeHorizontalPadding
                 height: thenLabelID.implicitHeight + metrics.badgeVerticalPadding
 
@@ -187,7 +177,7 @@ BasePage {
 
                     anchors.centerIn: parent
                     text: qsTr("Then · %1").arg(rootID.year)
-                    color: postcard.paper
+                    color: Colors.postcardPaper
                     font.family: rootID.postcardSerifFamily
                     font.bold: true
                 }
@@ -219,7 +209,7 @@ BasePage {
                 }
 
                 radius: 2
-                color: postcard.ink
+                color: Colors.postcardInk
                 width: nowLabelID.implicitWidth + metrics.badgeHorizontalPadding
                 height: nowLabelID.implicitHeight + metrics.badgeVerticalPadding
 
@@ -227,7 +217,7 @@ BasePage {
                     id: nowLabelID
                     anchors.centerIn: parent
                     text: qsTr("Now")
-                    color: postcard.paper
+                    color: Colors.postcardPaper
                     font.family: rootID.postcardSerifFamily
                     font.bold: true
                 }
@@ -236,7 +226,7 @@ BasePage {
             Rectangle {
                 anchors.fill: parent
                 color: "transparent"
-                border.color: postcard.frame
+                border.color: Colors.postcardFrame
                 border.width: 1
                 z: 2
                 PhotoCorners { anchors.fill: parent }
@@ -260,7 +250,7 @@ BasePage {
 
                 visible: !rootID.controlsHidden
                 padding: 8
-                color: postcard.paper
+                color: Colors.postcardPaper
                 text: qsTr("%1×").arg(cameraID.zoomFactor.toFixed(1))
                 background: Rectangle { color: Colors.seeThroughBlack; radius: 12 }
             }
@@ -291,7 +281,7 @@ BasePage {
                 radius: width / 2
                 visible: !rootID.controlsHidden
                 color: "transparent"
-                border.color: postcard.paper
+                border.color: Colors.postcardPaper
                 border.width: 3
 
                 Rectangle {
@@ -299,8 +289,8 @@ BasePage {
                     width: parent.width - metrics.shutterInnerInset
                     height: parent.height - metrics.shutterInnerInset
                     radius: width / 2
-                    color: postcard.ink
-                    border.color: postcard.paper
+                    color: Colors.postcardInk
+                    border.color: Colors.postcardPaper
                     border.width: 2
                 }
 
@@ -309,7 +299,7 @@ BasePage {
                     width: parent.width - 20
                     height: width
                     radius: width / 2
-                    color: postcard.paper
+                    color: Colors.postcardPaper
                 }
 
                 MouseArea {

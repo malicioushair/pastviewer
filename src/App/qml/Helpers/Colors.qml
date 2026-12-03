@@ -24,4 +24,12 @@ QtObject {
     readonly property color disabledBtnText: "#817B71"
     readonly property color disabledBtnBorder: "#B7B2A7"
     readonly property color tourLanguage: "#E8D5B8"
+    readonly property color purchasedTour: "#526c35"
+    readonly property color postcardInk: "#843c28"
+    readonly property color postcardText: "#493722"
+    readonly property color postcardPaper: "#f7e4c6"
+    readonly property color postcardPaperDark: "#ecd1a8"
+    readonly property color postcardFrame: "#ad7950"
+    readonly property color postcardCorner: "#796039"
+    readonly property color postcardCornerEdge: "#e2c792"
 }

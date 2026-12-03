@@ -14,8 +14,8 @@ ToolBar {
     property bool controlsHidden: false
     property string logoFontFamily: "serif"
     property string titleFontFamily: "serif"
-    property color postcardInk: "#843c28"
-    property color postcardText: "#493722"
+    property color postcardInk: Colors.postcardInk
+    property color postcardText: Colors.postcardText
     property int navigationHeight: 48
 
     signal backRequested()

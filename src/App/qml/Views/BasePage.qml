@@ -46,8 +46,8 @@ Page {
 
     background: Rectangle {
         gradient: Gradient {
-            GradientStop { position: 0; color: "#f7e4c6" }
-            GradientStop { position: 1; color: "#ecd1a8" }
+            GradientStop { position: 0; color: Colors.postcardPaper }
+            GradientStop { position: 1; color: Colors.postcardPaperDark }
         }
 
         Image {

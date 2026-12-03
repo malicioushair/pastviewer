@@ -3,7 +3,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 
-import Colors
 import "../GuiItems"
 import "Helpers"
 
@@ -27,12 +26,6 @@ BasePage {
 
     title: qsTr("Tour Description")
 
-    header: Header {
-        label.font {
-            bold: true
-            pixelSize: 16
-        }
-    }
     ColumnLayout {
         anchors {
             fill: parent

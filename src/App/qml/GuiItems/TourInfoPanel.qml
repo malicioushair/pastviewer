@@ -12,7 +12,7 @@ import Colors
 
 import TourController
 
-Rectangle {
+Item {
     id: rootID
 
     required property int mode
@@ -26,9 +26,6 @@ Rectangle {
 
     Layout.fillWidth: true
     Layout.preferredHeight: 210
-
-    radius: 16
-    color: Colors.bg
 
     ColumnLayout {
         anchors.fill: parent

@@ -23,13 +23,6 @@ BasePage {
 
     title: qsTr("Stop Details")
 
-    header: Header {
-        label.font {
-            bold: true
-            pixelSize: 16
-        }
-    }
-
     ColumnLayout {
         anchors {
             fill: parent
