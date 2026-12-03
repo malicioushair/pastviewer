@@ -291,6 +291,11 @@ ApplicationWindow {
         anchors.fill: parent
         focus: true
 
+        Keys.onBackPressed: (event) => {
+            if (Qt.platform.os === "android")
+                event.accepted = mainWindowID.handleSystemBack()
+        }
+
         initialItem: MapPage {
             id: mapPageInstance
         }
@@ -301,7 +306,7 @@ ApplicationWindow {
         }
     }
 
-    // Qt 6.10 delivers Android system Back as a window close request.
+    // Handle both Qt Back key events and older Android close requests.
     function handleSystemBack() {
         if (stackViewID.depth <= 1)
             return false
