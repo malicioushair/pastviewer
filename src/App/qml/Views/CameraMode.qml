@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Shapes
 import QtMultimedia
 import QtCore
 
@@ -28,6 +29,42 @@ BasePage {
     property bool controlsHidden: false
     property double thumbnailScale: 0.2
     property bool savedInThisVisit: false
+
+    QtObject {
+        id: postcard
+        readonly property color ink: "#843c28"
+        readonly property color text: "#493722"
+        readonly property color paper: "#f7e4c6"
+        readonly property color frame: "#ad7950"
+        readonly property color corner: "#796039"
+        readonly property color cornerEdge: "#e2c792"
+    }
+
+    component PhotoCorners: Item {
+        Repeater {
+            model: 4
+            delegate: Shape {
+                required property int index
+                readonly property bool rightSide: index === 1 || index === 2
+                readonly property bool bottomSide: index >= 2
+                width: 19
+                height: 19
+                x: rightSide ? parent.width - width : 0
+                y: bottomSide ? parent.height - height : 0
+                rotation: index * 90
+
+                ShapePath {
+                    fillColor: postcard.corner
+                    strokeColor: postcard.cornerEdge
+                    strokeWidth: 1.5
+                    startX: 1; startY: 18
+                    PathLine { x: 1; y: 1 }
+                    PathLine { x: 18; y: 1 }
+                    PathLine { x: 1; y: 18 }
+                }
+            }
+        }
+    }
 
     QtObject {
         id: metrics
@@ -85,82 +122,6 @@ BasePage {
         videoOutput: videoOutputID
     }
 
-    header: ToolBar {
-        visible: !rootID.controlsHidden
-        implicitHeight: brandRowID.implicitHeight + metrics.navigationHeight
-
-        background: Rectangle { color: Colors.bg }
-
-        ColumnLayout {
-            anchors.fill: parent
-            spacing: 0
-
-            Row {
-                id: brandRowID
-
-                Layout.alignment: Qt.AlignHCenter
-                spacing: metrics.contentSpacing
-
-                Image {
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    width: metrics.brandIconSize
-                    height: metrics.brandIconSize
-                    source: "qrc:/branding/AppIcon1024x1024.png"
-                    fillMode: Image.PreserveAspectFit
-                    smooth: true
-                }
-
-                Label {
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    text: "PastViewer"
-                    color: "#123b38"
-                    font.pixelSize: 12
-                    font.bold: true
-                }
-            }
-
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: metrics.navigationHeight
-
-                ToolButton {
-                    Accessible.name: "Back"
-                    anchors {
-                        left: parent.left
-                        verticalCenter: parent.verticalCenter
-                    }
-
-                    width: metrics.navigationHeight
-                    text: "←"
-                    font.pixelSize: 24
-                    onClicked: rootID.goBack()
-                    contentItem: Text {
-                        text: parent.text
-                        font: parent.font
-                        color: Colors.text
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    background: Item {}
-                }
-
-                Label {
-                    anchors.centerIn: parent
-
-                    width: Math.max(0, parent.width - 112)
-                    text: rootID.title
-                    color: Colors.text
-                    font.pixelSize: 16
-                    font.bold: true
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                }
-            }
-        }
-    }
-
     ColumnLayout {
         id: imagesViewID
 
@@ -170,7 +131,7 @@ BasePage {
             top: parent.top
             bottom: parent.bottom
             margins: 12
-            topMargin: 22
+            topMargin: 6
         }
         spacing: metrics.contentSpacing
 
@@ -199,13 +160,25 @@ BasePage {
             }
 
             Rectangle {
+                anchors.centerIn: imageID
+                width: imageID.paintedWidth
+                height: imageID.paintedHeight
+                color: "transparent"
+                border.color: postcard.frame
+                border.width: 1
+                visible: imageID.status === Image.Ready
+                PhotoCorners { anchors.fill: parent }
+            }
+
+            Rectangle {
                 anchors {
                     left: parent.left
                     top: parent.top
                 }
 
-                radius: height / 2
-                color: Colors.accent
+                anchors.margins: 8
+                radius: 2
+                color: postcard.ink
                 width: thenLabelID.implicitWidth + metrics.badgeHorizontalPadding
                 height: thenLabelID.implicitHeight + metrics.badgeVerticalPadding
 
@@ -214,7 +187,8 @@ BasePage {
 
                     anchors.centerIn: parent
                     text: qsTr("Then · %1").arg(rootID.year)
-                    color: "white"
+                    color: postcard.paper
+                    font.family: rootID.postcardSerifFamily
                     font.bold: true
                 }
             }
@@ -244,8 +218,8 @@ BasePage {
                     margins: 8
                 }
 
-                radius: height / 2
-                color: Colors.accent
+                radius: 2
+                color: postcard.ink
                 width: nowLabelID.implicitWidth + metrics.badgeHorizontalPadding
                 height: nowLabelID.implicitHeight + metrics.badgeVerticalPadding
 
@@ -253,9 +227,19 @@ BasePage {
                     id: nowLabelID
                     anchors.centerIn: parent
                     text: qsTr("Now")
-                    color: "white"
+                    color: postcard.paper
+                    font.family: rootID.postcardSerifFamily
                     font.bold: true
                 }
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                color: "transparent"
+                border.color: postcard.frame
+                border.width: 1
+                z: 2
+                PhotoCorners { anchors.fill: parent }
             }
 
             PinchHandler {
@@ -276,7 +260,7 @@ BasePage {
 
                 visible: !rootID.controlsHidden
                 padding: 8
-                color: "white"
+                color: postcard.paper
                 text: qsTr("%1×").arg(cameraID.zoomFactor.toFixed(1))
                 background: Rectangle { color: Colors.seeThroughBlack; radius: 12 }
             }
@@ -307,16 +291,25 @@ BasePage {
                 radius: width / 2
                 visible: !rootID.controlsHidden
                 color: "transparent"
-                border.color: "white"
-                border.width: 4
+                border.color: postcard.paper
+                border.width: 3
 
                 Rectangle {
                     anchors.centerIn: parent
                     width: parent.width - metrics.shutterInnerInset
                     height: parent.height - metrics.shutterInnerInset
                     radius: width / 2
-                    color: "white"
-                    opacity: 0.45
+                    color: postcard.ink
+                    border.color: postcard.paper
+                    border.width: 2
+                }
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width - 20
+                    height: width
+                    radius: width / 2
+                    color: postcard.paper
                 }
 
                 MouseArea {

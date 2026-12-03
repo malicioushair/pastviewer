@@ -4,6 +4,8 @@ import QtQuick.Layouts
 import QtCore
 
 import Colors
+
+import "../GuiItems"
 import "../Helpers"
 import "Helpers"
 

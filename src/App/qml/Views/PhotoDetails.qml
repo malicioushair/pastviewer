@@ -22,8 +22,6 @@ BasePage {
     required property string thumbnailSource
     required property int year
 
-    header: Header {}
-
     footer: Footer {
         text: qsTr("Year: ") + photoDetailsPageID.year
     }

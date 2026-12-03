@@ -13,7 +13,7 @@ ToolBar {
     property color backgroundColor: Colors.toolbar
 
     background: Rectangle {
-        color: rootID.backgroundColor
+        color: "transparent"
     }
 
     Connections {

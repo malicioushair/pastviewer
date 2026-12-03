@@ -638,7 +638,8 @@ Item {
 
             Layout.fillWidth: true
             Layout.preferredHeight: mapPageID.mode === GuiController.MapMode.PlaceTour
-                ? (item ? item.implicitHeight : 0) : 210
+                ? (item ? item.implicitHeight : 0)
+                : 210
             Layout.margins: 10
 
             sourceComponent: {
