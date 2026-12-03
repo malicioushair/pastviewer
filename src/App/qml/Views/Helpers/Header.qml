@@ -20,7 +20,7 @@ ToolBar {
 
     signal backRequested()
 
-    implicitHeight: postcardStyle ? 86 : 50
+    implicitHeight: postcardStyle ? Math.max(86, navigationHeight + postcardTitleID.implicitHeight) : 50
 
     background: Rectangle {
         color: rootID.postcardStyle ? "transparent" : Colors.toolbar
@@ -108,6 +108,8 @@ ToolBar {
         }
 
         Label {
+            id: postcardTitleID
+
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.leftMargin: rootID.navigationHeight
@@ -121,7 +123,7 @@ ToolBar {
             color: rootID.postcardText
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
+            wrapMode: Text.WordWrap
         }
     }
 }
