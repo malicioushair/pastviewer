@@ -71,7 +71,7 @@ BasePage {
             margins: 10
         }
 
-        Image {
+        FramedImage {
             id: tourInfoImageID
 
             Layout.preferredHeight: 300

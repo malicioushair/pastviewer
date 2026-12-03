@@ -76,12 +76,13 @@ BasePage {
                     visible: thumbnailImageID.status !== Image.Ready
                 }
 
-                Image {
+                FramedImage {
                     id: thumbnailImageID
 
                     anchors {
                         fill: parent
                         centerIn: parent
+                        margins: 10
                     }
 
                     source: photoDetailsPageID.thumbnailSource
@@ -93,12 +94,13 @@ BasePage {
                     visible: fullImageID.status !== Image.Ready
                 }
 
-                Image {
+                FramedImage {
                     id: fullImageID
 
                     anchors {
                         fill: parent
                         centerIn: parent
+                        margins: 10
                     }
 
                     source: photoDetailsPageID.imageSource

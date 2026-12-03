@@ -138,7 +138,7 @@ BasePage {
                     width: stopImagesViewID.width
                     height: stopImagesViewID.height
 
-                    Image {
+                    FramedImage {
                         id: stopImageID
 
                         anchors.fill: parent

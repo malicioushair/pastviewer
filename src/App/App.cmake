@@ -285,6 +285,7 @@ qt_add_qml_module(${PROJECT_NAME}
         "src/App/qml/resources/postage-stamp.png"
         "src/App/qml/resources/old-paper.png"
         "src/App/qml/resources/rough-paper-frame.png"
+        "src/App/qml/resources/aged-photo-frame.png"
         "src/App/qml/resources/fonts/GreatVibes-Regular.ttf"
         "src/App/qml/resources/fonts/GreatVibes-OFL.txt"
         "src/App/qml/resources/fonts/Lora-Regular.ttf"

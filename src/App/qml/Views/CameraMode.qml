@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Shapes
 import QtMultimedia
 import QtCore
 
@@ -29,32 +28,6 @@ BasePage {
     property bool controlsHidden: false
     property double thumbnailScale: 0.2
     property bool savedInThisVisit: false
-
-    component PhotoCorners: Item {
-        Repeater {
-            model: 4
-            delegate: Shape {
-                required property int index
-                readonly property bool rightSide: index === 1 || index === 2
-                readonly property bool bottomSide: index >= 2
-                width: 19
-                height: 19
-                x: rightSide ? parent.width - width : 0
-                y: bottomSide ? parent.height - height : 0
-                rotation: index * 90
-
-                ShapePath {
-                    fillColor: Colors.postcardCorner
-                    strokeColor: Colors.postcardCornerEdge
-                    strokeWidth: 1.5
-                    startX: 1; startY: 18
-                    PathLine { x: 1; y: 1 }
-                    PathLine { x: 18; y: 1 }
-                    PathLine { x: 1; y: 18 }
-                }
-            }
-        }
-    }
 
     QtObject {
         id: metrics
@@ -132,7 +105,7 @@ BasePage {
                     ? Math.min((imagesViewID.height - imagesViewID.spacing) / 2, width * imageID.sourceSize.height / imageID.sourceSize.width)
                     : (imagesViewID.height - imagesViewID.spacing) / 2
 
-            Image {
+            FramedImage {
                 id: imageID
 
                 anchors.fill: parent
@@ -147,17 +120,6 @@ BasePage {
             StyledBusyIndicator {
                 anchors.centerIn: parent
                 visible: imageID.status !== Image.Ready
-            }
-
-            Rectangle {
-                anchors.centerIn: imageID
-                width: imageID.paintedWidth
-                height: imageID.paintedHeight
-                color: "transparent"
-                border.color: Colors.postcardFrame
-                border.width: 1
-                visible: imageID.status === Image.Ready
-                PhotoCorners { anchors.fill: parent }
             }
 
             Rectangle {
@@ -184,150 +146,146 @@ BasePage {
             }
         }
 
-        Rectangle {
-            id: videoContainerID
-
+        FramedImage {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: 80
 
-            color: "black"
-            clip: true
+            frameForContent: true
 
-            VideoOutput {
-                id: videoOutputID
+            Rectangle {
+                id: videoContainerID
 
                 anchors.fill: parent
-                fillMode: VideoOutput.PreserveAspectCrop
-            }
+                color: "black"
+                clip: true
 
-            Rectangle {
-                anchors {
-                    left: parent.left
-                    top: parent.top
-                    margins: 8
-                }
+                VideoOutput {
+                    id: videoOutputID
 
-                radius: 2
-                color: Colors.postcardInk
-                width: nowLabelID.implicitWidth + metrics.badgeHorizontalPadding
-                height: nowLabelID.implicitHeight + metrics.badgeVerticalPadding
-
-                Text {
-                    id: nowLabelID
-                    anchors.centerIn: parent
-                    text: qsTr("Now")
-                    color: Colors.postcardPaper
-                    font.family: rootID.postcardSerifFamily
-                    font.bold: true
-                }
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                color: "transparent"
-                border.color: Colors.postcardFrame
-                border.width: 1
-                z: 2
-                PhotoCorners { anchors.fill: parent }
-            }
-
-            PinchHandler {
-                target: null
-                enabled: cameraID.active && !rootID.controlsHidden
-                onScaleChanged: (delta) => {
-                    cameraID.zoomFactor = Math.max(cameraID.minimumZoomFactor,
-                        Math.min(cameraID.maximumZoomFactor, cameraID.zoomFactor * delta))
-                }
-            }
-
-            Label {
-                anchors {
-                    left: parent.left
-                    leftMargin: metrics.controlMargin
-                    verticalCenter: captureButtonID.verticalCenter
-                }
-
-                visible: !rootID.controlsHidden
-                padding: 8
-                color: Colors.postcardPaper
-                text: qsTr("%1×").arg(cameraID.zoomFactor.toFixed(1))
-                background: Rectangle { color: Colors.seeThroughBlack; radius: 12 }
-            }
-
-            Button {
-                anchors {
-                    right: parent.right
-                    rightMargin: metrics.controlMargin
-                    verticalCenter: captureButtonID.verticalCenter
-                }
-
-                visible: GuiController.cameraDiagnosticsEnabled && !rootID.controlsHidden && !rootID.thumbnailVisible
-                text: qsTr("Camera info")
-                onClicked: cameraInfoID.open()
-            }
-
-            Rectangle {
-                id: captureButtonID
-
-                anchors {
-                    bottom: parent.bottom
-                    horizontalCenter: parent.horizontalCenter
-                    bottomMargin: metrics.controlMargin
-                }
-
-                width: metrics.shutterSize
-                height: metrics.shutterSize
-                radius: width / 2
-                visible: !rootID.controlsHidden
-                color: "transparent"
-                border.color: Colors.postcardPaper
-                border.width: 3
-
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: parent.width - metrics.shutterInnerInset
-                    height: parent.height - metrics.shutterInnerInset
-                    radius: width / 2
-                    color: Colors.postcardInk
-                    border.color: Colors.postcardPaper
-                    border.width: 2
-                }
-
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: parent.width - 20
-                    height: width
-                    radius: width / 2
-                    color: Colors.postcardPaper
-                }
-
-                MouseArea {
                     anchors.fill: parent
-                    onClicked: {
-                        rootID.triggerShutterEffect()
+                    fillMode: VideoOutput.PreserveAspectCrop
+                }
 
-                        // Take screenshot of the app window
-                        // Access the ApplicationWindow through the StackView's parent hierarchy
-                        let window = rootID.StackView.view
-                        while (window && window.parent) {
-                            window = window.parent
-                        }
+                Rectangle {
+                    anchors {
+                        left: parent.left
+                        top: parent.top
+                        margins: 8
+                    }
 
-                        rootID.controlsHidden = true
-                        if (!window) {
-                            console.error("Could not find window to capture")
-                            rootID.controlsHidden = false
-                        } else {
-                            window.grabToImage((result) => {
-                                const savedImageUrl = GuiController.SaveImage(result)
-                                if (savedImageUrl.length > 0) {
-                                    rootID.savedInThisVisit = true
-                                    rootID.animateThumbnail(savedImageUrl)
-                                } else {
-                                    rootID.controlsHidden = false
-                                }
-                            })
+                    radius: 2
+                    color: Colors.postcardInk
+                    width: nowLabelID.implicitWidth + metrics.badgeHorizontalPadding
+                    height: nowLabelID.implicitHeight + metrics.badgeVerticalPadding
+
+                    Text {
+                        id: nowLabelID
+                        anchors.centerIn: parent
+                        text: qsTr("Now")
+                        color: Colors.postcardPaper
+                        font.family: rootID.postcardSerifFamily
+                        font.bold: true
+                    }
+                }
+
+                PinchHandler {
+                    target: null
+                    enabled: cameraID.active && !rootID.controlsHidden
+                    onScaleChanged: (delta) => {
+                        cameraID.zoomFactor = Math.max(cameraID.minimumZoomFactor,
+                            Math.min(cameraID.maximumZoomFactor, cameraID.zoomFactor * delta))
+                    }
+                }
+
+                Label {
+                    anchors {
+                        left: parent.left
+                        leftMargin: metrics.controlMargin
+                        verticalCenter: captureButtonID.verticalCenter
+                    }
+
+                    visible: !rootID.controlsHidden
+                    padding: 8
+                    color: Colors.postcardPaper
+                    text: qsTr("%1×").arg(cameraID.zoomFactor.toFixed(1))
+                    background: Rectangle { color: Colors.seeThroughBlack; radius: 12 }
+                }
+
+                Button {
+                    anchors {
+                        right: parent.right
+                        rightMargin: metrics.controlMargin
+                        verticalCenter: captureButtonID.verticalCenter
+                    }
+
+                    visible: GuiController.cameraDiagnosticsEnabled && !rootID.controlsHidden && !rootID.thumbnailVisible
+                    text: qsTr("Camera info")
+                    onClicked: cameraInfoID.open()
+                }
+
+                Rectangle {
+                    id: captureButtonID
+
+                    anchors {
+                        bottom: parent.bottom
+                        horizontalCenter: parent.horizontalCenter
+                        bottomMargin: metrics.controlMargin
+                    }
+
+                    width: metrics.shutterSize
+                    height: metrics.shutterSize
+                    radius: width / 2
+                    visible: !rootID.controlsHidden
+                    color: "transparent"
+                    border.color: Colors.postcardPaper
+                    border.width: 3
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: parent.width - metrics.shutterInnerInset
+                        height: parent.height - metrics.shutterInnerInset
+                        radius: width / 2
+                        color: Colors.postcardInk
+                        border.color: Colors.postcardPaper
+                        border.width: 2
+                    }
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: parent.width - 20
+                        height: width
+                        radius: width / 2
+                        color: Colors.postcardPaper
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            rootID.triggerShutterEffect()
+
+                            // Take screenshot of the app window
+                            // Access the ApplicationWindow through the StackView's parent hierarchy
+                            let window = rootID.StackView.view
+                            while (window && window.parent) {
+                                window = window.parent
+                            }
+
+                            rootID.controlsHidden = true
+                            if (!window) {
+                                console.error("Could not find window to capture")
+                                rootID.controlsHidden = false
+                            } else {
+                                window.grabToImage((result) => {
+                                    const savedImageUrl = GuiController.SaveImage(result)
+                                    if (savedImageUrl.length > 0) {
+                                        rootID.savedInThisVisit = true
+                                        rootID.animateThumbnail(savedImageUrl)
+                                    } else {
+                                        rootID.controlsHidden = false
+                                    }
+                                })
+                            }
                         }
                     }
                 }

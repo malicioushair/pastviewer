@@ -94,7 +94,7 @@ BasePage {
             }
         }
 
-        Image {
+        FramedImage {
             id: tourImageID
 
             Layout.maximumHeight: 200
