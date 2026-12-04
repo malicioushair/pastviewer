@@ -283,6 +283,7 @@ qt_add_qml_module(${PROJECT_NAME}
         "src/App/qml/Helpers/utils.js"
         "src/App/qml/resources/share.png"
         "src/App/qml/resources/postage-stamp.png"
+        "src/App/qml/resources/postmark-waves.png"
         "src/App/qml/resources/old-paper.png"
         "src/App/qml/resources/rough-paper-frame.png"
         "src/App/qml/resources/aged-photo-frame.png"

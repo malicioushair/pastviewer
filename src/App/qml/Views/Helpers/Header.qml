@@ -105,6 +105,21 @@ ToolBar {
                 source: "../../resources/postage-stamp.png"
                 fillMode: Image.PreserveAspectFit
                 smooth: true
+
+                Image {
+                    anchors {
+                        right: parent.left
+                        rightMargin: -30
+                        verticalCenter: parent.verticalCenter
+                    }
+                    width: 100
+                    height: 40
+                    source: "../../resources/postmark-waves.png"
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    z: -1
+                    opacity: 0.3
+                }
             }
         }
 
