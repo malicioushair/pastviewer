@@ -2,6 +2,10 @@
 
 namespace PlatformDependentLogic {
 
+void PlaySelectionHaptic(bool)
+{
+}
+
 void InitializeNotifications(NotificationTappedHandler)
 {
 }

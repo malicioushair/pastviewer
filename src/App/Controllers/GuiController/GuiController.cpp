@@ -264,6 +264,11 @@ bool GuiController::CameraDiagnosticsEnabled() const
     return CAMERA_DIAGNOSTICS_ENABLED;
 }
 
+void GuiController::PlaySelectionHaptic(bool major)
+{
+    PlatformDependentLogic::PlaySelectionHaptic(major);
+}
+
 QString GuiController::GetCameraDiagnostics(const QString & cameraId)
 {
     if constexpr (CAMERA_DIAGNOSTICS_ENABLED)

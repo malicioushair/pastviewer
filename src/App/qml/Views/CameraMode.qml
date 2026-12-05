@@ -228,18 +228,177 @@ BasePage {
                     }
                 }
 
-                Label {
-                    anchors {
-                        left: parent.left
-                        leftMargin: metrics.controlMargin
-                        verticalCenter: captureButtonID.verticalCenter
+                Rectangle {
+                    id: zoomControlID
+
+                    readonly property var presets: {
+                        const min = cameraID.minimumZoomFactor
+                        const max = cameraID.maximumZoomFactor
+                        return [min, 1, 2, 3].filter((value, index, values) =>
+                            true
+                            && value >= min
+                            && value <= max
+                            && values.indexOf(value) === index)
+                    }
+                    readonly property real pixelsPerZoom: 120
+                    property bool adjusting: false
+                    property real initialZoom: 1
+                    property real initialX: 0
+                    property int lastHapticTick: 0
+                    property real selectedPreset: {
+                        let nearest = -1
+                        let distance = Infinity
+                        for (let value of presets) {
+                            if (value >= cameraID.minimumZoomFactor && value <= cameraID.maximumZoomFactor
+                                    && Math.abs(value - cameraID.zoomFactor) < distance) {
+                                nearest = value
+                                distance = Math.abs(value - cameraID.zoomFactor)
+                            }
+                        }
+                        return nearest
                     }
 
-                    visible: !rootID.controlsHidden
-                    padding: 8
-                    color: Colors.postcardPaper
-                    text: qsTr("%1×").arg(cameraID.zoomFactor.toFixed(1))
-                    background: Rectangle { color: Colors.seeThroughBlack; radius: 12 }
+                    function setZoom(value) {
+                        cameraID.zoomFactor = Math.max(cameraID.minimumZoomFactor,
+                            Math.min(cameraID.maximumZoomFactor, value))
+                    }
+
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: captureButtonID.top
+                    anchors.bottomMargin: 10
+                    width: adjusting ? Math.max(0, parent.width - 2 * metrics.controlMargin)
+                                     : 120
+                    height: 35
+                    radius: height / 2
+                    color: Colors.seeThroughBlack
+                    visible: !rootID.controlsHidden && !rootID.thumbnailVisible
+
+                    Behavior on width { NumberAnimation { duration: 150 } }
+                    Behavior on height { NumberAnimation { duration: 150 } }
+
+                    Row {
+                        anchors.fill: parent
+                        anchors.margins: 4
+                        visible: !zoomControlID.adjusting
+
+                        Repeater {
+                            model: zoomControlID.presets
+
+                            Item {
+                                required property real modelData
+                                readonly property bool supported: modelData >= cameraID.minimumZoomFactor && modelData <= cameraID.maximumZoomFactor
+                                readonly property bool selected: supported && Math.abs(cameraID.zoomFactor - modelData) < 0.05
+
+                                width: parent.width / zoomControlID.presets.length
+                                height: parent.height
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: height / 2
+                                    color: Colors.seeThroughBlack
+                                    visible: parent.selected
+                                }
+
+                                Text {
+                                    readonly property string zoomLevelText: parent.selected ? "%1x" : "%1"
+                                    anchors.centerIn: parent
+                                    color: Colors.postcardPaper
+                                    opacity: parent.supported ? 1 : 0.4 // can be not supported?
+                                    font.pixelSize: 12
+                                    text: qsTr(zoomLevelText).arg(Number(parent.modelData.toFixed(1)))
+                                }
+                            }
+                        }
+                    }
+
+                    Item {
+                        anchors {
+                            fill: parent
+                            rightMargin: 10
+                            leftMargin: 10
+                        }
+
+                        clip: true
+                        visible: zoomControlID.adjusting
+
+                        Repeater {
+                            model: 41
+                            delegate: Rectangle {
+                                required property int index
+                                readonly property real tickValue: (Math.floor(cameraID.zoomFactor * 10) + index - 20) / 10
+                                readonly property bool major: Math.round(tickValue * 10) % 10 === 0
+
+                                x: parent.width / 2 + (tickValue - cameraID.zoomFactor) * zoomControlID.pixelsPerZoom
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 5
+                                width: major ? 2 : 1
+                                height: major ? 18 : 9
+                                color: Colors.postcardPaper
+                                visible: tickValue >= cameraID.minimumZoomFactor && tickValue <= cameraID.maximumZoomFactor
+                            }
+                        }
+
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.bottom
+                            width: 3
+                            height: 24
+                            radius: 1.5
+                            color: Colors.accent
+                        }
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.top
+                        anchors.bottomMargin: 4
+                        color: Colors.postcardPaper
+                        text: qsTr("%1×").arg(cameraID.zoomFactor.toFixed(1))
+                        visible: (true
+                                && zoomControlID.adjusting
+                                && zoomControlID.selectedPreset >= 0)
+                                || Math.abs(cameraID.zoomFactor - zoomControlID.selectedPreset) >= 0.05
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: cameraID.active && cameraID.maximumZoomFactor > cameraID.minimumZoomFactor
+                        preventStealing: true
+                        pressAndHoldInterval: 200
+
+                        onPressAndHold: (mouse) => {
+                            zoomControlID.initialX = mapToItem(videoContainerID, mouse.x, mouse.y).x
+                            zoomControlID.initialZoom = cameraID.zoomFactor
+                            zoomControlID.lastHapticTick = Math.round(cameraID.zoomFactor * 10)
+                            zoomControlID.adjusting = true
+                        }
+                        onPositionChanged: (mouse) => {
+                            if (zoomControlID.adjusting) {
+                                const x = mapToItem(videoContainerID, mouse.x, mouse.y).x
+                                const value = Math.max(cameraID.minimumZoomFactor, Math.min(cameraID.maximumZoomFactor,
+                                    zoomControlID.initialZoom - (x - zoomControlID.initialX) / zoomControlID.pixelsPerZoom))
+                                const tick = Math.round(value * 10)
+                                const previousTick = zoomControlID.lastHapticTick
+                                if (tick !== previousTick) {
+                                    const major = tick > previousTick
+                                            ? Math.floor(tick / 10) > Math.floor(previousTick / 10)
+                                            : Math.ceil(tick / 10) < Math.ceil(previousTick / 10)
+                                    GuiController.PlaySelectionHaptic(major)
+                                    zoomControlID.lastHapticTick = tick
+                                }
+                                zoomControlID.setZoom(value)
+                            }
+                        }
+                        onReleased: zoomControlID.adjusting = false
+                        onCanceled: zoomControlID.adjusting = false
+                        onClicked: (mouse) => {
+                            const index = Math.min(zoomControlID.presets.length - 1,
+                                Math.floor(mouse.x / width * zoomControlID.presets.length))
+                            const value = zoomControlID.presets[index]
+                            if (value >= cameraID.minimumZoomFactor && value <= cameraID.maximumZoomFactor)
+                                zoomControlID.setZoom(value)
+                        }
+                    }
                 }
 
                 Button {
@@ -333,17 +492,23 @@ BasePage {
         standardButtons: Dialog.Close
 
         onOpened: {
+            const selectedDevice = cameraID.cameraDevice
+            const selectedId = selectedDevice ? String(selectedDevice.id) : ""
+            let lines = [GuiController.GetCameraDiagnostics(selectedId),
+                         qsTr("Qt zoom range: %1–%2, current: %3")
+                             .arg(cameraID.minimumZoomFactor).arg(cameraID.maximumZoomFactor).arg(cameraID.zoomFactor)]
             const format = cameraID.cameraFormat
-            const size = format.resolution
-            let lines = [qsTr("Selected format: %1×%2, up to %3 fps")
-                .arg(size.width).arg(size.height).arg(format.maxFrameRate.toFixed(1)),
-                qsTr("Available cameras:")]
+            if (format && format.resolution) {
+                const size = format.resolution
+                lines.push(qsTr("Selected format: %1×%2, up to %3 fps")
+                    .arg(size.width).arg(size.height).arg(format.maxFrameRate.toFixed(1)))
+            }
+            lines.push(qsTr("Available cameras:"))
             const devices = mediaDevicesID.videoInputs
             for (let i = 0; i < devices.length; ++i) {
                 const device = devices[i]
                 lines.push(device.description + " | ID: " + device.id.toString())
             }
-            lines.push(GuiController.GetCameraDiagnostics(cameraID.cameraDevice.id.toString()))
             cameraInfoTextID.text = lines.join("\n")
         }
 

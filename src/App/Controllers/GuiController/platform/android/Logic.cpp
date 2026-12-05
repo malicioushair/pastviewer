@@ -16,6 +16,7 @@ constexpr auto ACTIVITY = "activity";
 constexpr auto NOTIFICATION_HELPER = "org/qtproject/PastViewer/NotificationHelper";
 constexpr auto LOCATION_FOREGROUND_SERVICE = "org/qtproject/PastViewer/LocationForegroundService";
 constexpr auto SHARE_HELPER = "org/qtproject/PastViewer/ShareHelper";
+constexpr auto HAPTIC_HELPER = "org/qtproject/PastViewer/HapticHelper";
 
 NotificationTappedHandler notificationTappedHandler;
 
@@ -28,6 +29,16 @@ QJniObject Activity()
 }
 
 } // namespace
+
+void PlaySelectionHaptic(bool major)
+{
+    const auto activity = Activity();
+    if (!activity.isValid())
+        return;
+
+    QJniObject::callStaticMethod<void>(HAPTIC_HELPER, "selection",
+        "(Landroid/app/Activity;Z)V", activity.object(), static_cast<jboolean>(major));
+}
 
 extern "C" JNIEXPORT void JNICALL Java_org_qtproject_PastViewer_NotificationHelper_notificationTapped(JNIEnv *, jclass, jint photoId)
 {

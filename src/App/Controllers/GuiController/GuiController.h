@@ -58,6 +58,7 @@ public:
     Q_INVOKABLE QString GetPrivacyPolicy(const QString & languageCode) const;
     bool CameraDiagnosticsEnabled() const;
     Q_INVOKABLE QString GetCameraDiagnostics(const QString & cameraId);
+    Q_INVOKABLE void PlaySelectionHaptic(bool major);
     Q_INVOKABLE bool ShouldShowChangelog() const;
     Q_INVOKABLE void MarkChangelogShown();
     Q_INVOKABLE bool ShouldShowTipsPrompt();
