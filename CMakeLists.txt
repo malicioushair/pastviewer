@@ -6,6 +6,7 @@ list(APPEND CMAKE_PREFIX_PATH "${CMAKE_BINARY_DIR}")
 
 set(CMAKE_CXX_STANDARD 20)
 
+option(ENABLE_CAMERA_DIAGNOSTICS "Enable camera diagnostics in the camera view" OFF)
 option(ENABLE_ASAN "Enable AddressSanitizer for memory error diagnosis" OFF)
 if(ENABLE_ASAN)
     if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")

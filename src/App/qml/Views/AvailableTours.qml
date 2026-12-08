@@ -16,14 +16,7 @@ BasePage {
 
     id: availableToursID
 
-    title: qsTr("Available tours")
-
-    header: Header {
-        label.font {
-            bold: true
-            pixelSize: 16
-        }
-    }
+    title: qsTr("Tours")
 
     ColumnLayout {
         anchors.fill: parent
@@ -138,7 +131,7 @@ BasePage {
                             implicitHeight: purchasedLabelID.implicitHeight + 4
                             radius: height / 2
 
-                            color: "#526c35"
+                            color: Colors.purchasedTour
                             visible: true //tourRowID.purchased
 
                             Label {

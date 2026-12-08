@@ -23,13 +23,6 @@ BasePage {
 
     title: qsTr("Tour Info")
 
-    header: Header {
-        label.font {
-            bold: true
-            pixelSize: 16
-        }
-    }
-
     Connections {
         target: GuiController
 
@@ -78,7 +71,7 @@ BasePage {
             margins: 10
         }
 
-        Image {
+        FramedImage {
             id: tourInfoImageID
 
             Layout.preferredHeight: 300

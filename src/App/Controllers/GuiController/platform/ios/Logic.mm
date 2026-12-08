@@ -41,6 +41,28 @@ PlatformDependentLogic::NotificationTappedHandler notificationTappedHandler;
 
 namespace PlatformDependentLogic {
 
+void PlaySelectionHaptic(bool major)
+{
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (major)
+        {
+            static UIImpactFeedbackGenerator * impact;
+            if (!impact)
+                impact = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
+            [impact impactOccurred];
+            [impact prepare];
+        }
+        else
+        {
+            static UISelectionFeedbackGenerator * selection;
+            if (!selection)
+                selection = [[UISelectionFeedbackGenerator alloc] init];
+            [selection selectionChanged];
+            [selection prepare];
+        }
+    });
+}
+
 namespace {
 
 UIViewController * RootViewController()

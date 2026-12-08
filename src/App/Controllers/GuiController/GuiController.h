@@ -18,6 +18,7 @@ class GuiController
     NON_COPY_MOVABLE(GuiController)
 
     Q_PROPERTY(bool isAdmin READ GetIsAdmin WRITE SetIsAdmin NOTIFY isAdminChanged)
+    Q_PROPERTY(bool cameraDiagnosticsEnabled READ CameraDiagnosticsEnabled CONSTANT)
 
 public:
     enum class MapMode
@@ -55,6 +56,9 @@ public:
     Q_INVOKABLE bool IsDebug();
     Q_INVOKABLE QString GetAppVersion();
     Q_INVOKABLE QString GetPrivacyPolicy(const QString & languageCode) const;
+    bool CameraDiagnosticsEnabled() const;
+    Q_INVOKABLE QString GetCameraDiagnostics(const QString & cameraId);
+    Q_INVOKABLE void PlaySelectionHaptic(bool major);
     Q_INVOKABLE bool ShouldShowChangelog() const;
     Q_INVOKABLE void MarkChangelogShown();
     Q_INVOKABLE bool ShouldShowTipsPrompt();

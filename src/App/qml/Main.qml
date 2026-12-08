@@ -6,8 +6,9 @@ import QtPositioning
 import QtQuick.Shapes
 import QtQuick.Window
 
-import GuiController
 import Analytics
+import Colors
+import GuiController
 import PurchaseController
 import TourController
 
@@ -16,12 +17,16 @@ import "GuiItems"
 import "Helpers"
 import "Views"
 
-import Colors
 
 ApplicationWindow {
     id: mainWindowID
 
+    property alias mapAnimationHelper: mapAnimationHelperID
     property bool isMobile: Qt.platform.os === "android" || Qt.platform.os === "ios"
+    property var editingDraftId: null
+    property bool changelogPromptPending: false
+    property bool tipsPromptPending: false
+    property bool locationDisclosurePending: false
 
     width: isMobile ? Screen.width : 1080 / 3
     height: isMobile ? Screen.height : 1920 / 3
@@ -38,20 +43,34 @@ ApplicationWindow {
             close.accepted = false
     }
 
-    property alias mapAnimationHelper: mapAnimationHelperID
-    property var editingDraftId: null
-    property bool changelogPromptPending: false
-    property bool tipsPromptPending: false
-    property bool locationDisclosurePending: false
+    BorderImage {
+        parent: stackViewID.currentItem
+        readonly property int marginsValue: -13
+        anchors {
+            fill: parent
+            leftMargin: marginsValue
+            rightMargin: marginsValue
+            topMargin: marginsValue
+            bottomMargin: marginsValue
+        }
+        z: -0.5
+        source: "resources/rough-paper-frame.png"
+        border {
+            left: 56
+            right: 56
+            top: 56
+            bottom: 56
+        }
+        horizontalTileMode: BorderImage.Repeat
+        verticalTileMode: BorderImage.Repeat
+        smooth: true
+        opacity: stackViewID.currentItem === stackViewID.initialItem ? 0.0 : 0.40
+    }
 
     PrivacyPolicyDialog {
         id: privacyPolicyID
         parent: Overlay.overlay
         anchors.centerIn: parent
-    }
-
-    function openPrivacyPolicy() {
-        privacyPolicyID.open()
     }
 
     AnalyticsConsentDialog {
@@ -96,6 +115,10 @@ ApplicationWindow {
                 Button { text: qsTranslate("MainWindow", "Continue"); onClicked: { locationDisclosureID.close(); GuiController.RespondToLocationDisclosure(true) } }
             }
         }
+    }
+
+    function openPrivacyPolicy() {
+        privacyPolicyID.open()
     }
 
     function toMainPage() {
@@ -268,6 +291,11 @@ ApplicationWindow {
         anchors.fill: parent
         focus: true
 
+        Keys.onBackPressed: (event) => {
+            if (Qt.platform.os === "android")
+                event.accepted = mainWindowID.handleSystemBack()
+        }
+
         initialItem: MapPage {
             id: mapPageInstance
         }
@@ -278,7 +306,7 @@ ApplicationWindow {
         }
     }
 
-    // Qt 6.10 delivers Android system Back as a window close request.
+    // Handle both Qt Back key events and older Android close requests.
     function handleSystemBack() {
         if (stackViewID.depth <= 1)
             return false

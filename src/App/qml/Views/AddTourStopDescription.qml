@@ -23,13 +23,6 @@ BasePage {
 
     title: qsTr("Add tour stop")
 
-    header: Header {
-        label.font {
-            bold: true
-            pixelSize: 16
-        }
-    }
-
     ScrollView {
         id: toursScrollViewID
 

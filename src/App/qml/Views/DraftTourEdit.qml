@@ -38,8 +38,6 @@ BasePage {
         return errorMessage.length === 0
     }
 
-    header: Header { boldTitle: true }
-
     ScrollView {
         id: scrollID
 

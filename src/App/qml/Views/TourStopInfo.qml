@@ -50,13 +50,6 @@ BasePage {
         }
     }
 
-    header: Header {
-        label.font {
-            bold: true
-            pixelSize: 16
-        }
-    }
-
     Connections {
         target: GuiController
 
@@ -145,7 +138,7 @@ BasePage {
                     width: stopImagesViewID.width
                     height: stopImagesViewID.height
 
-                    Image {
+                    FramedImage {
                         id: stopImageID
 
                         anchors.fill: parent

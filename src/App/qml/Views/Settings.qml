@@ -19,13 +19,6 @@ BasePage {
 
     title: qsTr("Settings")
 
-    header: Header {
-        label.font {
-            bold: true
-            pixelSize: 16
-        }
-    }
-
     footer: Footer {
         text: qsTr("Version: ") + GuiController.GetAppVersion()
         TapHandler {

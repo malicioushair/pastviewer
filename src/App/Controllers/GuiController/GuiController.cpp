@@ -2,6 +2,7 @@
 
 #include <QCameraDevice>
 #include <QDateTime>
+#include <QDebug>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
@@ -16,6 +17,11 @@
 #include <QStringLiteral>
 #include <QTimer>
 #include <QUrl>
+
+#ifdef Q_OS_ANDROID
+#include <QJniObject>
+#include <QtCore/qcoreapplication_platform.h>
+#endif
 
 #include "App/Analytics/Analytics.h"
 #include "App/Controllers/GuiController/PhotoNotificationPresenter.h"
@@ -36,6 +42,7 @@ using namespace PastViewer;
 
 namespace {
 
+constexpr bool CAMERA_DIAGNOSTICS_ENABLED = ENABLE_CAMERA_DIAGNOSTICS;
 constexpr auto MAP_ONBOARDING_KEY = "MapPageIntro";
 constexpr auto PHOTO_DETAILS_ONBOARDING_KEY = "PhotoDetailsIntro";
 constexpr auto LAST_SHOWN_CHANGELOG_VERSION_KEY = "Changelog/LastShownVersion";
@@ -250,6 +257,48 @@ QString GuiController::GetPrivacyPolicy(const QString & languageCode) const
         return {};
     }
     return QString::fromUtf8(file.readAll());
+}
+
+bool GuiController::CameraDiagnosticsEnabled() const
+{
+    return CAMERA_DIAGNOSTICS_ENABLED;
+}
+
+void GuiController::PlaySelectionHaptic(bool major)
+{
+    PlatformDependentLogic::PlaySelectionHaptic(major);
+}
+
+QString GuiController::GetCameraDiagnostics(const QString & cameraId)
+{
+    if constexpr (CAMERA_DIAGNOSTICS_ENABLED)
+    {
+        QString result = QStringLiteral("Qt runtime: %1 | Selected ID: %2\n")
+                             .arg(QString::fromLatin1(qVersion()), cameraId);
+        result += QStringLiteral("Requested media backend: %1\n")
+                      .arg(qEnvironmentVariable("QT_MEDIA_BACKEND", "default"));
+
+#ifdef Q_OS_ANDROID
+        const auto context = QNativeInterface::QAndroidApplication::context();
+        const auto selectedId = QJniObject::fromString(cameraId);
+        const auto report = QJniObject::callStaticObjectMethod(
+            "org/qtproject/PastViewer/CameraDiagnostics",
+            "describe",
+            "(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;",
+            context.object(),
+            selectedId.object());
+        result += report.isValid() ? report.toString() : QStringLiteral("Camera2 diagnostics unavailable");
+#else
+        result += QStringLiteral("Camera2 diagnostics require Android");
+#endif
+
+        qInfo().noquote() << "PastViewerCameraDiagnostics:\n" << result;
+        return result;
+    }
+    else
+    {
+        return {};
+    }
 }
 
 bool GuiController::ShouldShowChangelog() const

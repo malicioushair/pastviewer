@@ -4,6 +4,8 @@ import QtQuick.Layouts
 import QtCore
 
 import Colors
+
+import "../GuiItems"
 import "../Helpers"
 import "Helpers"
 
@@ -20,13 +22,6 @@ BasePage {
     required property string imageSource
 
     title: qsTr("Stop Details")
-
-    header: Header {
-        label.font {
-            bold: true
-            pixelSize: 16
-        }
-    }
 
     ColumnLayout {
         anchors {
