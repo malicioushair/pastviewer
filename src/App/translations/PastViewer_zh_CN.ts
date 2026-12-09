@@ -139,6 +139,36 @@
         <source>Available cameras:</source>
         <translation>可用相机：</translation>
     </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Compare then and now</source>
+        <translation>对比过去与现在</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Use the historical photo above to frame today's view. Drag the photo to see more when it is cropped.</source>
+        <translation>参考上方的历史照片构图。照片被裁剪时，可拖动照片查看更多内容。</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Adjust the zoom</source>
+        <translation>调整缩放</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Pinch the camera view or tap a zoom level. Press and hold a zoom level, then drag for finer control.</source>
+        <translation>在相机画面上双指缩放，或点击缩放倍率。按住倍率并拖动可进行精细调整。</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Capture your postcard</source>
+        <translation>拍摄明信片</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Tap the shutter to save the historical photo and today's view together.</source>
+        <translation>点击快门，将历史照片和当前画面一起保存。</translation>
+    </message>
 </context>
 <context>
     <name>ChangelogPromptDialog</name>

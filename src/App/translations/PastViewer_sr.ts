@@ -139,6 +139,36 @@
         <source>Available cameras:</source>
         <translation>Доступне камере:</translation>
     </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Compare then and now</source>
+        <translation>Uporedite nekad i sad</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Use the historical photo above to frame today's view. Drag the photo to see more when it is cropped.</source>
+        <translation>Koristite istorijsku fotografiju iznad da kadrirate današnji prizor. Prevucite je da vidite više ako je isečena.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Adjust the zoom</source>
+        <translation>Podesite zum</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Pinch the camera view or tap a zoom level. Press and hold a zoom level, then drag for finer control.</source>
+        <translation>Skupite ili raširite prste na prikazu kamere ili dodirnite nivo zuma. Držite nivo zuma i prevucite za preciznije podešavanje.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Capture your postcard</source>
+        <translation>Napravite razglednicu</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Tap the shutter to save the historical photo and today's view together.</source>
+        <translation>Dodirnite dugme za snimanje da sačuvate istorijsku fotografiju i današnji prizor zajedno.</translation>
+    </message>
 </context>
 <context>
     <name>ChangelogPromptDialog</name>

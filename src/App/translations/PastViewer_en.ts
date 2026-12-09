@@ -139,6 +139,36 @@
         <source>Available cameras:</source>
         <translation>Available cameras:</translation>
     </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Compare then and now</source>
+        <translation>Compare then and now</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Use the historical photo above to frame today's view. Drag the photo to see more when it is cropped.</source>
+        <translation>Use the historical photo above to frame today's view. Drag the photo to see more when it is cropped.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Adjust the zoom</source>
+        <translation>Adjust the zoom</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Pinch the camera view or tap a zoom level. Press and hold a zoom level, then drag for finer control.</source>
+        <translation>Pinch the camera view or tap a zoom level. Press and hold a zoom level, then drag for finer control.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Capture your postcard</source>
+        <translation>Capture your postcard</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Tap the shutter to save the historical photo and today's view together.</source>
+        <translation>Tap the shutter to save the historical photo and today's view together.</translation>
+    </message>
 </context>
 <context>
     <name>ChangelogPromptDialog</name>

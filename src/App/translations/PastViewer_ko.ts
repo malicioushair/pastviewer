@@ -139,6 +139,36 @@
         <source>Available cameras:</source>
         <translation>사용 가능한 카메라:</translation>
     </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Compare then and now</source>
+        <translation>과거와 현재 비교하기</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Use the historical photo above to frame today's view. Drag the photo to see more when it is cropped.</source>
+        <translation>위의 역사 사진을 참고해 현재 풍경의 구도를 맞추세요. 사진이 잘린 경우 드래그하여 더 볼 수 있습니다.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Adjust the zoom</source>
+        <translation>줌 조절하기</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Pinch the camera view or tap a zoom level. Press and hold a zoom level, then drag for finer control.</source>
+        <translation>카메라 화면을 두 손가락으로 확대하거나 줌 배율을 누르세요. 배율을 길게 누른 뒤 드래그하면 세밀하게 조절할 수 있습니다.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Capture your postcard</source>
+        <translation>엽서 촬영하기</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Tap the shutter to save the historical photo and today's view together.</source>
+        <translation>셔터를 눌러 역사 사진과 현재 풍경을 함께 저장하세요.</translation>
+    </message>
 </context>
 <context>
     <name>ChangelogPromptDialog</name>

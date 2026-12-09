@@ -139,6 +139,36 @@
         <source>Available cameras:</source>
         <translation>Verfügbare Kameras:</translation>
     </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Compare then and now</source>
+        <translation>Damals und heute vergleichen</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Use the historical photo above to frame today's view. Drag the photo to see more when it is cropped.</source>
+        <translation>Richte die heutige Ansicht anhand des historischen Fotos oben aus. Ziehe das Foto, um abgeschnittene Bereiche zu sehen.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Adjust the zoom</source>
+        <translation>Zoom einstellen</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Pinch the camera view or tap a zoom level. Press and hold a zoom level, then drag for finer control.</source>
+        <translation>Zoome mit zwei Fingern im Kamerabild oder tippe auf eine Zoomstufe. Halte eine Zoomstufe gedrückt und ziehe für eine genauere Einstellung.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Capture your postcard</source>
+        <translation>Postkarte aufnehmen</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Tap the shutter to save the historical photo and today's view together.</source>
+        <translation>Tippe auf den Auslöser, um das historische Foto und die heutige Ansicht gemeinsam zu speichern.</translation>
+    </message>
 </context>
 <context>
     <name>ChangelogPromptDialog</name>

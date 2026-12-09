@@ -139,6 +139,36 @@
         <source>Available cameras:</source>
         <translation>利用可能なカメラ：</translation>
     </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Compare then and now</source>
+        <translation>過去と現在を比較</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Use the historical photo above to frame today's view. Drag the photo to see more when it is cropped.</source>
+        <translation>上の歴史写真を参考に、現在の風景を構図に収めましょう。写真が切れている場合はドラッグして見られます。</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Adjust the zoom</source>
+        <translation>ズームを調整</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Pinch the camera view or tap a zoom level. Press and hold a zoom level, then drag for finer control.</source>
+        <translation>カメラ画面をピンチするか、ズーム倍率をタップします。倍率を長押ししてドラッグすると細かく調整できます。</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Capture your postcard</source>
+        <translation>ポストカードを撮影</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/CameraMode.qml"/>
+        <source>Tap the shutter to save the historical photo and today's view together.</source>
+        <translation>シャッターをタップすると、歴史写真と現在の風景を一緒に保存できます。</translation>
+    </message>
 </context>
 <context>
     <name>ChangelogPromptDialog</name>
