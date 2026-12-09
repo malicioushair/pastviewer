@@ -641,5 +641,5 @@ jobs:
           releaseFiles: dist/PastViewer.aab
           tracks: internal
           status: completed
-          changesNotSentForReview: true
+          changesNotSentForReview: false
           releaseName: ${{ github.ref_name }}
