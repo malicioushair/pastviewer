@@ -57,6 +57,14 @@ When a photo catches your eye, open it full screen, inspect the details, then sw
 
 The app currently includes translations for English, German, Spanish, French, Italian, Japanese, Korean, Portuguese, Russian, Serbian, and Simplified Chinese.
 
+## PastVu Integration
+
+PastViewer loads map photos from the [PastVu API](https://docs.pastvu.com/dev/api) with `photo.getByBounds`. Each request sends the current viewport as a closed GeoJSON polygon in `[longitude, latitude]` order, with `z` set to `17` and `localWork` enabled. Requests are sent only at map zoom level 9 or higher.
+
+The app reads each photo's `cid`, `geo`, `file`, `title`, `dir`, and `year` fields from `result.photos`. It builds original and thumbnail image URLs on `img.pastvu.com`, then applies timeline and nearby-photo filtering and marker clustering locally. The nearby view searches the photos already loaded for the map area; it does not call `photo.giveNearestPhotos`.
+
+PastViewer keeps up to 1,000 unique photos in memory. The integration currently processes `result.photos` only and does not render server-side clusters returned by `photo.getByBounds`.
+
 ## Developer Setup
 
 ### Requirements
