@@ -189,7 +189,7 @@ bool TourController::IsTourValid(const DisplayTour & tour)
 {
     const auto isValid = !tour.stops.empty();
     if (!isValid)
-        emit ShowErrorMessage("Cannot open a tour without stops.");
+        emit ShowErrorMessage(tr("Cannot open a tour without stops."));
 
     return isValid;
 }
