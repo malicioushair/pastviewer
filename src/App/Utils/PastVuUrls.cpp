@@ -28,7 +28,7 @@ QUrl GetPhotosByBoundsRequest(const QGeoRectangle & viewport)
 
     QJsonObject geometry;
     geometry.insert("type", "Polygon");
-    geometry.insert("coordinates", QJsonArray { ring });
+    geometry.insert("coordinates", QJsonArray { QJsonValue { ring } });
 
     QJsonObject params;
     params.insert("z", 17);
