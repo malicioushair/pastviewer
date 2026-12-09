@@ -149,18 +149,18 @@
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="15"/>
-        <source>Browse available tours and follow routes on the map.</source>
-        <translation>Explore os passeios disponíveis e siga os percursos no mapa.</translation>
+        <source>Browse tours and follow routes.</source>
+        <translation>Explore passeios e siga rotas.</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="22"/>
-        <source>Smoother browsing</source>
-        <translation>Navegação mais fluida</translation>
+        <source>A new camera experience</source>
+        <translation>Uma nova experiência de câmera</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="23"/>
-        <source>See when photos are loading and use the back gesture on iOS or Android.</source>
-        <translation>Veja quando as fotos estão sendo carregadas e use o gesto de voltar no iOS ou Android.</translation>
+        <source>Recreate historical photos with a refreshed design and smooth zoom controls.</source>
+        <translation>Recrie fotos históricas com um novo visual e zoom suave.</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="18"/>

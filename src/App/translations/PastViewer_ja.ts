@@ -149,18 +149,18 @@
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="15"/>
-        <source>Browse available tours and follow routes on the map.</source>
-        <translation>利用できるツアーを探し、地図に沿って歩きましょう。</translation>
+        <source>Browse tours and follow routes.</source>
+        <translation>ツアーを探してルートをたどりましょう。</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="22"/>
-        <source>Smoother browsing</source>
-        <translation>よりスムーズな操作</translation>
+        <source>A new camera experience</source>
+        <translation>新しいカメラ体験</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="23"/>
-        <source>See when photos are loading and use the back gesture on iOS or Android.</source>
-        <translation>写真の読み込み状況を確認でき、iOS や Android の戻るジェスチャーも使えます。</translation>
+        <source>Recreate historical photos with a refreshed design and smooth zoom controls.</source>
+        <translation>新しいデザインと滑らかなズームで、歴史的な写真を再現しましょう。</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="18"/>
