@@ -155,6 +155,7 @@ jobs:
         env:
           OSM_API_KEY: ${{ secrets.OSM_API_KEY }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          ANALYTICS_TOKEN: ${{ secrets.ANALYTICS_TOKEN }}
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
         run: |
           if [ -z "$OSM_API_KEY" ]; then
@@ -165,6 +166,10 @@ jobs:
             echo "::error::SENTRY_DSN secret is not set. Add it in repository Settings → Secrets and variables → Actions."
             exit 1
           fi
+          if [ -z "$ANALYTICS_TOKEN" ]; then
+            echo "::error::ANALYTICS_TOKEN secret is not set. Add it in repository Settings → Secrets and variables → Actions."
+            exit 1
+          fi
 
           cmake -G Ninja -S . -B "${{ env.BUILD_DIR }}" \
             -DCMAKE_BUILD_TYPE="${{ env.BUILD_TYPE }}" \
@@ -173,6 +178,7 @@ jobs:
             -DQT_HOST_PATH="${QT_ROOT_DIR}" \
             -DOSM_API_KEY="$OSM_API_KEY" \
             -DSENTRY_DSN="$SENTRY_DSN" \
+            -DANALYTICS_TOKEN="$ANALYTICS_TOKEN" \
             -DAPPLE_APP_REVERSED_DOMAIN=com.dv.pastviewer \
             -Dglog_DIR="${{ github.workspace }}/${{ env.BUILD_DIR }}" \
             -Dgflags_DIR="${{ github.workspace }}/${{ env.BUILD_DIR }}" \
@@ -300,6 +306,7 @@ jobs:
         env:
           OSM_API_KEY: ${{ secrets.OSM_API_KEY }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          ANALYTICS_TOKEN: ${{ secrets.ANALYTICS_TOKEN }}
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
           QT_ANDROID_ARM64: ${{ runner.temp }}/Qt/${{ env.QT_VERSION }}/android_arm64_v8a
           QT_MACOS_PREFIX: ${{ runner.temp }}/Qt/${{ env.QT_VERSION }}/macos
@@ -311,6 +318,10 @@ jobs:
           fi
           if [ -z "$SENTRY_DSN" ]; then
             echo "::error::SENTRY_DSN secret is not set. Add it in repository Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          if [ -z "$ANALYTICS_TOKEN" ]; then
+            echo "::error::ANALYTICS_TOKEN secret is not set. Add it in repository Settings → Secrets and variables → Actions."
             exit 1
           fi
           if [ ! -f "$QT_MACOS_PREFIX/lib/cmake/Qt6/Qt6Config.cmake" ]; then
@@ -331,6 +342,7 @@ jobs:
             -DPLAYSTORE_BUILD_NUMBER="$PLAYSTORE_BUILD_NUMBER" \
             -DOSM_API_KEY="$OSM_API_KEY" \
             -DSENTRY_DSN="$SENTRY_DSN" \
+            -DANALYTICS_TOKEN="$ANALYTICS_TOKEN" \
             -DTIP_PRODUCT_IDS="$TIP_PRODUCT_IDS" \
             -DOpenSSL_DIR="${{ github.workspace }}/${{ env.BUILD_DIR }}" \
             -DZLIB_DIR="${{ github.workspace }}/${{ env.BUILD_DIR }}" \
@@ -510,6 +522,7 @@ jobs:
         env:
           OSM_API_KEY: ${{ secrets.OSM_API_KEY }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          ANALYTICS_TOKEN: ${{ secrets.ANALYTICS_TOKEN }}
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_PROVISION_PROFILE_NAME: ${{ secrets.APPLE_PROVISION_PROFILE_NAME }}
@@ -522,6 +535,10 @@ jobs:
           fi
           if [ -z "$SENTRY_DSN" ]; then
             echo "::error::SENTRY_DSN secret is not set."
+            exit 1
+          fi
+          if [ -z "$ANALYTICS_TOKEN" ]; then
+            echo "::error::ANALYTICS_TOKEN secret is not set. Add it in repository Settings → Secrets and variables → Actions."
             exit 1
           fi
           if [ -z "$APPLE_TEAM_ID" ]; then
@@ -547,6 +564,7 @@ jobs:
             -DAPPSTORE_BUILD_NUMBER="$GITHUB_RUN_NUMBER" \
             -DOSM_API_KEY="$OSM_API_KEY" \
             -DSENTRY_DSN="$SENTRY_DSN" \
+            -DANALYTICS_TOKEN="$ANALYTICS_TOKEN" \
             -DAPPLE_TEAM_ID="$APPLE_TEAM_ID" \
             -DAPPLE_APP_REVERSED_DOMAIN=com.dv.pastviewer \
             -DTIP_PRODUCT_IDS="$TIP_PRODUCT_IDS" \
