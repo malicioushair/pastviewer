@@ -6,6 +6,7 @@ import QtCore
 
 import Colors
 import "../Helpers/utils.js" as Utils
+import "../Helpers"
 import "../GuiItems"
 import "Helpers"
 
@@ -18,6 +19,8 @@ BasePage {
     id: rootID
 
     objectName: "cameraModePage"
+
+    blocksTipsPrompt: cameraOnboardingID.active
 
     required property string imageSource
     required property int year
@@ -479,6 +482,44 @@ BasePage {
                     }
                 }
             }
+        }
+    }
+
+    OnboardingOverlay {
+        id: cameraOnboardingID
+
+        anchors.fill: parent
+        z: 100
+        completionKey: "CameraModeIntro"
+        active: !GuiController.IsOnboardingStepCompleted(completionKey)
+        topped: currentIndex > 0
+        highlightSteps: [
+            { "target": photoViewportID, "stepIndex": 0 },
+            { "target": zoomControlID, "stepIndex": 1 },
+            { "target": captureButtonID, "stepIndex": 2 }
+        ]
+        steps: [
+            {
+                "title": qsTr("Compare then and now"),
+                "body": qsTr("Use the historical photo above to frame today's view. Drag the photo to see more when it is cropped.")
+            },
+            {
+                "title": qsTr("Adjust the zoom"),
+                "body": qsTr("Pinch the camera view or tap a zoom level. Press and hold a zoom level, then drag for finer control.")
+            },
+            {
+                "title": qsTr("Capture your postcard"),
+                "body": qsTr("Tap the shutter to save the historical photo and today's view together.")
+            }
+        ]
+    }
+
+    Connections {
+        target: GuiController
+
+        function onOnboardingReset() {
+            cameraOnboardingID.currentIndex = 0
+            cameraOnboardingID.active = !GuiController.IsOnboardingStepCompleted(cameraOnboardingID.completionKey)
         }
     }
 

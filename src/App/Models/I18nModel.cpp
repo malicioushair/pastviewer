@@ -29,7 +29,7 @@ I18nModel::I18nModel(QObject * parent)
 
 int I18nModel::rowCount(const QModelIndex &) const
 {
-    return languages.size() - 1;
+    return languages.size();
 }
 
 QVariant I18nModel::data(const QModelIndex & index, int role) const

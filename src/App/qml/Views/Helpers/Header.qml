@@ -9,7 +9,6 @@ ToolBar {
 
     property Component secondaryButton
     property bool boldTitle: false
-    property alias label: labelID
     property bool postcardStyle: false
     property bool controlsHidden: false
     property string logoFontFamily: "serif"
@@ -17,6 +16,8 @@ ToolBar {
     property color postcardInk: Colors.postcardInk
     property color postcardText: Colors.postcardText
     property int navigationHeight: 48
+
+    property alias label: labelID
 
     signal backRequested()
 
@@ -71,7 +72,7 @@ ToolBar {
 
                 text: "←"
                 font.pixelSize: 24
-                visible: !rootID.controlsHidden
+                opacity: rootID.controlsHidden ? 0 : 1
                 onClicked: rootID.backRequested()
 
                 contentItem: Text {

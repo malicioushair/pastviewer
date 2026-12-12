@@ -12,15 +12,15 @@ PromptDialog {
     readonly property var changes: [
         {
             "title": qsTr("Walking tours"),
-            "body": qsTr("Browse available tours and follow routes on the map.")
+            "body": qsTr("Browse tours and follow routes.")
         },
         {
             "title": qsTr("Stories at each stop"),
             "body": qsTr("Explore photo galleries and listen to audio narration where available.")
         },
         {
-            "title": qsTr("Smoother browsing"),
-            "body": qsTr("See when photos are loading and use the back gesture on iOS or Android.")
+            "title": qsTr("A new camera experience"),
+            "body": qsTr("Recreate historical photos with a refreshed design and smooth zoom controls.")
         }
     ]
 

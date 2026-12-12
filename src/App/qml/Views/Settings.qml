@@ -221,9 +221,9 @@ BasePage {
             }
 
             Text {
-                textFormat: Text.RichText
+                textFormat: Text.StyledText
                 linkColor: Colors.accent
-                text: '<a href="https://github.com/malicioushair/pastviewer/blob/master/resources/legalTexts/PrivacyPolicy.txt">' + qsTr("Privacy policy") + '</a>'
+                text: '<a href="#">' + qsTr("Privacy policy") + '</a>'
                 onLinkActivated: mainWindowID.openPrivacyPolicy()
             }
         }
