@@ -69,6 +69,7 @@ jobs:
           conan install . \
             -pr:b=default \
             -s:h os.version=14.4 \
+            -s:h compiler.cppstd=23 \
             -of "${{ env.BUILD_DIR }}" \
             -s build_type=${{ env.BUILD_TYPE }} \
             --build=missing
@@ -147,6 +148,7 @@ jobs:
           conan install . \
             -pr:b=default \
             -s:h os.version=14.4 \
+            -s:h compiler.cppstd=23 \
             -of "${{ env.BUILD_DIR }}" \
             -s build_type=${{ env.BUILD_TYPE }} \
             --build=missing

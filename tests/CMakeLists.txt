@@ -68,10 +68,7 @@ target_link_libraries(PastViewerTests PRIVATE
     glog::glog
 )
 
-# Set C++ standard
 set_target_properties(PastViewerTests PROPERTIES
-    CXX_STANDARD 20
-    CXX_STANDARD_REQUIRED ON
     AUTOMOC ON
 )
 
