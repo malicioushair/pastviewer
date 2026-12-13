@@ -116,8 +116,9 @@ void ScreenObjectsModel::OnSourceModelChanged()
 
 void ScreenObjectsModel::RebuildProxyModel()
 {
+    beginFilterChange();
     UpdateAcceptedRows();
-    invalidateFilter();
+    endFilterChange(QSortFilterProxyModel::Direction::Rows);
 }
 
 void ScreenObjectsModel::UpdateAcceptedRows()
