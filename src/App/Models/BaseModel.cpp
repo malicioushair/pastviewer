@@ -276,7 +276,7 @@ void BaseModel::ProcessPhotos(const QJsonArray & photos)
                             | std::views::transform([](const QJsonValue & v) { return v.toObject(); })
                             | std::views::transform([](const QJsonObject & obj) { return JsonObjectToItem(obj); });
 
-    AddItemsToModel(std::vector<Item>(newItemsView.begin(), newItemsView.end()));
+    AddItemsToModel(std::vector<Item>(std::ranges::to<std::vector<Item>>(newItemsView)));
 }
 
 void BaseModel::AddItemsToModel(std::span<const Item> newItems)

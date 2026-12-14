@@ -1,7 +1,7 @@
 #pragma once
 
+#include <expected>
 #include <iterator>
-#include <optional>
 #include <ranges>
 
 #include <QCryptographicHash>
@@ -60,49 +60,39 @@ struct Tour
     QString lang {};
 };
 
-inline std::optional<QString> ChosenFileContentHash(const QUrl & fileUrl)
+inline std::expected<QString, QUrl> ChosenFileContentHash(const QUrl & fileUrl)
 {
     if (fileUrl.isEmpty())
         return QString();
 
     const auto fileName = QQmlFile::urlToLocalFileOrQrc(fileUrl);
     if (fileName.isEmpty())
-        return std::nullopt;
+        return std::unexpected(fileUrl);
     QFile file(fileName);
     if (!file.open(QIODevice::ReadOnly))
-        return std::nullopt;
+        return std::unexpected(fileUrl);
 
     QCryptographicHash hasher(QCryptographicHash::Sha256);
     if (!hasher.addData(&file))
-        return std::nullopt;
+        return std::unexpected(fileUrl);
 
     return hasher.result().toHex();
 }
 
-inline std::optional<QJsonObject> StopToJson(const TourStop & stop, QUrl * unreadableFile = nullptr)
+inline std::expected<QJsonObject, QUrl> StopToJson(const TourStop & stop)
 {
-    if (unreadableFile)
-        *unreadableFile = QUrl();
     QJsonArray imageFileHashes;
     for (const auto & imagePath : stop.localImagePaths)
     {
         const auto imageFileHash = ChosenFileContentHash(imagePath);
         if (!imageFileHash)
-        {
-            if (unreadableFile)
-                *unreadableFile = imagePath;
-            return std::nullopt;
-        }
+            return std::unexpected(imageFileHash.error());
         imageFileHashes.append(*imageFileHash);
     }
 
     const auto audioFileHash = ChosenFileContentHash(stop.localAudioPath);
     if (!audioFileHash)
-    {
-        if (unreadableFile)
-            *unreadableFile = stop.localAudioPath;
-        return std::nullopt;
-    }
+        return std::unexpected(audioFileHash.error());
 
     const auto coords = QJsonObject {
         { "latitude",  stop.coords.latitude()  },
@@ -125,16 +115,20 @@ inline QJsonObject TourToJson(const Tour & tour, QUrl * unreadableFile = nullptr
     if (!imageFileHash)
     {
         if (unreadableFile)
-            *unreadableFile = tour.localImagePath;
+            *unreadableFile = imageFileHash.error();
         return {};
     }
 
     QJsonArray stops;
     for (const auto & stop : tour.stops)
     {
-        const auto stopJson = StopToJson(stop, unreadableFile);
+        const auto stopJson = StopToJson(stop);
         if (!stopJson)
+        {
+            if (unreadableFile)
+                *unreadableFile = stopJson.error();
             return {};
+        }
         stops.append(*stopJson);
     }
 

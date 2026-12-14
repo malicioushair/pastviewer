@@ -272,6 +272,46 @@ protected:
 
 }
 
+TEST(TourSerialization, StopToJsonReturnsUnreadableMediaAsError)
+{
+    const auto missingImage = QUrl::fromLocalFile(QStringLiteral("/nonexistent-pastviewer-image"));
+    const auto missingAudio = QUrl::fromLocalFile(QStringLiteral("/nonexistent-pastviewer-audio"));
+    Tours::TourStop stop;
+    stop.localImagePaths = { missingImage };
+    stop.localAudioPath = missingAudio;
+
+    const auto imageResult = Tours::StopToJson(stop);
+    ASSERT_FALSE(imageResult);
+    EXPECT_EQ(imageResult.error(), missingImage);
+
+    stop.localImagePaths.clear();
+    const auto audioResult = Tours::StopToJson(stop);
+    ASSERT_FALSE(audioResult);
+    EXPECT_EQ(audioResult.error(), missingAudio);
+
+    stop.localAudioPath = QUrl();
+    const auto emptyMediaResult = Tours::StopToJson(stop);
+    ASSERT_TRUE(emptyMediaResult);
+    EXPECT_TRUE(emptyMediaResult->value("imageFileHashes").toArray().isEmpty());
+    EXPECT_TRUE(emptyMediaResult->value("audioFileHash").toString().isEmpty());
+
+    Tours::Tour tour;
+    tour.localImagePath = missingImage;
+    QUrl unreadable;
+    EXPECT_TRUE(Tours::TourToJson(tour, &unreadable).isEmpty());
+    EXPECT_EQ(unreadable, missingImage);
+
+    tour.localImagePath = QUrl();
+    stop.localAudioPath = missingAudio;
+    tour.stops = { stop };
+    EXPECT_TRUE(Tours::TourToJson(tour, &unreadable).isEmpty());
+    EXPECT_EQ(unreadable, missingAudio);
+
+    tour.stops.clear();
+    EXPECT_FALSE(Tours::TourToJson(tour, &unreadable).isEmpty());
+    EXPECT_TRUE(unreadable.isEmpty());
+}
+
 TEST_F(MultiImageTourStop, SerializationReportsTheUnreadableCoverImageStopImageOrAudio)
 {
     const auto cover = WriteMedia("cover.png", kAbcBytes);

@@ -4,7 +4,7 @@ os.api_level=33
 arch=armv8
 compiler=clang
 compiler.version=17
-compiler.cppstd=gnu20
+compiler.cppstd=gnu23
 compiler.libcxx=c++_shared
 build_type=Release
 

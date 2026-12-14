@@ -64,7 +64,7 @@ The app currently includes translations for English, German, Spanish, French, It
 - CMake 3.28 or later
 - Qt 6.12.0 or later
 - Conan
-- C++20-compatible compiler
+- C++23-compatible compiler
 - Stadia Maps API key
 - Sentry DSN
 
@@ -91,7 +91,7 @@ cd build
 
 conan install .. --output-folder=. --build=missing \
   -s build_type=Debug -s:h os.version=14.4 \
-  -s compiler.cppstd=20
+  -s compiler.cppstd=23
 
 cmake .. \
   -DCMAKE_BUILD_TYPE=Debug \

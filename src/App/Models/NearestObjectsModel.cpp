@@ -94,8 +94,9 @@ void NearestObjectsModel::OnSourceModelChanged()
 
 void NearestObjectsModel::RebuildProxyModel()
 {
+    beginFilterChange();
     UpdateAcceptedRows();
-    invalidateFilter();
+    endFilterChange(QSortFilterProxyModel::Direction::Rows);
 }
 
 void NearestObjectsModel::UpdateAcceptedRows()

@@ -115,7 +115,7 @@ BasePage {
         Connections {
             target: TourController
 
-            onAssetUploadFinished: {
+            function onAssetUploadFinished() {
                 uploadIndicator.visible = true
             }
         }

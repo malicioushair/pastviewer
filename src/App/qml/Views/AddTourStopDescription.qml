@@ -87,7 +87,7 @@ BasePage {
             Connections {
                 target: TourController
 
-                onAssetUploadFinished: {
+                function onAssetUploadFinished() {
                     uploadImageIndicatorID.visible = true
                 }
             }
@@ -140,7 +140,7 @@ BasePage {
             Connections {
                 target: TourController
 
-                onAssetUploadFinished: {
+                function onAssetUploadFinished() {
                     uploadAudioIndicatorID.visible = true
                 }
             }

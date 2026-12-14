@@ -412,7 +412,7 @@ QString TourDraftsModel::UpdateDraftDetails(qlonglong id, const QString & title,
 
 bool TourDraftsModel::SelectDraft(qlonglong id)
 {
-    if (std::ranges::find(m_impl->tours, id, &Tours::Tour::id) == m_impl->tours.end())
+    if (!std::ranges::contains(m_impl->tours, id, &Tours::Tour::id))
         return false;
     if (m_impl->publishing.contains(id))
         return false;
