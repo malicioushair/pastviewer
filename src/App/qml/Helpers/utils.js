@@ -17,4 +17,5 @@ function setTimeout(callback, delayMs) {
     })
 
     timer.start()
+    return timer
 }

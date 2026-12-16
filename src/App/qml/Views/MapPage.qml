@@ -300,14 +300,23 @@ Item {
 
                 property geoCoordinate startCentroid
                 property bool follow: true
+                property var viewportUpdateTimer: null
 
                 function updateViewCoordinates() {
-                    if (mapID.width <= 0 || mapID.height <= 0)
+                    if (!mapID.mapReady || mapID.width <= 0 || mapID.height <= 0)
                         return
 
-                    const topLeftCoord = mapID.toCoordinate(Qt.point(0, 0), false)
-                    const bottomRightCoord = mapID.toCoordinate(Qt.point(mapID.width, mapID.height), false)
-                    PastVuModelController.SetViewportCoordinates(QtPositioning.rectangle(topLeftCoord, bottomRightCoord))
+                    if (viewportUpdateTimer) {
+                        viewportUpdateTimer.restart()
+                        return
+                    }
+
+                    viewportUpdateTimer = Utils.setTimeout(() => {
+                        viewportUpdateTimer = null
+                        const topLeftCoord = mapID.toCoordinate(Qt.point(0, 0), false)
+                        const bottomRightCoord = mapID.toCoordinate(Qt.point(mapID.width, mapID.height), false)
+                        PastVuModelController.SetViewportCoordinates(QtPositioning.rectangle(topLeftCoord, bottomRightCoord))
+                    }, 300)
                 }
 
                 anchors.fill: parent
@@ -338,6 +347,10 @@ Item {
                     if (!pinchHandlerID.active)
                         PastVuModelController.zoomLevel = zoomLevel
                 }
+
+                onMapReadyChanged: updateViewCoordinates()
+                onCenterChanged: updateViewCoordinates()
+
                 Component.onCompleted: {
                     zoomLevel = PastVuModelController.zoomLevel
                     Utils.setTimeout(updateViewCoordinates, 300) // delaying the call to update to allow some time for the map to load (otherwise we'll get a bad reply)

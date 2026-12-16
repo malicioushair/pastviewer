@@ -280,6 +280,9 @@ void PastVuModelController::ReloadItems()
 
 void PastVuModelController::SetViewportCoordinates(const QGeoRectangle & viewport)
 {
+    if (!viewport.isValid())
+        return;
+
     m_impl->viewPort = viewport;
     emit m_impl->baseModel->UpdateCoords(viewport);
 }
