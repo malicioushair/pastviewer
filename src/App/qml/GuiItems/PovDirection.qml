@@ -13,6 +13,7 @@ Rectangle {
     property bool selected: false
 
     signal clicked()
+    signal doubleClicked()
 
     property color arrowColor: "black"
 
@@ -26,6 +27,7 @@ Rectangle {
     TapHandler {
         gesturePolicy: TapHandler.ReleaseWithinBounds | TapHandler.WithinBounds
         onTapped: rootID.clicked()
+        onDoubleTapped: rootID.doubleClicked()
     }
 
     Item {
