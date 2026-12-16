@@ -52,7 +52,6 @@ struct BaseModel::Impl
     NON_COPY_MOVABLE(Impl);
 
     std::unique_ptr<QNetworkAccessManager> networkManager;
-    QPointer<QNetworkReply> activeReply;
     Items items { &Item::cid };
     QGeoPositionInfoSource * positionSource;
     int zoomLevel;
@@ -77,7 +76,6 @@ BaseModel::BaseModel(QGeoPositionInfoSource * positionSource, QObject * parent)
         QNetworkRequest request(PastVuUrls::GetPhotosByBoundsRequest(viewport));
         auto * reply = m_impl->networkManager->get(request);
         reply->setProperty("requestNumber", ++m_impl->requestNumber);
-        m_impl->activeReply = reply;
     });
 
     connect(m_impl->networkManager.get(), &QNetworkAccessManager::finished, this, &BaseModel::OnNetworkReplyFinished);
@@ -215,9 +213,6 @@ QGeoRectangle BaseModel::GetLastKnownViewport() const
 
 void BaseModel::OnNetworkReplyFinished(QNetworkReply * reply)
 {
-    if (m_impl->activeReply == reply)
-        m_impl->activeReply = nullptr;
-
     const auto requestNumber = reply->property("requestNumber").toInt();
     reply->deleteLater();
     if (requestNumber != m_impl->requestNumber)
