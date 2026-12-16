@@ -6,7 +6,9 @@
 #include <QHash>
 #include <QPointer>
 #include <QSet>
+#include <QSysInfo>
 #include <QTimer>
+#include <QUuid>
 #include <QVariantMap>
 
 #include "glog/logging.h"
@@ -68,12 +70,21 @@ struct PurchaseController::Impl
     QString purchasingTourProductId {};
     // Product id -> tour id. Survives a later purchase attempt so Ask to Buy can still unlock the tour.
     QHash<QString, QString> pendingTourByProductId {};
+    // Native and ownership callbacks can both resolve the same attempt.
+    QHash<QString, QJsonObject> attemptsByProductId {};
     QSet<QString> pendingMessageProductIds {};
     QSet<QString> pendingRefreshInFlight {};
     QHash<QString, int> pendingGeneration {};
     QSet<QString> reportedTourPurchaseFailureProductIds {};
     QTimer pendingPurchaseTimer {};
     QHash<QString, quint64> tourOwnedRequestGeneration {};
+
+    void TrackPurchaseResult(const QString & productId, const QString & event)
+    {
+        const auto attempt = attemptsByProductId.take(productId);
+        if (!attempt.isEmpty())
+            analytics.Track(event, attempt);
+    }
 };
 
 PurchaseController::PurchaseController(const PastViewer::Analytics & analytics, QObject * parent)
@@ -292,6 +303,8 @@ bool PurchaseController::IsTourPurchasePending(const QString & tourId) const
 
 void PurchaseController::NotePendingTourPurchase(const QString & productId, const QString & tourId)
 {
+    if (m_impl->attemptsByProductId.contains(productId))
+        m_impl->analytics.Track("purchase_pending", m_impl->attemptsByProductId.value(productId));
     m_impl->pendingTourByProductId.insert(productId, tourId);
     m_impl->pendingMessageProductIds.insert(productId);
     m_impl->pendingGeneration.insert(productId, m_impl->pendingGeneration.value(productId) + 1);
@@ -309,6 +322,7 @@ void PurchaseController::ClearPendingTourMessage(const QString & productId)
 
 void PurchaseController::CompletePendingTourPurchase(const QString & productId)
 {
+    m_impl->TrackPurchaseResult(productId, "purchase_success");
     if (m_impl->purchasingTourProductId == productId)
     {
         m_impl->purchasingTourId.clear();
@@ -326,6 +340,7 @@ void PurchaseController::FailTourPurchase(const QString & productId, const QStri
     if (m_impl->reportedTourPurchaseFailureProductIds.contains(productId))
         return;
 
+    m_impl->TrackPurchaseResult(productId, "purchase_failure");
     m_impl->reportedTourPurchaseFailureProductIds.insert(productId);
     LOG(ERROR) << "Tour purchase failed: " << errorMessage.toStdString();
 
@@ -422,8 +437,26 @@ void PurchaseController::RefreshPendingTourPurchases()
     }
 }
 
+QJsonObject PurchaseController::TourAnalyticsProperties(const DisplayTour & tour) const
+{
+    QJsonObject properties {
+        { "tour_id", tour.id },
+        { "platform", QSysInfo::productType() }
+    };
+    const auto productId = GetNativeProductId(tour.purchaseInfo);
+    if (!productId.isEmpty())
+        properties.insert("product_id", productId);
+    return properties;
+}
+
 void PurchaseController::RequestTourPurchaseFlow(const DisplayTour & tour)
 {
+    auto attempt = TourAnalyticsProperties(tour);
+    attempt.insert("purchase_attempt_id", QUuid::createUuid().toString(QUuid::WithoutBraces));
+    auto click = attempt;
+    click.insert("button", "tour_unlock");
+    m_impl->analytics.Track("button_clicked", click);
+
     if (!PlatformDependentLogic::SupportsNativePurchases())
         return;
 
@@ -431,10 +464,10 @@ void PurchaseController::RequestTourPurchaseFlow(const DisplayTour & tour)
     if (productId.isEmpty())
         return;
 
-    StartTourPurchase(tour.id, productId);
+    StartTourPurchase(tour.id, productId, attempt);
 }
 
-void PurchaseController::StartTourPurchase(const QString & tourId, const QString & productId)
+void PurchaseController::StartTourPurchase(const QString & tourId, const QString & productId, const QJsonObject & attempt)
 {
     // Pending Ask to Buy stays blocked until a verified entitlement exists.
     // A tip already in progress must not swallow this tap: the store reports that failure.
@@ -452,6 +485,8 @@ void PurchaseController::StartTourPurchase(const QString & tourId, const QString
     emit purchaseInProgressChanged();
 
     const QPointer<PurchaseController> guard(this);
+    m_impl->attemptsByProductId.insert(productId, attempt);
+    m_impl->analytics.Track("purchase_started", attempt);
     PlatformDependentLogic::Purchase(
         productId,
         [guard, productId, tourId](PlatformDependentLogic::PurchaseResult result, const QString & error) {
@@ -479,9 +514,9 @@ void PurchaseController::StartTourPurchase(const QString & tourId, const QString
                     LOG(INFO) << "Tour purchase succeeded: " << productId.toStdString();
                     guard->CompletePendingTourPurchase(productId);
                     emit guard->tourPurchaseSucceeded(tourId);
-                    guard->m_impl->analytics.Track("purchase_success");
                     return;
                 case PlatformDependentLogic::PurchaseResult::Cancelled:
+                    guard->m_impl->TrackPurchaseResult(productId, "purchase_cancelled");
                     clearPurchase();
                     return;
                 case PlatformDependentLogic::PurchaseResult::Pending:
@@ -490,7 +525,6 @@ void PurchaseController::StartTourPurchase(const QString & tourId, const QString
                     return;
                 case PlatformDependentLogic::PurchaseResult::Failed:
                     guard->FailTourPurchase(productId, tourId, error);
-                    guard->m_impl->analytics.Track("purchase_failure");
                     return;
             }
         },

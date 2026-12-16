@@ -15,6 +15,7 @@
 #include <QUuid>
 
 #include "App/Analytics/Analytics.h"
+#include "App/Controllers/PurchaseController/PurchaseController.h"
 
 namespace {
 class AnalyticsTest : public testing::Test
@@ -135,6 +136,36 @@ TEST_F(AnalyticsTest, ConsentControlsSendingAndPersists)
         EXPECT_FALSE(server.waitForNewConnection(50));
     }
     EXPECT_FALSE(PastViewer::Analytics("test-project-token", host).ConsentGranted());
+}
+
+TEST_F(AnalyticsTest, UnlockClicksHaveDistinctAttemptIdsEvenWhenNativeCheckoutIsUnavailable)
+{
+    PastViewer::Analytics analytics("test-project-token", host);
+    analytics.SetTestEnv(true);
+    analytics.SetConsentGranted(true);
+    PurchaseController controller(analytics);
+    DisplayTour tour;
+    tour.id = "city-tour";
+    tour.purchaseInfo.paid = true;
+
+    QString previousId;
+    for (int tap = 0; tap < 2; ++tap)
+    {
+        controller.RequestTourPurchaseFlow(tour);
+        const auto request = ReceiveRequest();
+        ASSERT_FALSE(request.isEmpty());
+        const auto payload = QJsonDocument::fromJson(request.mid(request.indexOf("\r\n\r\n") + 4)).object();
+        EXPECT_EQ(payload.value("event").toString(), "button_clicked");
+        const auto properties = payload.value("properties").toObject();
+        EXPECT_EQ(properties.value("button").toString(), "tour_unlock");
+        EXPECT_EQ(properties.value("tour_id").toString(), tour.id);
+        EXPECT_EQ(properties.value("platform").toString(), QSysInfo::productType());
+        EXPECT_FALSE(properties.contains("product_id"));
+        const auto id = properties.value("purchase_attempt_id").toString();
+        EXPECT_FALSE(QUuid(id).isNull());
+        EXPECT_NE(id, previousId);
+        previousId = id;
+    }
 }
 
 TEST_F(AnalyticsTest, SendsAnonymousEventAndReusesPersistedIdentity)

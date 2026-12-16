@@ -21,6 +21,29 @@ BasePage {
     property bool purchasePending: PurchaseController.IsTourPurchasePending(tour.id)
     property bool purchaseSucceeded: false
 
+    readonly property var tourProperties: PurchaseController.TourAnalyticsProperties(tour)
+    property bool ownershipChecked: false
+    property bool offerViewed: false
+    property bool unlockTapped: false
+    readonly property bool offerAvailable: true
+        && StackView.status === StackView.Active
+        && ownershipChecked
+        && unlockTourButtonID.visible
+        && unlockTourButtonID.enabled
+        && !!tourProperties.product_id
+
+    onOfferAvailableChanged: {
+        if (offerAvailable && !offerViewed) {
+            offerViewed = true
+            Analytics.Track("tour_offer_viewed", tourProperties)
+        }
+    }
+
+    StackView.onRemoved: {
+        if (offerViewed && !unlockTapped && !isOwned && !purchasePending)
+            Analytics.Track("tour_offer_dismissed", tourProperties)
+    }
+
     title: qsTr("Tour Info")
 
     Connections {
@@ -172,6 +195,7 @@ BasePage {
                     return
 
                 rootID.isOwned = owned
+                rootID.ownershipChecked = true
                 if (owned)
                     rootID.purchasePending = false
             }
@@ -194,7 +218,7 @@ BasePage {
             enabled: !PurchaseController.purchaseInProgress
 
             StyledButton {
-                analyticsId: "tour_unlock"
+                // PurchaseController tracks this click with the new attempt ID.
                 id: unlockTourButtonID
 
                 Layout.fillWidth: true
@@ -235,12 +259,12 @@ BasePage {
                     }
                 }
                 onClicked: {
+                    rootID.unlockTapped = true
                     PurchaseController.RequestTourPurchaseFlow(rootID.tour)
                 }
             }
 
             StyledButton {
-                analyticsId: "tour_restore_purchase"
                 id: restorePurchaseButtonID
 
                 Layout.fillWidth: true
@@ -258,13 +282,16 @@ BasePage {
                     wrapMode: Text.Wrap
                 }
 
-                onClicked: PurchaseController.RestoreTourPurchase(rootID.tour)
+                onClicked: {
+                    Analytics.Track("button_clicked", Object.assign({ button: "tour_restore_purchase" }, rootID.tourProperties))
+                    PurchaseController.RestoreTourPurchase(rootID.tour)
+                }
             }
         }
     }
 
     Component.onCompleted: {
-        Analytics.Track("view_opened", { view: "tour_info" })
+        Analytics.Track("view_opened", Object.assign({ view: "tour_info" }, rootID.tourProperties))
         rootID.purchasePending = PurchaseController.IsTourPurchasePending(rootID.tour.id)
         PurchaseController.CheckTourOwned(rootID.tour)
     }

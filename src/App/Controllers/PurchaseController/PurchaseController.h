@@ -2,6 +2,7 @@
 
 #include <memory>
 
+#include <QJsonObject>
 #include <QObject>
 #include <QVariantList>
 
@@ -44,6 +45,7 @@ signals:
 public:
     Q_INVOKABLE bool HasTipSupport() const;
     Q_INVOKABLE void RequestTipFlow();
+    Q_INVOKABLE QJsonObject TourAnalyticsProperties(const DisplayTour & tour) const;
     Q_INVOKABLE void RequestTourPurchaseFlow(const DisplayTour & tour);
     Q_INVOKABLE bool IsTourPurchasePending(const QString & tourId) const;
     Q_INVOKABLE void LoadTipProducts();
@@ -63,7 +65,7 @@ private:
     void FailTourPurchase(const QString & productId, const QString & tourId, const QString & errorMessage);
     void SettlePendingTourPurchase(const QString & productId, const QString & tourId, int generation, bool owned);
     void RefreshPendingTourPurchases();
-    void StartTourPurchase(const QString & tourId, const QString & productId);
+    void StartTourPurchase(const QString & tourId, const QString & productId, const QJsonObject & attempt);
 
 private:
     struct Impl;
