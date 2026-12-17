@@ -68,6 +68,15 @@ void Analytics::SetTestEnv(bool value)
     m_impl->runningInTestEnv = value;
 }
 
+void Analytics::TrackButton(const QString & button, QJsonObject properties) const
+{
+    if (button.isEmpty())
+        return;
+
+    properties.insert("button", button);
+    Track("button_clicked", properties);
+}
+
 void Analytics::Track(const QString & event, QJsonObject properties) const
 {
     if (false

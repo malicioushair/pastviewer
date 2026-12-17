@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
+import Analytics
 import Colors
 
 ToolBar {
@@ -37,7 +38,10 @@ ToolBar {
             implicitWidth: implicitHeight
             text: "←"
             font.pointSize: 20
-            onClicked: rootID.parent.StackView.view.pop()
+            onClicked: {
+                Analytics.TrackButton("header_back", { view: "header" })
+                rootID.parent.StackView.view.pop()
+            }
             background: Rectangle { color: Colors.accent }
         }
 
@@ -73,7 +77,10 @@ ToolBar {
                 text: "←"
                 font.pixelSize: 24
                 opacity: rootID.controlsHidden ? 0 : 1
-                onClicked: rootID.backRequested()
+                onClicked: {
+                    Analytics.TrackButton("postcard_back", { view: "header" })
+                    rootID.backRequested()
+                }
 
                 contentItem: Text {
                     text: parent.text

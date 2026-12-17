@@ -178,8 +178,10 @@ BasePage {
             }
         }
 
-        Button {
+        BaseButton {
             id: cameraCtaID
+            analyticsId: "photo_recreate"
+            analyticsProperties: ({ view: "photo_details" })
 
             Layout.fillWidth: true
             Layout.topMargin: 10

@@ -58,6 +58,8 @@ Dialog {
         }
 
         StyledButton {
+            analyticsId: "privacy_policy_close"
+            analyticsProperties: ({ view: "privacy_policy" })
             Layout.alignment: Qt.AlignRight
             text: qsTr("Close")
             transparent: true

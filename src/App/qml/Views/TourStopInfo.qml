@@ -277,8 +277,10 @@ BasePage {
                 }
             }
 
-            Button {
+            BaseButton {
                 id: playPauseButtonID
+                analyticsId: playPauseButtonID.playing ? "tour_stop_pause" : "tour_stop_play"
+                analyticsProperties: ({ view: "tour_stop_info" })
 
                 readonly property bool playing: narrationPlayerID.playbackState === MediaPlayer.PlayingState
 

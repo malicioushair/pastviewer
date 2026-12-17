@@ -8,6 +8,7 @@ import QtPositioning
 import GuiController
 import TourController 1.0
 
+import Analytics
 import Colors
 
 import TourController
@@ -154,7 +155,10 @@ Item {
 
                             text: qsTr("Exit Tour")
                             TapHandler {
-                                onTapped: mapPageID.mode = GuiController.MapMode.Main
+                                onTapped: {
+                                    Analytics.TrackButton("tour_exit", { view: "map_page" })
+                                    mapPageID.mode = GuiController.MapMode.Main
+                                }
                             }
                         }
                     }

@@ -454,8 +454,8 @@ void PurchaseController::RequestTourPurchaseFlow(const DisplayTour & tour)
     auto attempt = TourAnalyticsProperties(tour);
     attempt.insert("purchase_attempt_id", QUuid::createUuid().toString(QUuid::WithoutBraces));
     auto click = attempt;
-    click.insert("button", "tour_unlock");
-    m_impl->analytics.Track("button_clicked", click);
+    click.insert("view", "tour_info");
+    m_impl->analytics.TrackButton("tour_unlock", click);
 
     if (!PlatformDependentLogic::SupportsNativePurchases())
         return;

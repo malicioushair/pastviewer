@@ -1,39 +1,25 @@
 import QtQuick
-import QtQuick.Controls
 
-import Analytics
 import Colors
 
-Button {
+BaseButton {
     id: controlID
 
     property bool reversedColors: false
     property bool transparent: false
-    property string analyticsId: "" // empty if not tracked
-
-    Connections {
-        target: controlID
-
-        function onClicked() {
-            if (controlID.analyticsId !== "")
-                Analytics.Track("button_clicked", {
-                    button: controlID.analyticsId
-                })
-        }
-    }
 
     background: Rectangle {
-    color: controlID.transparent
-        ? "transparent"
-        : !controlID.enabled
-        ? Colors.disabledBtnBg
-        : controlID.reversedColors
-            ? !controlID.pressed
-                ? Colors.accentAlt
-                : Colors.accent
-            : controlID.pressed
-                ? Colors.accentAlt
-                : Colors.accent
+        color: controlID.transparent
+            ? "transparent"
+            : !controlID.enabled
+            ? Colors.disabledBtnBg
+            : controlID.reversedColors
+                ? !controlID.pressed
+                    ? Colors.accentAlt
+                    : Colors.accent
+                : controlID.pressed
+                    ? Colors.accentAlt
+                    : Colors.accent
 
         radius: 8
         border {

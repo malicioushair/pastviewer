@@ -26,6 +26,7 @@ public:
 
     void SetTestEnv(bool value);
 
+    Q_INVOKABLE void TrackButton(const QString & button, QJsonObject properties = {}) const;
     Q_INVOKABLE void Track(const QString & event, QJsonObject properties = {}) const;
 
 signals:

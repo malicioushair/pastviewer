@@ -1,11 +1,13 @@
 import QtQuick
 import QtQuick.Controls
 
+import Analytics
 import Colors
 
 AbstractButton {
     id: controlID
 
+    required property string analyticsId
     property string description: ""
 
     implicitWidth: 22
@@ -31,7 +33,10 @@ AbstractButton {
         verticalAlignment: Text.AlignVCenter
     }
 
-    onClicked: descriptionPopupID.visible ? descriptionPopupID.close() : descriptionPopupID.open()
+    onClicked: {
+        Analytics.TrackButton(analyticsId, { view: "settings" })
+        descriptionPopupID.visible ? descriptionPopupID.close() : descriptionPopupID.open()
+    }
 
     Popup {
         id: descriptionPopupID

@@ -404,7 +404,7 @@ BasePage {
                     }
                 }
 
-                Button {
+                BaseButton {
                     anchors {
                         right: parent.right
                         rightMargin: metrics.controlMargin
@@ -454,6 +454,7 @@ BasePage {
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
+                            Analytics.TrackButton("camera_shutter", { view: "camera_mode" })
                             rootID.triggerShutterEffect()
 
                             // Take screenshot of the app window
@@ -771,7 +772,10 @@ BasePage {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: GuiController.ShareImage()
+            onClicked: {
+                Analytics.TrackButton("camera_share", { view: "camera_mode" })
+                GuiController.ShareImage()
+            }
         }
     }
 

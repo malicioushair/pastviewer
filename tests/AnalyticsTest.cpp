@@ -138,6 +138,30 @@ TEST_F(AnalyticsTest, ConsentControlsSendingAndPersists)
     EXPECT_FALSE(PastViewer::Analytics("test-project-token", host).ConsentGranted());
 }
 
+TEST_F(AnalyticsTest, ButtonTrackingRespectsConsentAndPreservesContext)
+{
+    PastViewer::Analytics analytics("test-project-token", host);
+    analytics.SetTestEnv(true);
+    analytics.SetConsentGranted(false);
+    analytics.TrackButton("analytics_decline");
+    EXPECT_FALSE(server.waitForNewConnection(50));
+
+    analytics.SetConsentGranted(true);
+    analytics.TrackButton("");
+    EXPECT_FALSE(server.waitForNewConnection(50));
+
+    const QJsonObject context { { "view", "map_page" }, { "button", "wrong" } };
+    analytics.TrackButton("map_recenter", context);
+    const auto request = ReceiveRequest();
+    ASSERT_FALSE(request.isEmpty());
+    const auto payload = QJsonDocument::fromJson(request.mid(request.indexOf("\r\n\r\n") + 4)).object();
+    EXPECT_EQ(payload.value("event").toString(), "button_clicked");
+    const auto properties = payload.value("properties").toObject();
+    EXPECT_EQ(properties.value("button").toString(), "map_recenter");
+    EXPECT_EQ(properties.value("view").toString(), "map_page");
+    EXPECT_EQ(context.value("button").toString(), "wrong");
+}
+
 TEST_F(AnalyticsTest, UnlockClicksHaveDistinctAttemptIdsEvenWhenNativeCheckoutIsUnavailable)
 {
     PastViewer::Analytics analytics("test-project-token", host);
@@ -158,6 +182,7 @@ TEST_F(AnalyticsTest, UnlockClicksHaveDistinctAttemptIdsEvenWhenNativeCheckoutIs
         EXPECT_EQ(payload.value("event").toString(), "button_clicked");
         const auto properties = payload.value("properties").toObject();
         EXPECT_EQ(properties.value("button").toString(), "tour_unlock");
+        EXPECT_EQ(properties.value("view").toString(), "tour_info");
         EXPECT_EQ(properties.value("tour_id").toString(), tour.id);
         EXPECT_EQ(properties.value("platform").toString(), QSysInfo::productType());
         EXPECT_FALSE(properties.contains("product_id"));

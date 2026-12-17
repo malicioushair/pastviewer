@@ -278,7 +278,10 @@ Item {
 
                 z: 999   // above the map
 
-                onClicked: mainWindowID.openSettings()
+                onClicked: {
+                    Analytics.TrackButton("map_settings", { view: "map_page" })
+                    mainWindowID.openSettings()
+                }
             }
 
             ToursButton {
@@ -292,7 +295,10 @@ Item {
 
                 z: 999   // above the map
 
-                onClicked: mainWindowID.openAvailableTours()
+                onClicked: {
+                    Analytics.TrackButton("map_tours", { view: "map_page" })
+                    mainWindowID.openAvailableTours()
+                }
             }
 
             Map {
@@ -569,6 +575,7 @@ Item {
                     width: 96
 
                     onTapped: {
+                        Analytics.TrackButton("map_recenter", { view: "map_page" })
                         if (mapPageID.mode === GuiController.MapMode.PlaceTour) {
                             if (positionSource.coordinate.isValid) {
                                 mapID.center = positionSource.coordinate

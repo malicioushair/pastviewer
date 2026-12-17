@@ -7,6 +7,7 @@ RowLayout {
     Layout.fillWidth: true
     spacing: 8
 
+    required property string helpAnalyticsId
     property string description: ""
 
     default property alias contents: contentHost.data
@@ -20,6 +21,7 @@ RowLayout {
 
     SettingHelpHint {
         Layout.alignment: Qt.AlignRight
+        analyticsId: rootID.helpAnalyticsId
         description: rootID.description
         visible: rootID.description.length > 0
     }

@@ -111,8 +111,24 @@ ApplicationWindow {
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
-                Button { text: qsTranslate("MainWindow", "Not now"); onClicked: { locationDisclosureID.close(); GuiController.RespondToLocationDisclosure(false) } }
-                Button { text: qsTranslate("MainWindow", "Continue"); onClicked: { locationDisclosureID.close(); GuiController.RespondToLocationDisclosure(true) } }
+                BaseButton {
+                    analyticsId: "location_not_now"
+                    analyticsProperties: ({ view: "location_disclosure" })
+                    text: qsTranslate("MainWindow", "Not now")
+                    onClicked: {
+                        locationDisclosureID.close()
+                        GuiController.RespondToLocationDisclosure(false)
+                    }
+                }
+                BaseButton {
+                    analyticsId: "location_continue"
+                    analyticsProperties: ({ view: "location_disclosure" })
+                    text: qsTranslate("MainWindow", "Continue")
+                    onClicked: {
+                        locationDisclosureID.close()
+                        GuiController.RespondToLocationDisclosure(true)
+                    }
+                }
             }
         }
     }

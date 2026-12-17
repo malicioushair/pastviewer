@@ -48,6 +48,7 @@ BasePage {
             spacing: 20
 
             SettingWithHint {
+                helpAnalyticsId: "settings_analytics_help"
                 visible: Analytics.analyticsAvailable
                 Layout.leftMargin: -7
                 description: qsTr("Share usage information and device details with PostHog to help improve PastViewer.")
@@ -83,6 +84,7 @@ BasePage {
             }
 
             SettingWithHint {
+                helpAnalyticsId: "settings_nearest_objects_help"
                 Layout.leftMargin: -7
 
                 description: qsTr("When enabled, the map shows only historical photos near your current location.")
@@ -95,6 +97,7 @@ BasePage {
             }
 
             SettingWithHint {
+                helpAnalyticsId: "settings_history_near_you_help"
                 Layout.leftMargin: -7
 
                 description: qsTr('When enabled, the History near you row lists all photos in the map area within the timeline. When disabled, only nearby photos are shown.')
@@ -107,6 +110,7 @@ BasePage {
             }
 
             SettingWithHint {
+                helpAnalyticsId: "settings_proximity_notifications_help"
                 Layout.leftMargin: -7
 
                 description: qsTr("When enabled, PastViewer notifies you when you walk near a historical photo.")
@@ -171,6 +175,7 @@ BasePage {
             }
 
             SettingWithHint {
+                helpAnalyticsId: "settings_support_help"
                 visible: PurchaseController.HasTipSupport()
                 description: qsTr("By leaving a tip, you support PastViewer's continued development and keep it FREE")
 
@@ -184,6 +189,7 @@ BasePage {
             }
 
             SettingWithHint {
+                helpAnalyticsId: "settings_reset_onboarding_help"
                 description: qsTr("Show the introductory tips on the map and photo screens again.")
 
                 StyledButton {
@@ -196,6 +202,7 @@ BasePage {
             }
 
             SettingWithHint {
+                helpAnalyticsId: "settings_reload_map_help"
                 description: qsTr("Load historical photos again for the current map view using your current filters.")
 
                 StyledButton {
@@ -208,6 +215,7 @@ BasePage {
             }
 
             SettingWithHint {
+                helpAnalyticsId: "settings_tours_help"
                 description: qsTr("Browse and create tours")
                 visible: GuiController.isAdmin && PastVuModelController.hasPositionSource
 
