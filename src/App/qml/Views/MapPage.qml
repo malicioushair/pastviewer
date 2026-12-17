@@ -534,7 +534,8 @@ Item {
                                 mapBearing: mapID.bearing
                                 selected: model.Selected
 
-                                onClicked: mainWindowID.openPhotoDetails(model.Photo, model.Thumbnail, model.Title, model.Year)
+                                onClicked: PastVuModelController.SelectPhoto(model.Cid)
+                                onDoubleClicked: mainWindowID.openPhotoDetails(model.Photo, model.Thumbnail, model.Title, model.Year)
                             }
 
                             ClusterMarker {
