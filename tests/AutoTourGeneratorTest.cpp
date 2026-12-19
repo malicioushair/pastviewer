@@ -1,0 +1,172 @@
+#include "App/Tours/AutoTourGenerator.h"
+#include "App/Models/TourStopsModel/TourStopsModel.h"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <gtest/gtest.h>
+
+namespace {
+using namespace AutoTourGenerator;
+const AutoTourOptions options {
+    .start = { 44.81, 20.46 }
+};
+
+HistoricalPhoto Photo(int id, int metres, int year = 1920)
+{
+    return { id, options.start.atDistanceAndAzimuth(metres, 90), "Square", "https://img.pastvu.com/a/test", "thumb", year, 45 };
+}
+
+TEST(AutoTourGenerator, RejectsMissingLocationAndSparseCoverage)
+{
+    EXPECT_EQ(Select({}, {}).error(), Error::InvalidOptions);
+    EXPECT_EQ(Select(options, {}).error(), Error::InsufficientPhotos);
+    auto invalid = Photo(2, 120);
+    invalid.coords = {};
+    EXPECT_FALSE(Select(options, { Photo(1, 10), Photo(1, 80), Photo(3, 620), invalid }));
+}
+
+TEST(AutoTourGenerator, RejectsNonFiniteAndNonPositiveRadiiAndWalkingSpeeds)
+{
+    constexpr auto infinity = std::numeric_limits<double>::infinity();
+    for (const auto value : { std::numeric_limits<double>::quiet_NaN(), infinity, -infinity, 0., -1. })
+    {
+        auto config = options;
+        config.radiusMetres = value;
+        EXPECT_EQ(Select(config, {}).error(), Error::InvalidOptions) << "radius: " << value;
+
+        config = options;
+        config.walkingSpeedKmh = value;
+        EXPECT_EQ(Select(config, {}).error(), Error::InvalidOptions) << "walking speed: " << value;
+    }
+}
+
+TEST(AutoTourGenerator, ReserveMustBeFiniteAndInHalfOpenUnitInterval)
+{
+    auto config = options;
+    constexpr auto infinity = std::numeric_limits<double>::infinity();
+    for (const auto value : { std::numeric_limits<double>::quiet_NaN(), infinity, -infinity, -0.1, 1., 1.1 })
+    {
+        config.reserve = value;
+        EXPECT_EQ(Select(config, {}).error(), Error::InvalidOptions) << value;
+    }
+    for (const auto value : { 0., std::nextafter(1., 0.) })
+    {
+        config.reserve = value;
+        EXPECT_TRUE(Select(config, { Photo(1, 50), Photo(2, 150) })) << value;
+    }
+}
+
+TEST(AutoTourGenerator, AnchorsGroupsFiltersYearsAndRanksDeterministically)
+{
+    auto config = options;
+    config.firstYear = 1900;
+    config.lastYear = 1950;
+    std::vector<HistoricalPhoto> photos { Photo(1, 10), Photo(2, 40), Photo(3, 70), Photo(4, 200, 1899), Photo(5, 300, 1951) };
+    auto result = Select(config, photos);
+    ASSERT_TRUE(result);
+    ASSERT_EQ(result->size(), 2);
+    EXPECT_EQ(result->front().photos.size(), 2);
+    EXPECT_GT(result->front().score, result->back().score);
+    std::ranges::reverse(photos);
+    EXPECT_EQ(Select(config, photos)->front().photos, result->front().photos);
+}
+
+TEST(AutoTourGenerator, UsesDirectedEdgesAndBudgetsReturnAndExploration)
+{
+    const auto stops = Select(options, { Photo(1, 50), Photo(2, 150), Photo(3, 250) });
+    ASSERT_TRUE(stops);
+    Matrix matrix(4, std::vector<std::optional<Travel>>(4));
+    matrix[0][1] = Travel { 600, 500 };
+    matrix[1][2] = Travel { 700, 600 };
+    matrix[2][1] = Travel { 20, 15 };
+    matrix[1][0] = Travel { 50, 40 };
+    matrix[2][0] = Travel { 81, 70 };
+    EXPECT_EQ(Optimize(options, *stops, matrix).value(), (std::vector<int> { 1, 2 }));
+    auto config = options;
+    config.roundTrip = true;
+    EXPECT_FALSE(Optimize(config, *stops, matrix));
+    matrix[2][0]->seconds = 80;
+    EXPECT_EQ(Optimize(config, *stops, matrix).value(), (std::vector<int> { 1, 2 }));
+    EXPECT_FALSE(Optimize(config, *stops, {}));
+}
+
+TEST(AutoTourGenerator, EnforcesConfiguredDistanceAcrossAllLegs)
+{
+    EXPECT_DOUBLE_EQ(options.MaxWalkingDistanceMetres(), 1800.);
+    auto config = options;
+    config.minutes = 20;
+    config.walkingSpeedKmh = 3;
+    config.reserve = 0.25;
+    EXPECT_DOUBLE_EQ(config.MaxWalkingDistanceMetres(), 750.);
+
+    const std::vector<Candidate> stops { { { Photo(1, 375) } }, { { Photo(2, 500) } } };
+    const auto points = Waypoints(config, stops);
+    std::vector<Leg> legs {
+        { { 300, 375 }, { points[0], points[1] } },
+        { { 300, 375 }, { points[1], points[2] } }
+    };
+    EXPECT_TRUE(Validate(config, stops, legs));
+    legs.back().travel.metres += 1;
+    const auto result = Validate(config, stops, legs);
+    ASSERT_FALSE(result);
+    EXPECT_EQ(result.error(), Error::OverBudget);
+}
+
+TEST(AutoTourGenerator, ValidatesFinalWalkingRouteAndConvertsToFreeTour)
+{
+    std::vector<Candidate> stops;
+    std::vector<Leg> legs;
+    auto previous = options.start;
+    for (int i = 1; i <= 5; ++i)
+    {
+        auto photo = Photo(i, i * 100);
+        stops.push_back(Candidate { { photo } });
+        legs.push_back(Leg {
+            { 190, 210 },
+            { previous, previous.atDistanceAndAzimuth(75, 45), photo.coords }
+        });
+        previous = photo.coords;
+    }
+    stops.front().photos.push_back(Photo(6, 101, 1935));
+    auto route = Validate(options, stops, legs);
+    ASSERT_TRUE(route);
+    auto tour = ToDisplayTour(*route);
+    EXPECT_TRUE(tour.generated);
+    EXPECT_FALSE(DisplayTour {}.generated);
+    EXPECT_FALSE(tour.purchaseInfo.paid);
+    EXPECT_NE(tour.id, ToDisplayTour(*route).id);
+    EXPECT_EQ(tour.stopCount, 5);
+    EXPECT_EQ(tour.distance, 1050);
+    EXPECT_EQ(tour.estimatedSeconds, 1550);
+    EXPECT_EQ(tour.stops.front().photos.back().year, 1935);
+    EXPECT_EQ(tour.stops.front().imageUrls.size(), 2);
+    EXPECT_TRUE(tour.stops.front().audioUrl.isEmpty());
+    EXPECT_EQ(tour.stops.back().sequenceNumber, 5);
+    TourStopsModel model;
+    model.SetStops(tour.stops);
+    EXPECT_EQ(model.rowCount(), 5);
+    legs.back().travel.seconds += 71;
+    EXPECT_EQ(Validate(options, stops, legs).error(), Error::OverBudget);
+    legs.back().path.back() = options.start;
+    EXPECT_EQ(Validate(options, stops, legs).error(), Error::InvalidGeometry);
+}
+
+TEST(AutoTourGenerator, CapsDenseCoverageBeforeRequestingMatrix)
+{
+    std::vector<HistoricalPhoto> photos;
+    for (int i = 1; i <= 1000; ++i)
+    {
+        auto photo = Photo(i, 0, 1850 + i % 140);
+        photo.coords = options.start.atDistanceAndAzimuth(18 * std::sqrt(i), i * 137.5);
+        photos.push_back(photo);
+    }
+    const auto candidates = Select(options, photos);
+    ASSERT_TRUE(candidates);
+    EXPECT_EQ(candidates->size(), CANDIDATE_LIMIT);
+    for (const auto & a : *candidates)
+        for (const auto & b : *candidates)
+            if (&a != &b)
+                EXPECT_GE(a.Location().distanceTo(b.Location()), 40);
+}
+}

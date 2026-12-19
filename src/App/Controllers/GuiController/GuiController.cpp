@@ -10,6 +10,7 @@
 #include <QLocationPermission>
 #include <QMediaDevices>
 #include <QPermissions>
+#include <QNetworkAccessManager>
 #include <QPointer>
 #include <QQmlContext>
 #include <QSettings>
@@ -32,6 +33,8 @@
 #include "App/Controllers/ModelController/PositionSourceAdapter.h"
 #include "App/Controllers/PurchaseController/PurchaseController.h"
 #include "App/Controllers/TourController/TourController.h"
+#include "App/Controllers/AutoTourController/AutoTourController.h"
+#include "App/Tours/RoutingProvider.h"
 #include "App/Tours/DisplayTours.h"
 #include "App/Utils/HoleItem.h"
 #include "App/Utils/PlatformUtils.h"
@@ -78,6 +81,9 @@ struct GuiController::Impl
     QCameraPermission cameraPermission {};
     QString lastSavedImagePath {};
     TourController tourController { *pastVuModelController.GetPositionSource(), nullptr };
+    QNetworkAccessManager walkNetwork;
+    AutoTourGenerator::RoutingProvider routing { walkNetwork };
+    AutoTourController autoTourController { *pastVuModelController.GetModel(ModelType::Raw), routing };
     Analytics analytics { ANALYTICS_TOKEN, QUrl(ANALYTICS_HOST) };
     PurchaseController purchaseController { analytics };
     LocationRequest pendingLocationRequest { LocationRequest::None };
@@ -114,6 +120,7 @@ GuiController::GuiController(QObject * parent)
     qmlRegisterSingletonInstance("I18nController", 1, 0, "I18nController", &m_impl->i18nController);
     qmlRegisterSingletonInstance("PastVuModelController", 1, 0, "PastVuModelController", &m_impl->pastVuModelController);
     qmlRegisterSingletonInstance("GuiController", 1, 0, "GuiController", this);
+    qmlRegisterSingletonInstance("AutoTourController", 1, 0, "AutoTourController", &m_impl->autoTourController);
     qmlRegisterSingletonInstance("TourController", 1, 0, "TourController", &m_impl->tourController);
     qmlRegisterSingletonInstance("PurchaseController", 1, 0, "PurchaseController", &m_impl->purchaseController);
     qmlRegisterSingletonInstance("Analytics", 1, 0, "Analytics", &m_impl->analytics);
@@ -132,6 +139,7 @@ GuiController::GuiController(QObject * parent)
     QJSEngine::setObjectOwnership(&m_impl->i18nController, QJSEngine::CppOwnership);
     QJSEngine::setObjectOwnership(&m_impl->pastVuModelController, QJSEngine::CppOwnership);
     QJSEngine::setObjectOwnership(&m_impl->analytics, QJSEngine::CppOwnership);
+    QJSEngine::setObjectOwnership(&m_impl->autoTourController, QJSEngine::CppOwnership);
     QJSEngine::setObjectOwnership(&m_impl->tourController, QJSEngine::CppOwnership);
     QJSEngine::setObjectOwnership(&m_impl->purchaseController, QJSEngine::CppOwnership);
 

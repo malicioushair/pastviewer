@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+name: Historical walk — offline fixture
+tags: [optional, tours]
+---
+# Install a Debug build configured with -DPASTVIEWER_WALK_FIXTURE=ON.
+- runFlow: ../helpers/launch_clean.yaml
+- runFlow: ../helpers/open_available_tours.yaml
+- tapOn: "Create a historical walk"
+- tapOn: "Generate walk"
+- assertVisible: "Walk preview"
+- tapOn: "Start walk"
+- runFlow: ../helpers/dismiss_overlays.yaml
+- assertVisible: "Fixture stop 1"
+- tapOn: "I'm here"
+- runFlow: ../helpers/dismiss_overlays.yaml
+- assertVisible: "Recreate this photograph"
+- tapOn: ">"
+- assertVisible: "Fixture stop 2"
+- tapOn: "Exit Tour"
+- runFlow: ../helpers/assert_map.yaml

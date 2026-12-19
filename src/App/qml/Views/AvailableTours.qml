@@ -21,6 +21,20 @@ BasePage {
     ColumnLayout {
         anchors.fill: parent
 
+        StyledButton {
+            Layout.fillWidth: true
+            Layout.margins: 10
+            text: qsTr("Generate a historical walk")
+            onClicked: mainWindowID.openGenerateTour()
+        }
+
+        Label {
+            Layout.leftMargin: 12
+            font.family: availableToursID.postcardSerifFamily
+            font.bold: true
+            text: qsTr("Available tours")
+        }
+
         ListView {
             Layout.fillHeight: true
             Layout.fillWidth: true

@@ -123,6 +123,25 @@ if ("${ADMIN_TOKEN}" STREQUAL "")
 endif()
 target_compile_definitions(${PROJECT_NAME} PRIVATE ADMIN_TOKEN="${ADMIN_TOKEN}")
 
+option(PASTVIEWER_WALK_FIXTURE "Use offline Historical Walks data for Maestro tests" OFF)
+if(PASTVIEWER_WALK_FIXTURE)
+    set_property(SOURCE "${CMAKE_CURRENT_LIST_DIR}/Controllers/AutoTourController/AutoTourController.cpp"
+        APPEND PROPERTY COMPILE_DEFINITIONS "$<$<CONFIG:Debug>:PASTVIEWER_WALK_FIXTURE>")
+    set_property(SOURCE "${CMAKE_CURRENT_LIST_DIR}/Controllers/AutoTourController/AutoTourController.cpp"
+        APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/tests")
+endif()
+
+set(ROUTING_PROVIDER_URL "" CACHE STRING "Routing provider HTTPS origin or local Debug server")
+if(ROUTING_PROVIDER_URL MATCHES "^http://(localhost|127[.]0[.]0[.]1):[0-9]+/?$")
+    set_property(SOURCE "${CMAKE_CURRENT_LIST_DIR}/Tours/RoutingProvider.cpp" APPEND PROPERTY
+        COMPILE_DEFINITIONS "$<$<CONFIG:Debug>:ROUTING_PROVIDER_URL=\"${ROUTING_PROVIDER_URL}\">")
+elseif(ROUTING_PROVIDER_URL MATCHES "^https://[A-Za-z0-9.-]+(:[0-9]+)?/?$")
+    set_property(SOURCE "${CMAKE_CURRENT_LIST_DIR}/Tours/RoutingProvider.cpp" APPEND PROPERTY
+        COMPILE_DEFINITIONS "ROUTING_PROVIDER_URL=\"${ROUTING_PROVIDER_URL}\"")
+elseif(NOT "${ROUTING_PROVIDER_URL}" STREQUAL "")
+    message(FATAL_ERROR "ROUTING_PROVIDER_URL must be an HTTPS origin or a local URL such as http://127.0.0.1:8002")
+endif()
+
 set(ANALYTICS_TOKEN "" CACHE STRING "PostHog project token (empty disables analytics)")
 set(ANALYTICS_HOST "https://eu.i.posthog.com" CACHE STRING "PostHog ingestion host")
 target_compile_definitions(${PROJECT_NAME} PRIVATE
@@ -300,6 +319,7 @@ add_qml_singleton_tooling(PastViewer::Analytics)
 add_qml_singleton_tooling(PastVuModelController)
 add_qml_singleton_tooling(PastViewer::GuiController)
 add_qml_singleton_tooling(TourController)
+add_qml_singleton_tooling(AutoTourController)
 add_qml_singleton_tooling(PurchaseController)
 
 qt_add_translations(${PROJECT_NAME}
