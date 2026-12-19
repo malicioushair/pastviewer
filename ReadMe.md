@@ -94,6 +94,7 @@ Create a Stadia Maps key at [stadiamaps.com](https://stadiamaps.com/). Use a pri
 
 ```bash
 pip install conan
+conan export conan/valhalla
 mkdir -p build
 cd build
 
@@ -116,6 +117,7 @@ cmake --build . --config Debug
 Install Xcode and the Qt iOS Device and macOS host packages. The minimum iOS version is 18. You also need an Apple Developer team, a provisioning profile, and the app bundle identifier you want to sign.
 
 ```bash
+conan export conan/valhalla
 mkdir -p build-ios-release
 cd build-ios-release
 
@@ -149,6 +151,7 @@ export ANDROID_SDK_ROOT="/path/to/Android/sdk"
 export ANDROID_NDK_ROOT="${ANDROID_SDK_ROOT}/ndk/29.0.14206865"
 export JAVA_HOME="/path/to/jdk-21"
 
+conan export conan/valhalla
 mkdir -p build-android-release
 cd build-android-release
 

@@ -1,7 +1,11 @@
 include(cmake/Helpers.cmake)
 
-if(IOS)
+# Cross-compilers must also search the host-profile CMakeDeps output.
+if(IOS OR ANDROID)
     list(APPEND CMAKE_FIND_ROOT_PATH "${CMAKE_BINARY_DIR}")
+endif()
+
+if(IOS)
     if(CMAKE_GENERATOR MATCHES "Ninja" AND NOT CMAKE_Swift_COMPILER_TARGET)
         list(GET CMAKE_OSX_ARCHITECTURES 0 _pastviewer_swift_arch)
         set(_pastviewer_swift_target "${_pastviewer_swift_arch}-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}")
@@ -15,6 +19,9 @@ endif()
 
 find_package(glog REQUIRED)
 find_package(gflags CONFIG REQUIRED)
+if(APPLE OR ANDROID)
+    find_package(valhalla CONFIG REQUIRED)
+endif()
 
 # sentry-native on macOS and iOS. Android uses Sentry Android SDK (via Gradle).
 if(NOT ANDROID)
@@ -240,6 +247,8 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt6::Multimedia
     glog::glog
 )
+
+target_link_libraries(${PROJECT_NAME} PRIVATE valhalla::valhalla)
 
 # sentry-native on macOS and iOS. Android uses Sentry Android SDK.
 if(NOT ANDROID)

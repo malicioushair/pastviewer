@@ -75,6 +75,11 @@ target_link_libraries(PastViewerTests PRIVATE
     glog::glog
 )
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    target_sources(PastViewerTests PRIVATE ValhallaTest.cpp)
+    target_link_libraries(PastViewerTests PRIVATE valhalla::valhalla)
+endif()
+
 set_target_properties(PastViewerTests PROPERTIES
     AUTOMOC ON
 )
