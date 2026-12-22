@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iterator>
+#include <limits>
 #include <unordered_set>
 #include <utility>
 
@@ -35,10 +36,17 @@ constexpr auto GALLERY_WEIGHT = .15;
 constexpr auto SEPARATION_WEIGHT = .25;
 constexpr auto PERIOD_WEIGHT = .15;
 
+struct RankedPhoto
+{
+    const HistoricalPhoto * photo;
+    double quality;
+};
+
 double Quality(const HistoricalPhoto & photo)
 {
     const auto age = std::clamp((AGE_REFERENCE_YEAR - photo.year) / FULL_AGE_SCORE_YEARS, 0., 1.);
-    return AGE_WEIGHT * age + TITLE_WEIGHT * std::min(1., photo.title.trimmed().size() / FULL_TITLE_SCORE_LENGTH);
+    const auto titleLength = static_cast<double>(photo.title.trimmed().size());
+    return AGE_WEIGHT * age + TITLE_WEIGHT * std::min(1., titleLength / FULL_TITLE_SCORE_LENGTH);
 }
 
 double CalculateCandidateScore(const Candidate & candidate, const std::vector<Candidate> & selected)
@@ -94,17 +102,12 @@ Result<std::vector<Candidate>> Select(const AutoTourOptions & options, std::vect
         || (options.firstYear && options.lastYear && options.firstYear > options.lastYear))
         return std::unexpected(Error::InvalidOptions);
 
-    std::ranges::sort(photos, [](const auto & a, const auto & b) {
-        return Quality(a) == Quality(b) ? a.cid < b.cid : Quality(a) > Quality(b);
-    });
-    std::unordered_set<int> seen;
-    seen.reserve(photos.size());
-    std::vector<Candidate> groups;
+    std::vector<RankedPhoto> ranked;
+    ranked.reserve(photos.size());
     for (const auto & photo : photos)
     {
         if (false
             || photo.cid <= 0
-            || seen.contains(photo.cid)
             || !photo.coords.isValid()
             || photo.year <= 0
             || photo.originalUrl.isEmpty()
@@ -112,7 +115,20 @@ Result<std::vector<Candidate>> Select(const AutoTourOptions & options, std::vect
             || (options.lastYear && photo.year > *options.lastYear)
             || options.start.distanceTo(photo.coords) > options.radiusMetres)
             continue;
-        seen.insert(photo.cid);
+        ranked.push_back({ &photo, Quality(photo) });
+    }
+    std::ranges::sort(ranked, [](const RankedPhoto & a, const RankedPhoto & b) {
+        return a.quality == b.quality ? a.photo->cid < b.photo->cid : a.quality > b.quality;
+    });
+
+    std::unordered_set<int> seen;
+    seen.reserve(ranked.size());
+    std::vector<Candidate> groups;
+    for (const auto & entry : ranked)
+    {
+        const auto & photo = *entry.photo;
+        if (!seen.insert(photo.cid).second)
+            continue;
         // Keep the best photo as a fixed anchor to avoid transitive clustering.
         auto group = std::ranges::find_if(groups, [&](const Candidate & candidate) {
             // One degree of latitude spans over 110 km. Avoid most great-circle
@@ -121,16 +137,18 @@ Result<std::vector<Candidate>> Select(const AutoTourOptions & options, std::vect
                 && candidate.Location().distanceTo(photo.coords) < GROUP_METRES;
         });
         if (group == groups.end())
-            groups.push_back(Candidate { { photo }, Quality(photo) });
+            groups.push_back(Candidate { { photo }, entry.quality });
         else
-        {
             group->photos.push_back(photo);
-            const auto extraPhotos = group->photos.size() - 1;
-            group->score = Quality(group->photos.front()) + GALLERY_WEIGHT * std::min(1., extraPhotos / FULL_GALLERY_SCORE_EXTRA_PHOTOS);
-        }
     }
     if (groups.size() < MINIMUM_STOPS)
         return std::unexpected(Error::InsufficientPhotos);
+
+    for (auto & group : groups)
+    {
+        const auto extraPhotos = static_cast<double>(group.photos.size() - 1);
+        group.score += GALLERY_WEIGHT * std::min(1., extraPhotos / FULL_GALLERY_SCORE_EXTRA_PHOTOS);
+    }
 
     std::vector<Candidate> shortlist;
     while (!groups.empty() && shortlist.size() < CANDIDATE_LIMIT)
@@ -249,7 +267,8 @@ Result<GeneratedRoute> Validate(const AutoTourOptions & options, const std::vect
         return std::unexpected(Error::InvalidGeometry);
     if (false
         || route.walking.metres > options.MaxWalkingDistanceMetres()
-        || std::ceil(route.walking.seconds) + route.explorationSeconds > options.Budget())
+        || route.walking.seconds > std::numeric_limits<int>::max() - route.explorationSeconds
+        || route.EstimatedSeconds() > options.Budget())
         return std::unexpected(Error::OverBudget);
     route.stops = stops;
     return route;
@@ -264,7 +283,7 @@ DisplayTour ToDisplayTour(const GeneratedRoute & route)
     tour.title = QCoreApplication::translate("HistoricalWalk", "Historical walk");
     tour.description = QCoreApplication::translate("HistoricalWalk", "Explore historical photographs on foot.");
     tour.distance = qRound(route.walking.metres);
-    tour.estimatedSeconds = static_cast<int>(std::ceil(route.walking.seconds)) + route.explorationSeconds;
+    tour.estimatedSeconds = route.EstimatedSeconds();
     tour.tourPath.assign(route.path.begin(), route.path.end());
     for (const auto & candidate : route.stops)
     {

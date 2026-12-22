@@ -72,6 +72,25 @@ TEST(AutoTourGenerator, AnchorsGroupsFiltersYearsAndRanksDeterministically)
     EXPECT_EQ(Select(config, photos)->front().photos, result->front().photos);
 }
 
+TEST(AutoTourGenerator, KeepsBestDuplicateAndAppliesGalleryBonusOnce)
+{
+    const auto anchor = Photo(2, 50, 1850);
+    const auto tied = Photo(3, 52, 1850);
+    const auto other = Photo(6, 400, 1850);
+    const auto baseline = Select(options, { anchor, other });
+    ASSERT_TRUE(baseline);
+    const auto stops = Select(options, {
+        Photo(2, 250, 1950), tied, Photo(1, 54), anchor, Photo(4, 56), Photo(5, 58), other
+    });
+    ASSERT_TRUE(stops);
+    ASSERT_EQ(stops->size(), 2);
+    const auto & gallery = stops->front();
+    ASSERT_EQ(gallery.photos.size(), 5);
+    EXPECT_EQ(gallery.photos[0], anchor);
+    EXPECT_EQ(gallery.photos[1], tied);
+    EXPECT_DOUBLE_EQ(gallery.score, baseline->front().score + 0.15);
+}
+
 TEST(AutoTourGenerator, UsesDirectedEdgesAndBudgetsReturnAndExploration)
 {
     const auto stops = Select(options, { Photo(1, 50), Photo(2, 150), Photo(3, 250) });
@@ -111,6 +130,28 @@ TEST(AutoTourGenerator, EnforcesConfiguredDistanceAcrossAllLegs)
     const auto result = Validate(config, stops, legs);
     ASSERT_FALSE(result);
     EXPECT_EQ(result.error(), Error::OverBudget);
+}
+
+TEST(AutoTourGenerator, RoundsTotalWalkingTimeOnceAtBudgetBoundary)
+{
+    auto config = options;
+    config.minutes = 5;
+    config.reserve = 0;
+    const std::vector<Candidate> stops { { { Photo(1, 50) } }, { { Photo(2, 100) } } };
+    const auto points = Waypoints(config, stops);
+    std::vector<Leg> legs {
+        { { 30.25, 50 }, { points[0], points[1] } },
+        { { 29.5, 50 }, { points[1], points[2] } }
+    };
+    const auto route = Validate(config, stops, legs);
+    ASSERT_TRUE(route);
+    EXPECT_EQ(route->EstimatedSeconds(), 300);
+    EXPECT_EQ(ToDisplayTour(*route).estimatedSeconds, 300);
+
+    legs.back().travel.seconds += 0.5;
+    EXPECT_EQ(Validate(config, stops, legs).error(), Error::OverBudget);
+    legs.back().travel.seconds = std::numeric_limits<double>::max();
+    EXPECT_EQ(Validate(config, stops, legs).error(), Error::OverBudget);
 }
 
 TEST(AutoTourGenerator, ValidatesFinalWalkingRouteAndConvertsToFreeTour)

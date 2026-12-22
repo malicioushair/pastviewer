@@ -4,6 +4,7 @@
 #include "WalkingError.h"
 
 #include <chrono>
+#include <cmath>
 #include <optional>
 #include <vector>
 
@@ -74,6 +75,11 @@ struct GeneratedRoute
     std::vector<QGeoCoordinate> path;
     Travel walking;
     int explorationSeconds {};
+
+    int EstimatedSeconds() const
+    {
+        return static_cast<int>(std::ceil(walking.seconds)) + explorationSeconds;
+    }
 };
 
 inline constexpr auto MINIMUM_STOPS = 2;
