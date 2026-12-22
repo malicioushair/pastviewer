@@ -6,6 +6,7 @@
 #include "RoutingData/RoutingData.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QEventLoop>
 #include <QFileInfo>
 #include <QFutureWatcher>
@@ -15,6 +16,7 @@
 #include <QStandardPaths>
 #include <QScopeGuard>
 #include <QThreadPool>
+#include <QUuid>
 #include <QNetworkReply>
 #include <QStandardItemModel>
 
@@ -170,6 +172,35 @@ TEST_F(RoutingProviderTest, ReportsMissingArchive)
     ASSERT_EQ(results.size(), 1);
     ASSERT_FALSE(results.front());
     EXPECT_EQ(results.front().error(), Error::MissingRoutingData);
+}
+
+TEST_F(RoutingProviderTest, ReusesExistingGraphAndIgnoresMalformedCacheNames)
+{
+    const auto testMode = QStandardPaths::isTestModeEnabled();
+    const auto name = QCoreApplication::applicationName();
+    const auto restore = qScopeGuard([testMode, name] {
+        QCoreApplication::setApplicationName(name);
+        QStandardPaths::setTestModeEnabled(testMode);
+    });
+    QStandardPaths::setTestModeEnabled(true);
+    const auto testName = "PastViewerCacheTest-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+    QCoreApplication::setApplicationName(testName);
+    const QDir root(QStandardPaths::writableLocation(QStandardPaths::CacheLocation));
+    ASSERT_EQ(root.dirName(), testName);
+    const auto cleanup = qScopeGuard([&root] { QDir(root).removeRecursively(); });
+    const QDir cache(root.filePath("walks-v1"));
+    ASSERT_TRUE(cache.mkpath("build-abandoned"));
+    ASSERT_TRUE(cache.mkpath("graph_-20.46040_-bad/2"));
+    ASSERT_TRUE(cache.mkpath("graph_-20.46040_0.00000/2"));
+
+    QPromise<void> promise;
+    promise.start();
+    const auto graph = RoutingData::PrepareRoutingGraph({ -20.46040, 0. }, promise.future());
+    promise.finish();
+    ASSERT_TRUE(graph);
+    EXPECT_EQ(*graph, cache.filePath("graph_-20.46040_0.00000"));
+    EXPECT_FALSE(cache.exists("build-abandoned"));
+    EXPECT_TRUE(cache.exists("graph_-20.46040_-bad/2"));
 }
 
 TEST_F(RoutingProviderTest, CancelledFutureSkipsGraphAndDownload)

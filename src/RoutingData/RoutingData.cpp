@@ -15,6 +15,41 @@ namespace {
 constexpr auto CACHE_LIFETIME = std::chrono::hours(2);
 constexpr auto REUSE_DISTANCE_METRES = 500.;
 constexpr auto BUILD_THREADS = 2;
+constexpr auto CACHE_DIRECTORY = "walks-v1";
+constexpr auto BUILD_PREFIX = QLatin1StringView("build-");
+constexpr auto GRAPH_PREFIX = QLatin1StringView("graph_");
+constexpr auto COORDINATE_SEPARATOR = u'_';
+constexpr auto COORDINATE_PRECISION = 5;
+// Only Valhalla's local road level is published for pedestrian routing.
+constexpr auto LOCAL_TILE_DIRECTORY = "2";
+
+QString GraphDirectoryName(const QGeoCoordinate & center)
+{
+    return GRAPH_PREFIX + QString::number(center.latitude(), 'f', COORDINATE_PRECISION)
+         + COORDINATE_SEPARATOR + QString::number(center.longitude(), 'f', COORDINATE_PRECISION);
+}
+
+QGeoCoordinate ParseGraphCenter(QStringView name)
+{
+    if (!name.startsWith(GRAPH_PREFIX))
+        return {};
+    const auto coordinates = name.sliced(GRAPH_PREFIX.size());
+    const auto separator = coordinates.indexOf(COORDINATE_SEPARATOR);
+    if (separator < 0)
+        return {};
+    bool latitudeOk = false;
+    bool longitudeOk = false;
+    const auto latitude = coordinates.first(separator).toDouble(&latitudeOk);
+    const auto longitude = coordinates.sliced(separator + 1).toDouble(&longitudeOk);
+    if (!latitudeOk || !longitudeOk)
+        return {};
+    return QGeoCoordinate(latitude, longitude);
+}
+
+QString LocalTilePath(const QString & graph)
+{
+    return QDir(graph).filePath(LOCAL_TILE_DIRECTORY);
+}
 
 Result<QDir> GetCacheDirectory()
 {
@@ -24,14 +59,14 @@ Result<QDir> GetCacheDirectory()
         qWarning() << "No writable cache";
         return std::unexpected(Error::GraphBuildFailed);
     }
-    QDir cache(root + "/walks-v1");
+    QDir cache(QDir(root).filePath(CACHE_DIRECTORY));
     if (!cache.mkpath("."))
     {
         qWarning() << "Cannot create walking map cache";
         return std::unexpected(StorageError(root));
     }
     // A killed process may have left a staging directory behind.
-    for (const auto & stale : cache.entryInfoList({ "build-*" }, QDir::Dirs | QDir::NoSymLinks))
+    for (const auto & stale : cache.entryInfoList({ BUILD_PREFIX + "*" }, QDir::Dirs | QDir::NoSymLinks))
         QDir(stale.filePath()).removeRecursively();
     return cache;
 }
@@ -39,16 +74,15 @@ Result<QDir> GetCacheDirectory()
 QString FindReusableGraph(const QDir & cache, const QGeoCoordinate & start)
 {
     const auto cutoff = QDateTime::currentDateTimeUtc().addDuration(-CACHE_LIFETIME);
-    for (const auto & entry : cache.entryInfoList({ "graph_*" }, QDir::Dirs | QDir::NoSymLinks))
+    for (const auto & entry : cache.entryInfoList({ GRAPH_PREFIX + "*" }, QDir::Dirs | QDir::NoSymLinks))
     {
-        const auto parts = entry.fileName().split('_');
-        if (parts.size() != 3)
+        const auto center = ParseGraphCenter(entry.fileName());
+        if (!center.isValid())
             continue;
-        const QGeoCoordinate center(parts.at(1).toDouble(), parts.at(2).toDouble());
         if (true
             && entry.lastModified() >= cutoff
             && start.distanceTo(center) <= REUSE_DISTANCE_METRES
-            && QDir(entry.filePath()).exists("2"))
+            && QFileInfo(LocalTilePath(entry.filePath())).isDir())
             return entry.filePath();
         QDir(entry.filePath()).removeRecursively();
     }
@@ -69,7 +103,7 @@ Result<void> BuildRoutingGraph(const QString & pbf, const QString & graph)
         qWarning() << "Could not build walking graph";
         return std::unexpected(StorageError(QFileInfo(graph).absolutePath()));
     }
-    if (!QDir(graph).exists("2"))
+    if (!QFileInfo(LocalTilePath(graph)).isDir())
         return std::unexpected(Error::MissingRoutingData);
     return {};
 }
@@ -77,9 +111,9 @@ Result<void> BuildRoutingGraph(const QString & pbf, const QString & graph)
 Result<QString> PublishRoutingGraph(const QDir & cache, const QGeoCoordinate & start, const QTemporaryDir & staging, const QString & graph)
 {
     // Only publish completed tiles. Intermediate OSM files stay in the staging directory.
-    const auto destination = cache.filePath(QString("graph_%1_%2").arg(start.latitude(), 0, 'f', 5).arg(start.longitude(), 0, 'f', 5));
+    const auto destination = cache.filePath(GraphDirectoryName(start));
     const auto ready = staging.filePath("ready");
-    if (!QDir().mkdir(ready) || !QDir().rename(graph + "/2", ready + "/2") || !QDir().rename(ready, destination))
+    if (!QDir().mkdir(ready) || !QDir().rename(LocalTilePath(graph), LocalTilePath(ready)) || !QDir().rename(ready, destination))
     {
         qWarning() << "Cannot cache walking graph";
         return std::unexpected(StorageError(cache.path()));
@@ -100,7 +134,7 @@ try
     if (!cachedGraph.isEmpty())
         return cachedGraph;
 
-    QTemporaryDir staging(cache->filePath("build-XXXXXX"));
+    QTemporaryDir staging(cache->filePath(BUILD_PREFIX + "XXXXXX"));
     if (!staging.isValid())
     {
         qWarning() << "Cannot create temporary walking map" << staging.errorString();
