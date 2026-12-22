@@ -1,7 +1,5 @@
 #include <chrono>
-#include <cstdint>
 #include <functional>
-#include <limits>
 #include <mutex>
 #include <sstream>
 #include <utility>
@@ -20,6 +18,7 @@
 #include <valhalla/tyr/actor.h>
 
 #include "RoutingData/RoutingData.h"
+#include "Polyline6.h"
 #include "RoutingProvider.h"
 
 namespace AutoTourGenerator {
@@ -28,14 +27,6 @@ namespace {
 constexpr auto REQUEST_TIMEOUT = std::chrono::minutes { 3 };
 constexpr auto LOCK_POLL = std::chrono::milliseconds { 100 };
 std::timed_mutex graphMutex;
-
-// Polyline6 stores signed deltas as five-bit groups with a continuation bit.
-constexpr auto POLYLINE_SCALE = 1'000'000.;
-constexpr auto ASCII_OFFSET = 63;
-constexpr auto PAYLOAD_BITS = 5;
-constexpr auto CONTINUATION_BIT = 1 << PAYLOAD_BITS;
-constexpr auto PAYLOAD_MASK = CONTINUATION_BIT - 1;
-constexpr auto MAX_CHUNK = CONTINUATION_BIT | PAYLOAD_MASK;
 
 QJsonArray Locations(const std::vector<QGeoCoordinate> & points)
 {
@@ -73,43 +64,6 @@ Result<Matrix> ParseMatrix(const QJsonObject & response, int count)
         }
     }
     return matrix;
-}
-
-// Each leg shape is a delta-encoded polyline with six decimal places.
-std::vector<QGeoCoordinate> DecodeShape(const QByteArray & bytes)
-{
-    qsizetype offset = 0;
-    auto readDelta = [&](int64_t & value) {
-        uint64_t encoded = 0;
-        for (int shift = 0; shift < std::numeric_limits<uint32_t>::digits && offset < bytes.size(); shift += PAYLOAD_BITS)
-        {
-            const int chunk = bytes.at(offset++) - ASCII_OFFSET;
-            if (chunk < 0 || chunk > MAX_CHUNK)
-                return false;
-            encoded |= static_cast<uint64_t>(chunk & PAYLOAD_MASK) << shift;
-            if (chunk < CONTINUATION_BIT)
-            {
-                const auto magnitude = static_cast<int64_t>(encoded >> 1);
-                value += (encoded & 1) ? -magnitude - 1 : magnitude;
-                return true;
-            }
-        }
-        return false;
-    };
-
-    std::vector<QGeoCoordinate> path;
-    int64_t latitude = 0;
-    int64_t longitude = 0;
-    while (offset < bytes.size())
-    {
-        if (!readDelta(latitude) || !readDelta(longitude))
-            return {};
-        const QGeoCoordinate point(latitude / POLYLINE_SCALE, longitude / POLYLINE_SCALE);
-        if (!point.isValid())
-            return {};
-        path.push_back(point);
-    }
-    return path;
 }
 
 using Walk = Result<DisplayTour>;

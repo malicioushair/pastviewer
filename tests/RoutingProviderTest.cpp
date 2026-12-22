@@ -1,4 +1,5 @@
 #include "App/Controllers/AutoTourController/AutoTourController.h"
+#include "App/Tours/Polyline6.h"
 #include "App/Tours/RoutingProvider.h"
 #include "App/Models/BaseModel.h"
 #include "RoutingData/Failure.h"
@@ -22,6 +23,37 @@
 
 namespace {
 using namespace AutoTourGenerator;
+
+TEST(Polyline6, DecodesLatitudeLongitudeAndSignedDeltas)
+{
+    const auto points = DecodeShape("svjntA_vx_f@gr@ju@fr@ku@");
+    ASSERT_EQ(points.size(), 3);
+    EXPECT_DOUBLE_EQ(points[0].latitude(), 44.816250);
+    EXPECT_DOUBLE_EQ(points[0].longitude(), 20.460400);
+    EXPECT_DOUBLE_EQ(points[1].latitude(), 44.817070);
+    EXPECT_DOUBLE_EQ(points[1].longitude(), 20.459530);
+    EXPECT_EQ(points[2], points[0]);
+}
+
+TEST(Polyline6, AcceptsMaximumCoordinateDeltas)
+{
+    const auto points = DecodeShape("~fdtjD~niivI_oiivI__tsmT");
+    ASSERT_EQ(points.size(), 2);
+    EXPECT_EQ(points.front(), QGeoCoordinate(-90, -180));
+    EXPECT_EQ(points.back(), QGeoCoordinate(90, 180));
+}
+
+TEST(Polyline6, RejectsInvalidEncodingAndCoordinates)
+{
+    EXPECT_TRUE(DecodeShape("").empty());
+    EXPECT_TRUE(DecodeShape(" ??").empty());
+    EXPECT_TRUE(DecodeShape("\x7f??").empty());
+    EXPECT_TRUE(DecodeShape("???").empty());
+    EXPECT_TRUE(DecodeShape("??_").empty());
+    EXPECT_TRUE(DecodeShape("______??").empty());
+    EXPECT_TRUE(DecodeShape("_keqlD?").empty()); // Latitude 91.
+    EXPECT_TRUE(DecodeShape("?_sjfxI").empty()); // Longitude 181.
+}
 
 class Reply final : public QNetworkReply
 {
