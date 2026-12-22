@@ -1,12 +1,18 @@
 #include "App/Controllers/AutoTourController/AutoTourController.h"
 #include "App/Tours/RoutingProvider.h"
 #include "App/Models/BaseModel.h"
+#include "RoutingData/RoutingData.h"
 
 #include <QCoreApplication>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QNetworkAccessManager>
+#include <QEventLoop>
+#include <QFileInfo>
+#include <QFutureWatcher>
+#include <QPromise>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QStandardPaths>
+#include <QScopeGuard>
+#include <QThreadPool>
 #include <QNetworkReply>
 #include <QStandardItemModel>
 
@@ -25,21 +31,15 @@ public:
         open(ReadOnly | Unbuffered);
     }
 
-    void Complete(QByteArray bytes, NetworkError error = NoError)
+    void Complete(QByteArray bytes)
     {
         body = std::move(bytes);
-        if (error != NoError)
-            setError(error, "test");
         setFinished(true);
         emit finished();
     }
 
-    void abort() override
-    {
-        aborted = true;
-    }
+    void abort() override {}
 
-    bool aborted {};
     QByteArray body;
 
     qint64 readData(char * data, qint64 size) override
@@ -50,25 +50,6 @@ public:
         std::memcpy(data, body.constData(), count);
         body.remove(0, count);
         return count;
-    }
-};
-
-class Network final : public QNetworkAccessManager
-{
-public:
-    QList<Reply *> replies;
-    QList<QJsonObject> requests;
-    QList<QUrl> urls;
-
-    QNetworkReply * createRequest(Operation op, const QNetworkRequest & request, QIODevice * data) override
-    {
-        EXPECT_EQ(op, PostOperation);
-        urls.append(request.url());
-        EXPECT_FALSE(request.hasRawHeader("Authorization"));
-        EXPECT_FALSE(request.url().hasQuery());
-        requests.append(QJsonDocument::fromJson(data->readAll()).object());
-        replies.append(new Reply(this));
-        return replies.last();
     }
 };
 
@@ -86,11 +67,18 @@ protected:
 
     void SetUp() override
     {
-        for (int i = 1; i <= 5; ++i)
+        const QList<QGeoCoordinate> locations {
+            { 44.81707, 20.45953 },
+            { 44.81802, 20.45712 },
+            { 44.81952, 20.45654 },
+            { 44.82022, 20.45815 },
+            { 44.81863, 20.46097 }
+        };
+        for (const auto & coordinate : locations)
         {
             auto * item = new QStandardItem("test");
-            item->setData(i, BaseModel::Cid);
-            item->setData(QVariant::fromValue(QGeoCoordinate(44.81, 20.46 + .001 * i)), BaseModel::Coordinate);
+            item->setData(raw.rowCount() + 1, BaseModel::Cid);
+            item->setData(QVariant::fromValue(coordinate), BaseModel::Coordinate);
             item->setData(1910, BaseModel::Year);
             item->setData("https://img.pastvu.com/a/test", BaseModel::Photo);
             item->setData(90, BaseModel::Bearing);
@@ -98,241 +86,201 @@ protected:
         }
     }
 
-    void Generate()
+    void Generate(RoutingProvider & provider, bool roundTrip = false)
     {
-        provider.Generate({
-                              .start = { 44.81, 20.46 }
-        },
-            raw,
-            [this](auto result) { results.append(result); });
+        provider.Generate({ .start = start, .minutes = 60, .roundTrip = roundTrip }, raw, [this](auto result) {
+            results.append(std::move(result));
+            loop.quit();
+        });
     }
 
-    void MatrixReply()
+    void Wait()
     {
-        const auto points = network.requests.last().value("sources").toArray();
-        ASSERT_EQ(points.size(), 6);
-        QJsonArray rows;
-        for (const auto & from : points)
-        {
-            QJsonArray row;
-            for (const auto & to : points)
-            {
-                const auto delta = to.toObject().value("lon").toDouble() - from.toObject().value("lon").toDouble();
-                if (std::abs(delta - .001) < .00001)
-                    row.append(QJsonObject {
-                        { "time",     80  },
-                        { "distance", .09 }
-                    });
-                else
-                    row.append(QJsonValue::Null);
-            }
-            rows.append(row);
-        }
-        network.replies.last()->Complete(QJsonDocument(QJsonObject {
-                                                           { "sources_to_targets", rows }
-        })
-                .toJson());
+        QTimer::singleShot(std::chrono::seconds(20), &loop, &QEventLoop::quit);
+        loop.exec();
     }
 
-    void RouteReply(int count, int seconds, double legKilometres = .09)
-    {
-        const QStringList shapes { "_p~mtA_}w_f@?o}@", "_p~mtAo{y_f@?o}@", "_p~mtA_z{_f@?o}@", "_p~mtAox}_f@?o}@", "_p~mtA_w_`f@?o}@" };
-        QJsonArray legs;
-        for (int i = 0; i < count; ++i)
-        {
-            QJsonObject summary {
-                { "time",   seconds },
-                { "length", legKilometres }
-            };
-            legs.append(QJsonObject {
-                { "summary", summary   },
-                { "shape",   shapes[i] }
-            });
-        }
-        const QJsonObject trip {
-            { "units", "kilometers" },
-            { "legs",  legs         }
-        };
-        network.replies.last()->Complete(QJsonDocument(QJsonObject {
-                                                           { "trip", trip }
-        })
-                .toJson());
-    }
-
-    Network network;
+    const QGeoCoordinate start { 44.81625, 20.4604 };
     QStandardItemModel raw;
-    RoutingProvider provider { network, QUrl("http://127.0.0.1:8002") };
+    QEventLoop loop;
     QList<Result<DisplayTour>> results;
+    QTemporaryDir directory;
+    RoutingProvider missing { directory.filePath("missing.tar") };
 };
 
-TEST_F(RoutingProviderTest, LocalRoutingUsesEndpointsWithoutCredentials)
+TEST_F(RoutingProviderTest, ReportsMissingArchive)
 {
-    Generate();
-    ASSERT_EQ(network.urls.size(), 1);
-    EXPECT_EQ(network.urls.last(), QUrl("http://127.0.0.1:8002/sources_to_targets"));
-    MatrixReply();
-    ASSERT_EQ(network.urls.size(), 2);
-    EXPECT_EQ(network.urls.last(), QUrl("http://127.0.0.1:8002/route"));
-    RouteReply(5, 180);
+    Generate(missing);
+    Wait();
     ASSERT_EQ(results.size(), 1);
-    EXPECT_TRUE(results.first());
+    ASSERT_FALSE(results.front());
+    EXPECT_EQ(results.front().error(), Error::MissingRoutingData);
 }
 
-TEST_F(RoutingProviderTest, GeneratesFromSnapshotAndRetriesOverBudgetRoute)
+TEST_F(RoutingProviderTest, CancelledFutureSkipsGraphAndDownload)
 {
-    Generate();
-    raw.clear();
-    EXPECT_EQ(network.requests.first().value("costing").toString(), "pedestrian");
-    MatrixReply();
-    ASSERT_EQ(network.requests.size(), 2);
-    EXPECT_EQ(network.requests.last().value("locations").toArray().size(), 6);
-    RouteReply(5, 220);
-    ASSERT_EQ(network.requests.size(), 3);
-    EXPECT_EQ(network.requests.last().value("locations").toArray().size(), 5);
-    RouteReply(4, 220);
+    QPromise<Result<DisplayTour>> promise;
+    promise.start();
+    auto request = promise.future();
+    const QFuture<void> future = request;
+    request.cancel();
+
+    EXPECT_FALSE(RoutingData::PrepareRoutingGraph(start, future));
+    const auto output = directory.filePath("area.osm.pbf");
+    EXPECT_FALSE(RoutingData::Download(output, start, future));
+    EXPECT_FALSE(QFileInfo::exists(output));
+    promise.finish();
+}
+
+TEST_F(RoutingProviderTest, CancellingActiveWatcherReportsTimeout)
+{
+    Generate(missing);
+    auto * watcher = missing.findChild<QFutureWatcherBase *>();
+    ASSERT_NE(watcher, nullptr);
+    // Simulate the timeout timer. User cancellation detaches the watcher first.
+    watcher->cancel();
+    Wait();
     ASSERT_EQ(results.size(), 1);
-    ASSERT_TRUE(results.first());
-    EXPECT_EQ(results.first()->distance, 360);
-    EXPECT_EQ(results.first()->estimatedSeconds, 1360);
-    EXPECT_EQ(results.first()->stops.last().photos.first().bearing, 90);
-    EXPECT_EQ(results.first()->tourPath.back(), QGeoCoordinate(44.81, 20.464));
+    ASSERT_FALSE(results.front());
+    EXPECT_EQ(results.front().error(), Error::Timeout);
 }
 
-TEST_F(RoutingProviderTest, RetriesWhenOnlyTotalDistanceExceedsBudget)
+TEST_F(RoutingProviderTest, CancelAndDestructionSuppressPendingResults)
 {
-    Generate();
-    MatrixReply();
-    RouteReply(5, 180, .4);
-    ASSERT_EQ(network.requests.size(), 3);
-    EXPECT_TRUE(results.empty());
-    EXPECT_EQ(network.requests.last().value("locations").toArray().size(), 5);
-    RouteReply(4, 180, .4);
-    ASSERT_EQ(results.size(), 1);
-    ASSERT_TRUE(results.first());
-    EXPECT_EQ(results.first()->stopCount, 4);
-    EXPECT_EQ(results.first()->distance, 1600);
-}
-
-TEST_F(RoutingProviderTest, IgnoresCancelledAndReplacedReplies)
-{
-    Generate();
-    Generate();
-    EXPECT_TRUE(network.replies.first()->aborted);
-    network.replies.first()->Complete("bad json");
-    MatrixReply();
-    provider.Cancel();
-    EXPECT_TRUE(network.replies.last()->aborted);
-    network.replies.last()->Complete("bad json");
-    EXPECT_TRUE(results.empty());
-}
-
-TEST_F(RoutingProviderTest, DestroyingProviderAbortsPendingRouteAndIgnoresLateReply)
-{
+    Generate(missing);
+    missing.Cancel();
     {
-        RoutingProvider temporary(network, QUrl("http://127.0.0.1:8002"));
-        temporary.Generate({ .start = { 44.81, 20.46 } }, raw, [this](auto result) { results.append(result); });
-        MatrixReply();
-        ASSERT_EQ(network.replies.size(), 2);
+        RoutingProvider temporary(directory.filePath("other.tar"));
+        Generate(temporary);
     }
-    EXPECT_TRUE(network.replies.last()->aborted);
-    network.replies.last()->Complete("late reply");
+    ASSERT_TRUE(QThreadPool::globalInstance()->waitForDone(5000));
+    QCoreApplication::processEvents();
     EXPECT_TRUE(results.empty());
 }
 
-TEST_F(RoutingProviderTest, ReportsNetworkTimeoutAndMalformedData)
+TEST_F(RoutingProviderTest, ControllerCancelsQueuedWalkAndReportsMissingData)
 {
-    Generate();
-    network.replies.last()->Complete({}, QNetworkReply::HostNotFoundError);
-    Generate();
-    network.replies.last()->Complete({}, QNetworkReply::TimeoutError);
-    Generate();
-    network.replies.last()->Complete("{}");
-    Generate();
-    MatrixReply();
-    network.replies.last()->Complete("bad json");
-    ASSERT_EQ(results.size(), 4);
-    EXPECT_EQ(results[0].error(), Error::Network);
-    EXPECT_EQ(results[1].error(), Error::Timeout);
-    EXPECT_EQ(results[2].error(), Error::InvalidResponse);
-    EXPECT_EQ(results[3].error(), Error::InvalidResponse);
-}
-
-TEST_F(RoutingProviderTest, RequiresRoutingEndpointBeforeSendingCoordinates)
-{
-    RoutingProvider unconfigured(network);
-    unconfigured.Generate({
-                              .start = { 44.81, 20.46 }
-    },
-        raw,
-        [this](auto result) { results.append(result); });
-    ASSERT_EQ(results.size(), 1);
-    EXPECT_EQ(results.first().error(), Error::MissingRoutingEndpoint);
-    EXPECT_TRUE(network.requests.empty());
-}
-
-TEST_F(RoutingProviderTest, GeneratesFiveStopsThroughPastVuParserWithoutChangingSelection)
-{
-    BaseModel model(nullptr);
-    auto * reply = new Reply(&model);
-    reply->Complete(R"({"result":{"photos":[
-        {"cid":1,"geo":[44.81,20.461],"title":"A","file":"1.jpg","year":1900,"dir":"ne"},
-        {"cid":2,"geo":[44.81,20.462],"title":"B","file":"2.jpg","year":1910,"dir":"ne"},
-        {"cid":3,"geo":[44.81,20.463],"title":"C","file":"3.jpg","year":1920,"dir":"ne"},
-        {"cid":4,"geo":[44.81,20.464],"title":"D","file":"4.jpg","year":1930,"dir":"ne"},
-        {"cid":5,"geo":[44.81,20.465],"title":"E","file":"5.jpg","year":1940,"dir":"ne"}
-    ]}})");
-    ASSERT_TRUE(QMetaObject::invokeMethod(&model, "OnNetworkReplyFinished", Qt::DirectConnection, Q_ARG(QNetworkReply *, reply)));
-    ASSERT_EQ(model.rowCount(), 5);
-    model.setData(model.index(2), true, BaseModel::Selected);
-    provider.Generate({
-                          .start = { 44.81, 20.46 }
-    },
-        model,
-        [this](auto result) { results.append(result); });
-    MatrixReply();
-    ASSERT_EQ(network.requests.size(), 2);
-    RouteReply(5, 180);
-    ASSERT_EQ(results.size(), 1);
-    ASSERT_TRUE(results.first());
-    const auto & tour = *results.first();
-    EXPECT_EQ(tour.estimatedSeconds, 1500);
-    EXPECT_EQ(tour.stopCount, 5);
-    EXPECT_EQ(tour.imageUrl, "https://img.pastvu.com/a/1.jpg");
-    EXPECT_EQ(tour.stops.last().photos.first().thumbnailUrl, "https://img.pastvu.com/h/5.jpg");
-    EXPECT_EQ(tour.stops.last().photos.first().bearing, 45);
-    EXPECT_TRUE(model.index(2).data(BaseModel::Selected).toBool());
-}
-
-TEST_F(RoutingProviderTest, ControllerCancelsQueuedAndInFlightWalksAndPublishesOnlyLatest)
-{
-    AutoTourController controller(raw, provider);
-    const auto start = QGeoCoordinate(44.81, 20.46);
+    AutoTourController controller(raw, missing);
     controller.Generate(start);
     controller.Cancel();
     QCoreApplication::processEvents();
-    EXPECT_TRUE(network.requests.empty());
     EXPECT_EQ(controller.GetState(), AutoTourController::Idle);
 
     controller.Generate({});
     QCoreApplication::processEvents();
     EXPECT_EQ(controller.GetState(), AutoTourController::Failed);
     EXPECT_FALSE(controller.GetErrorMessage().isEmpty());
-    EXPECT_TRUE(network.requests.empty());
 
+    QObject::connect(&controller, &AutoTourController::generationFailed, &loop, &QEventLoop::quit);
     controller.Generate(start);
-    QCoreApplication::processEvents();
-    ASSERT_EQ(controller.GetState(), AutoTourController::CalculatingRoute);
-    controller.Generate(start);
-    network.replies.first()->Complete("stale");
-    QCoreApplication::processEvents();
-    ASSERT_EQ(network.requests.size(), 2);
-    MatrixReply();
-    RouteReply(5, 180);
-    ASSERT_EQ(controller.GetState(), AutoTourController::Ready);
-    auto tour = controller.GetGeneratedTour().value<DisplayTour>();
+    Wait();
+    EXPECT_EQ(controller.GetState(), AutoTourController::Failed);
+    EXPECT_FALSE(controller.GetGeneratedTour().isValid());
+}
+
+TEST_F(RoutingProviderTest, GeneratesRoundTripFromSnapshotAndPublishesOnlyLatest)
+{
+    const auto archive = qEnvironmentVariable("PASTVIEWER_TEST_SERBIA_TILES");
+    if (archive.isEmpty())
+        GTEST_SKIP() << "Set PASTVIEWER_TEST_SERBIA_TILES to a Valhalla archive covering central Belgrade";
+    RoutingProvider provider(archive);
+    Generate(provider);
+    Generate(provider, true);
+    raw.clear();
+    Wait();
+    ASSERT_EQ(results.size(), 1);
+    ASSERT_TRUE(results.front()) << static_cast<int>(results.front().error());
+    const auto & tour = *results.front();
     EXPECT_EQ(tour.stopCount, 5);
-    EXPECT_EQ(tour.firstYear, 1910);
-    EXPECT_EQ(tour.lastYear, 1910);
+    ASSERT_GT(tour.tourPath.size(), tour.stopCount);
+    EXPECT_LT(tour.tourPath.front().distanceTo(start), 35.);
+    EXPECT_LT(tour.tourPath.back().distanceTo(start), 35.);
+    EXPECT_LE(tour.estimatedSeconds, AutoTourOptions { .minutes = 60 }.Budget());
+}
+
+TEST_F(RoutingProviderTest, GeneratesFiveStopsThroughPastVuParserWithoutChangingSelection)
+{
+    const auto archive = qEnvironmentVariable("PASTVIEWER_TEST_SERBIA_TILES");
+    if (archive.isEmpty())
+        GTEST_SKIP() << "Set PASTVIEWER_TEST_SERBIA_TILES to a Valhalla archive covering central Belgrade";
+    RoutingProvider provider(archive);
+    BaseModel model(nullptr);
+    auto * reply = new Reply(&model);
+    reply->Complete(R"({"result":{"photos":[
+        {"cid":1,"geo":[44.81707,20.45953],"title":"A","file":"1.jpg","year":1900,"dir":"ne"},
+        {"cid":2,"geo":[44.81802,20.45712],"title":"B","file":"2.jpg","year":1910,"dir":"ne"},
+        {"cid":3,"geo":[44.81952,20.45654],"title":"C","file":"3.jpg","year":1920,"dir":"ne"},
+        {"cid":4,"geo":[44.82022,20.45815],"title":"D","file":"4.jpg","year":1930,"dir":"ne"},
+        {"cid":5,"geo":[44.81863,20.46097],"title":"E","file":"5.jpg","year":1940,"dir":"ne"}
+    ]}})");
+    ASSERT_TRUE(QMetaObject::invokeMethod(&model, "OnNetworkReplyFinished", Qt::DirectConnection, Q_ARG(QNetworkReply *, reply)));
+    ASSERT_EQ(model.rowCount(), 5);
+    model.setData(model.index(2), true, BaseModel::Selected);
+    provider.Generate({ .start = start, .minutes = 60 },
+        model,
+        [this](auto result) { results.append(result); loop.quit(); });
+    Wait();
+    ASSERT_EQ(results.size(), 1);
+    ASSERT_TRUE(results.first()) << static_cast<int>(results.first().error());
+    const auto & tour = *results.first();
+    EXPECT_EQ(tour.stopCount, 5);
+    for (const auto & stop : tour.stops)
+    {
+        ASSERT_FALSE(stop.photos.empty());
+        const auto & photo = stop.photos.first();
+        EXPECT_EQ(photo.thumbnailUrl, QString("https://img.pastvu.com/h/%1.jpg").arg(photo.cid));
+        EXPECT_EQ(photo.bearing, 45);
+    }
+    EXPECT_TRUE(model.index(2).data(BaseModel::Selected).toBool());
+}
+
+TEST_F(RoutingProviderTest, CancelDuringMapDownload)
+{
+    if (!qEnvironmentVariableIsSet("PASTVIEWER_TEST_DOWNLOAD"))
+        GTEST_SKIP() << "Set PASTVIEWER_TEST_DOWNLOAD to test OpenPlanetData";
+    QPromise<void> promise;
+    promise.start();
+    auto future = promise.future();
+    const auto output = directory.filePath("area.osm.pbf");
+    // Cancel from the event loop that waits for the first HTTP response.
+    QTimer::singleShot(0, [future]() mutable { future.cancel(); });
+    EXPECT_FALSE(RoutingData::Download(output, start, future));
+    EXPECT_TRUE(future.isCanceled());
+    EXPECT_FALSE(QFileInfo::exists(output));
+    promise.finish();
+}
+
+TEST_F(RoutingProviderTest, OnDemandBelgradeWalk)
+{
+    if (!qEnvironmentVariableIsSet("PASTVIEWER_TEST_DOWNLOAD"))
+        GTEST_SKIP() << "Set PASTVIEWER_TEST_DOWNLOAD to test OpenPlanetData";
+    const auto testMode = QStandardPaths::isTestModeEnabled();
+    const auto name = QCoreApplication::applicationName();
+    const auto restore = qScopeGuard([testMode, name] {
+        QCoreApplication::setApplicationName(name);
+        QStandardPaths::setTestModeEnabled(testMode);
+    });
+    QCoreApplication::setApplicationName("PastViewerRoutingTests");
+    QStandardPaths::setTestModeEnabled(true);
+    RoutingProvider provider;
+    Generate(provider);
+    QTimer::singleShot(std::chrono::minutes(4), &loop, &QEventLoop::quit);
+    loop.exec();
+    ASSERT_EQ(results.size(), 1);
+    ASSERT_TRUE(results.front()) << static_cast<int>(results.front().error());
+    EXPECT_EQ(results.front()->stopCount, 5);
+    ASSERT_GT(results.front()->tourPath.size(), 5);
+
+    // Repeat with the actual UI budget and verify the controller publishes the walk.
+    AutoTourController controller(raw, provider);
+    QObject::connect(&controller, &AutoTourController::generated, &loop, &QEventLoop::quit);
+    QObject::connect(&controller, &AutoTourController::generationFailed, &loop, &QEventLoop::quit);
+    controller.Generate(start);
+    Wait();
+    ASSERT_EQ(controller.GetState(), AutoTourController::Ready);
+    const auto walk = controller.GetGeneratedTour().value<DisplayTour>();
+    EXPECT_GE(walk.stopCount, MINIMUM_STOPS);
+    EXPECT_LE(walk.estimatedSeconds, AutoTourOptions {}.Budget());
     controller.Cancel();
     EXPECT_FALSE(controller.GetGeneratedTour().isValid());
 }

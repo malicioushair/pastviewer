@@ -3,7 +3,7 @@ from pathlib import Path
 from conan import ConanFile
 from conan.tools.build import cross_building
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
-from conan.tools.files import copy, replace_in_file
+from conan.tools.files import copy, get, replace_in_file, save
 from conan.tools.scm import Git
 
 
@@ -12,6 +12,7 @@ class ValhallaConan(ConanFile):
     version = "3.9.3"
     license = "MIT"
     homepage = "https://github.com/valhalla/valhalla"
+    exports = "walking.patch", "walking.cmake"
     package_type = "static-library"
     settings = "os", "arch", "compiler", "build_type"
     default_options = {"boost/*:header_only": True}
@@ -37,6 +38,17 @@ class ValhallaConan(ConanFile):
                 "third_party/cpp-statsd-client third_party/date third_party/flatbush "
                 "third_party/protozero third_party/rapidjson third_party/tz "
                 "third_party/unordered_dense third_party/vtzero")
+        git.run(f'apply "{self.recipe_folder}/walking.patch"')
+        # Define the generated Lua header in the same directory as the valhalla target.
+        copy(self, "walking.cmake", src=self.recipe_folder, dst=Path(self.source_folder) / "src")
+        save(self, "src/CMakeLists.txt", '\ninclude("${CMAKE_CURRENT_SOURCE_DIR}/walking.cmake")\n', append=True)
+        get(self, "https://www.lua.org/ftp/lua-5.4.7.tar.gz",
+            sha256="9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30",
+            destination="third_party/lua", strip_root=True)
+        get(self, "https://codeload.github.com/osmcode/libosmium/tar.gz/3ba18aed2c90e6869d0a85341a2ee0d406bfe8c2",
+            filename="libosmium.tar.gz",
+            sha256="cdac950270285ce4671450bb80050beab4cef1717e55a0aad335b254109f4a34",
+            destination="third_party/libosmium", strip_root=True)
         # Use Conan's imported ZLIB target instead of the machine's pkg-config path.
         replace_in_file(self, "CMakeLists.txt", "pkg_check_modules(ZLIB REQUIRED IMPORTED_TARGET zlib)",
                         "find_package(ZLIB CONFIG REQUIRED)\nadd_library(PkgConfig::ZLIB ALIAS ZLIB::ZLIB)")
@@ -65,7 +77,10 @@ class ValhallaConan(ConanFile):
         src = Path(self.source_folder)
         pkg = Path(self.package_folder)
         copy(self, "COPYING", src=src, dst=pkg / "licenses", keep_path=False)
-        for dep in ("date", "rapidjson", "unordered_dense", "protozero", "vtzero"):
+        copy(self, "LICENSE", src=src / "third_party/libosmium", dst=pkg / "licenses/libosmium")
+        copy(self, "readme.html", src=src / "third_party/lua/doc", dst=pkg / "licenses/lua")
+        copy(self, "util.h", src=src / "valhalla/mjolnir", dst=pkg / "include/valhalla/mjolnir")
+        for dep in ("libosmium", "date", "rapidjson", "unordered_dense", "protozero", "vtzero"):
             copy(self, "*", src=src / "third_party" / dep / "include", dst=pkg / "include")
 
     def package_info(self):

@@ -115,6 +115,9 @@ void AutoTourController::Impl::Finish(Result<DisplayTour> result)
     QString reason;
     switch (result.error())
     {
+        case Error::Cancelled:
+            controller.Cancel();
+            return;
         case Error::InvalidOptions:
             reason = "location";
             error = AutoTourController::tr("Choose a valid starting point on the map.");
@@ -129,18 +132,17 @@ void AutoTourController::Impl::Finish(Result<DisplayTour> result)
             reason = "route";
             error = AutoTourController::tr("No suitable walking route was found within %1 minutes. Try another starting point.").arg(options.minutes);
             break;
-        case Error::MissingRoutingEndpoint:
+        case Error::MissingRoutingData:
             reason = "configuration";
-            error = AutoTourController::tr("Walking routes are unavailable in this build.");
+            error = AutoTourController::tr("Walking map data is unavailable for this area.");
             break;
         case Error::Timeout:
             reason = "timeout";
-            error = AutoTourController::tr("The route request timed out. Please try again.");
+            error = AutoTourController::tr("Calculating the walk took too long. Please try again.");
             break;
-        case Error::Network:
         case Error::InvalidResponse:
-            reason = "service";
-            error = AutoTourController::tr("The walking route service is unavailable. Please try again later.");
+            reason = "routing";
+            error = AutoTourController::tr("Could not calculate the walk. Try another starting point.");
             break;
     }
     state = Failed;

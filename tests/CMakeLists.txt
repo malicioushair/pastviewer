@@ -11,6 +11,7 @@ enable_testing()
 add_executable(PastViewerTests
     AnalyticsTest.cpp
     AutoTourGeneratorTest.cpp
+    GolHeaderViewTest.cpp
     RoutingProviderTest.cpp
     ${CMAKE_SOURCE_DIR}/src/App/Controllers/AutoTourController/AutoTourController.cpp
     ${CMAKE_SOURCE_DIR}/src/App/Tours/AutoTourGenerator.cpp
@@ -77,8 +78,8 @@ target_link_libraries(PastViewerTests PRIVATE
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     target_sources(PastViewerTests PRIVATE ValhallaTest.cpp)
-    target_link_libraries(PastViewerTests PRIVATE valhalla::valhalla)
 endif()
+pastviewer_add_routing(PastViewerTests)
 
 set_target_properties(PastViewerTests PROPERTIES
     AUTOMOC ON

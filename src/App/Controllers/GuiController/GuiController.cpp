@@ -10,7 +10,6 @@
 #include <QLocationPermission>
 #include <QMediaDevices>
 #include <QPermissions>
-#include <QNetworkAccessManager>
 #include <QPointer>
 #include <QQmlContext>
 #include <QSettings>
@@ -81,8 +80,7 @@ struct GuiController::Impl
     QCameraPermission cameraPermission {};
     QString lastSavedImagePath {};
     TourController tourController { *pastVuModelController.GetPositionSource(), nullptr };
-    QNetworkAccessManager walkNetwork;
-    AutoTourGenerator::RoutingProvider routing { walkNetwork };
+    AutoTourGenerator::RoutingProvider routing;
     AutoTourController autoTourController { *pastVuModelController.GetModel(ModelType::Raw), routing };
     Analytics analytics { ANALYTICS_TOKEN, QUrl(ANALYTICS_HOST) };
     PurchaseController purchaseController { analytics };

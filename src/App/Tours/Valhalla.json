@@ -1,0 +1,99 @@
+{
+  "loki": {
+    "actions": [
+      "route",
+      "sources_to_targets"
+    ],
+    "use_connectivity": true,
+    "service_defaults": {
+      "radius": 0,
+      "minimum_reachability": 50,
+      "search_cutoff": 35000,
+      "node_snap_tolerance": 5,
+      "street_side_tolerance": 5,
+      "street_side_max_distance": 1000,
+      "heading_tolerance": 60,
+      "mvt_min_zoom_road_class": [
+        7,
+        7,
+        8,
+        11,
+        11,
+        12,
+        13,
+        14
+      ],
+      "mvt_cache_min_zoom": 11,
+      "mvt_max_age": "1800"
+    }
+  },
+  "thor": {
+    "clear_reserved_memory": true
+  },
+  "meili": {
+    "default": {
+      "sigma_z": 4.07,
+      "gps_accuracy": 5.0,
+      "beta": 3,
+      "max_route_distance_factor": 5,
+      "max_route_time_factor": 5,
+      "max_search_radius": 100,
+      "breakage_distance": 2000,
+      "interpolation_distance": 10,
+      "search_radius": 50,
+      "geometry": false,
+      "route": true,
+      "turn_penalty_factor": 0
+    },
+    "grid": {
+      "size": 500,
+      "cache_size": 100240
+    }
+  },
+  "service_limits": {
+    "pedestrian": {
+      "max_distance": 250000.0,
+      "max_locations": 50,
+      "max_matrix_distance": 200000.0,
+      "max_matrix_location_pairs": 2500,
+      "min_multimodal_walking_distance": 1,
+      "max_multimodal_walking_distance": 10000
+    },
+    "skadi": {
+      "max_shape": 750000,
+      "min_resample": 10.0
+    },
+    "isochrone": {
+      "max_contours": 4,
+      "max_time_contour": 120,
+      "max_distance": 25000.0,
+      "max_locations": 1,
+      "max_distance_contour": 200
+    },
+    "trace": {
+      "max_distance": 200000.0,
+      "max_gps_accuracy": 100.0,
+      "max_search_radius": 100.0,
+      "max_shape": 16000,
+      "max_alternates": 3,
+      "max_alternates_shape": 100
+    },
+    "centroid": {
+      "max_distance": 200000.0,
+      "max_locations": 5
+    },
+    "max_exclude_locations": 50,
+    "max_reachability": 100,
+    "max_radius": 200,
+    "max_timedep_distance": 500000,
+    "max_timedep_distance_matrix": 0,
+    "max_alternates": 2,
+    "max_exclude_polygons_length": 10000,
+    "max_exclude_polygons_vertices": 100,
+    "min_linear_cost_factor": 1,
+    "max_linear_cost_edges": 50000,
+    "max_distance_disable_hierarchy_culling": 0,
+    "allow_hard_exclusions": false
+  },
+  "mjolnir": {}
+}

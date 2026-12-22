@@ -109,8 +109,7 @@ BasePage {
 
                 wrapMode: Text.WordWrap
                 text: currentLocationID.checked ? qsTr("Current location")
-                    : qsTr("Map centre · %1 / %2").arg(rootID.mapCenter.latitude.toLocaleString(Qt.locale(), 'f', 4))
-                        .arg(rootID.mapCenter.longitude.toLocaleString(Qt.locale(), 'f', 4))
+                    : qsTr("Your walk starts at the centre of the map view.")
             }
             Label {
                 Layout.fillWidth: true
@@ -129,6 +128,15 @@ BasePage {
                     ? (AutoTourController.state === AutoTourController.SelectingCandidates
                         ? qsTr("Selecting photos…") : qsTr("Calculating walking route…"))
                     : AutoTourController.errorMessage
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                textFormat: Text.StyledText
+                //: %1 is a link to OpenStreetMap.
+                text: qsTr("Your first walk in an area downloads nearby street data from %1. This may use tens of MB.")
+                    .arg('<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>')
+                onLinkActivated: link => Qt.openUrlExternally(link)
             }
             StyledButton {
                 Layout.fillWidth: true

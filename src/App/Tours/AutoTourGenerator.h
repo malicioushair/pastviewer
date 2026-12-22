@@ -48,9 +48,9 @@ enum class Error
     NoFeasibleRoute,
     InvalidGeometry,
     OverBudget,
-    Network,
     Timeout,
-    MissingRoutingEndpoint
+    MissingRoutingData,
+    Cancelled
 };
 
 template <typename T>

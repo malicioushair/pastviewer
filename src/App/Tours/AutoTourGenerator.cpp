@@ -48,7 +48,7 @@ double CalculateCandidateScore(const Candidate & candidate, const std::vector<Ca
     for (const auto & stop : selected)
     {
         separation = std::min(separation, candidate.Location().distanceTo(stop.Location()));
-        years = std::min(years, std::abs(double(candidate.photos.front().year) - stop.photos.front().year));
+        years = std::min(years, std::abs(static_cast<double>(candidate.photos.front().year) - stop.photos.front().year));
     }
     return candidate.score
          + SEPARATION_WEIGHT * separation / FULL_SEPARATION_SCORE_METRES
