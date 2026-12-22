@@ -84,6 +84,14 @@ TEST(GolHeaderView, ReadsSecondSnapshot)
     EXPECT_EQ(header.TileIndex(), 123457u);
 }
 
+TEST(GolHeaderView, ReadsOnlyTheHeaderOfALargerPage)
+{
+    const auto page = Header(1) + Header(0);
+    const GolHeaderView header(page);
+    EXPECT_EQ(header.Revision(), 101u);
+    EXPECT_EQ(header.Guid().data(), page.constData() + 64);
+}
+
 TEST(GolHeaderView, RejectsTruncatedOrInvalidHeaders)
 {
     auto data = Header();
