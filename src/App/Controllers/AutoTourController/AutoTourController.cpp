@@ -132,9 +132,29 @@ void AutoTourController::Impl::Finish(Result<DisplayTour> result)
             reason = "route";
             error = AutoTourController::tr("No suitable walking route was found within %1 minutes. Try another starting point.").arg(options.minutes);
             break;
+        case Error::NetworkUnavailable:
+            reason = "network";
+            error = AutoTourController::tr("Check your internet connection and try again.");
+            break;
+        case Error::DownloadFailed:
+            reason = "download";
+            error = AutoTourController::tr("Couldn't download walking map data. Please try again later.");
+            break;
+        case Error::InsufficientStorage:
+            reason = "storage";
+            error = AutoTourController::tr("Not enough storage space. Free up some space and try again.");
+            break;
         case Error::MissingRoutingData:
-            reason = "configuration";
-            error = AutoTourController::tr("Walking map data is unavailable for this area.");
+            reason = "coverage";
+            error = AutoTourController::tr("Walking map data is unavailable for this area. Try another starting point.");
+            break;
+        case Error::InvalidRoutingData:
+            reason = "invalid_data";
+            error = AutoTourController::tr("Couldn't process the downloaded map data. Please try again later.");
+            break;
+        case Error::GraphBuildFailed:
+            reason = "graph_build";
+            error = AutoTourController::tr("Couldn't prepare the walking map. Please try again.");
             break;
         case Error::Timeout:
             reason = "timeout";

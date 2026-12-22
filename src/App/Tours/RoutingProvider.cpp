@@ -174,20 +174,10 @@ Walk Calculate(const QString & tileExtract, const AutoTourOptions & options, std
     boost::property_tree::read_json(json, config);
     if (tileExtract.isEmpty())
     {
-        try
-        {
-            const auto graph = RoutingData::PrepareRoutingGraph(options.start, future);
-            if (!graph)
-                return std::unexpected(Error::Cancelled);
-            config.put("mjolnir.tile_dir", graph->toStdString());
-        }
-        catch (const std::exception & e)
-        {
-            if (future.isCanceled())
-                return std::unexpected(Error::Cancelled);
-            qWarning() << "Walking map preparation failed" << e.what();
-            return std::unexpected(Error::MissingRoutingData);
-        }
+        const auto graph = RoutingData::PrepareRoutingGraph(options.start, future);
+        if (!graph)
+            return std::unexpected(graph.error());
+        config.put("mjolnir.tile_dir", graph->toStdString());
     }
     else
         config.put("mjolnir.tile_extract", tileExtract.toStdString());

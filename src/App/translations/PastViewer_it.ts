@@ -89,6 +89,44 @@
     </message>
 </context>
 <context>
+    <name>AutoTourController</name>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="137"/>
+        <source>Check your internet connection and try again.</source>
+        <translation>Controlla la connessione a Internet e riprova.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="141"/>
+        <source>Couldn&apos;t download walking map data. Please try again later.</source>
+        <translation>Impossibile scaricare i dati della mappa per la passeggiata. Riprova più tardi.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="145"/>
+        <source>Not enough storage space. Free up some space and try again.</source>
+        <translation>Spazio di archiviazione insufficiente. Libera spazio e riprova.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="149"/>
+        <source>Walking map data is unavailable for this area. Try another starting point.</source>
+        <translation>I dati della mappa per i percorsi a piedi non sono disponibili in questa zona. Prova un altro punto di partenza.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="153"/>
+        <source>Couldn&apos;t process the downloaded map data. Please try again later.</source>
+        <translation>Impossibile elaborare i dati della mappa scaricati. Riprova più tardi.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="157"/>
+        <source>Couldn&apos;t prepare the walking map. Please try again.</source>
+        <translation>Impossibile preparare la mappa per la passeggiata. Riprova.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="161"/>
+        <source>Calculating the walk took too long. Please try again.</source>
+        <translation>Il calcolo della passeggiata ha richiesto troppo tempo. Riprova.</translation>
+    </message>
+</context>
+<context>
     <name>AvailableTours</name>
     <message>
         <location filename="../qml/Views/AvailableTours.qml" line="19"/>

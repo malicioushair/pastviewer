@@ -89,6 +89,44 @@
     </message>
 </context>
 <context>
+    <name>AutoTourController</name>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="137"/>
+        <source>Check your internet connection and try again.</source>
+        <translation>请检查网络连接，然后重试。</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="141"/>
+        <source>Couldn&apos;t download walking map data. Please try again later.</source>
+        <translation>无法下载步行地图数据。请稍后重试。</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="145"/>
+        <source>Not enough storage space. Free up some space and try again.</source>
+        <translation>存储空间不足。请释放一些空间后重试。</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="149"/>
+        <source>Walking map data is unavailable for this area. Try another starting point.</source>
+        <translation>此区域暂无步行地图数据。请尝试其他起点。</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="153"/>
+        <source>Couldn&apos;t process the downloaded map data. Please try again later.</source>
+        <translation>无法处理已下载的地图数据。请稍后重试。</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="157"/>
+        <source>Couldn&apos;t prepare the walking map. Please try again.</source>
+        <translation>无法准备步行地图。请重试。</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="161"/>
+        <source>Calculating the walk took too long. Please try again.</source>
+        <translation>步行路线计算超时。请重试。</translation>
+    </message>
+</context>
+<context>
     <name>AvailableTours</name>
     <message>
         <location filename="../qml/Views/AvailableTours.qml" line="19"/>

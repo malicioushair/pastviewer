@@ -1,15 +1,18 @@
 #pragma once
 
 #include "DisplayTours.h"
+#include "WalkingError.h"
 
 #include <chrono>
-#include <expected>
 #include <optional>
 #include <vector>
 
 class QAbstractItemModel;
 
 namespace AutoTourGenerator {
+
+using Walking::Error;
+using Walking::Result;
 
 inline constexpr auto METRES_PER_KILOMETRE = 1000.;
 
@@ -39,22 +42,6 @@ struct AutoTourOptions
         return walkingSpeedKmh * METRES_PER_KILOMETRE * budgetHours.count();
     }
 };
-
-enum class Error
-{
-    InvalidOptions,
-    InsufficientPhotos,
-    InvalidResponse,
-    NoFeasibleRoute,
-    InvalidGeometry,
-    OverBudget,
-    Timeout,
-    MissingRoutingData,
-    Cancelled
-};
-
-template <typename T>
-using Result = std::expected<T, Error>;
 
 struct Candidate
 {

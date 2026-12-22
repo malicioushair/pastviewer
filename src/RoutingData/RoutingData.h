@@ -1,16 +1,14 @@
 #pragma once
 
-#include <QGeoCoordinate>
-#include <QFuture>
+#include "WalkingError.h"
 
-#include <expected>
+#include <QFuture>
+#include <QGeoCoordinate>
 
 namespace RoutingData {
-struct Cancelled {};
+using Walking::Error;
+using Walking::Result;
 
-template <typename T>
-using CancellableResult = std::expected<T, Cancelled>;
-
-CancellableResult<QString> PrepareRoutingGraph(const QGeoCoordinate & start, const QFuture<void> & future);
-CancellableResult<void> Download(const QString & output, const QGeoCoordinate & start, const QFuture<void> & future);
+Result<QString> PrepareRoutingGraph(const QGeoCoordinate & start, const QFuture<void> & future);
+Result<void> Download(const QString & output, const QGeoCoordinate & start, const QFuture<void> & future);
 }

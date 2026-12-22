@@ -9,6 +9,7 @@
 #include <span>
 #include <stdexcept>
 
+#include <QDir>
 #include <QEventLoop>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -27,6 +28,7 @@
 
 #include "GolHeaderView.h"
 #include "RoutingData.h"
+#include "Failure.h"
 
 namespace RoutingData {
 namespace {
@@ -43,7 +45,7 @@ void WriteTags(Builder & parent, const Feature & feature)
         list.add_tag(std::string(tag.key()), std::string(tag.value()));
 }
 
-CancellableResult<void> ExportArea(const char * input, const char * output, const geodesk::Box & box, const QFuture<void> & future)
+Result<void> ExportArea(const char * input, const char * output, const geodesk::Box & box, const QFuture<void> & future)
 {
     geodesk::Features world(input);
     Objects nodes, ways, relations;
@@ -55,7 +57,7 @@ CancellableResult<void> ExportArea(const char * input, const char * output, cons
         objects.emplace(f.id(), f);
     }
     if (future.isCanceled())
-        return std::unexpected(Cancelled{});
+        return std::unexpected(Error::Cancelled);
     // Retain the complete rings of multipolygons intersecting the box.
     for (const auto & [id, relation] : relations)
     {
@@ -66,7 +68,9 @@ CancellableResult<void> ExportArea(const char * input, const char * output, cons
                 ways.emplace(member.id(), member);
     }
     if (future.isCanceled())
-        return std::unexpected(Cancelled{});
+        return std::unexpected(Error::Cancelled);
+    if (ways.empty())
+        return std::unexpected(Error::MissingRoutingData);
     // Include the full node chain even where a way crosses the requested boundary.
     for (const auto & [id, way] : ways)
     {
@@ -101,7 +105,7 @@ CancellableResult<void> ExportArea(const char * input, const char * output, cons
             WriteTags(b, n);
         }
         if (!commit())
-            return std::unexpected(Cancelled{});
+            return std::unexpected(Error::Cancelled);
     }
     for (const auto & [id, w] : ways)
     {
@@ -114,7 +118,7 @@ CancellableResult<void> ExportArea(const char * input, const char * output, cons
                 refs.add_node_ref(n.id());
         }
         if (!commit())
-            return std::unexpected(Cancelled{});
+            return std::unexpected(Error::Cancelled);
     }
     for (const auto & [id, r] : relations)
     {
@@ -132,7 +136,7 @@ CancellableResult<void> ExportArea(const char * input, const char * output, cons
             }
         }
         if (!commit())
-            return std::unexpected(Cancelled{});
+            return std::unexpected(Error::Cancelled);
     }
     if (buffer.committed())
         writer(std::move(buffer));
@@ -160,12 +164,16 @@ struct Archive
     QByteArray version;
     qint64 remaining { MAX_TRANSFER };
 
-    CancellableResult<QByteArray> DownloadRange(qint64 offset, qint64 size)
+    Result<QByteArray> DownloadRange(qint64 offset, qint64 size)
     {
         if (future.isCanceled())
-            return std::unexpected(Cancelled{});
+            return std::unexpected(Error::Cancelled);
         ValidateOrThrow(offset >= 0 && size > 0, "Invalid OpenPlanetData byte range");
-        ValidateOrThrow(size <= MAX_RANGE && size <= remaining, "OpenPlanetData download limit exceeded");
+        if (size > MAX_RANGE || size > remaining)
+        {
+            qWarning() << "OpenPlanetData download limit exceeded";
+            return std::unexpected(Error::DownloadFailed);
+        }
         remaining -= size;
         QNetworkRequest request { QUrl(ARCHIVE) };
         const auto range = QByteArray::number(offset) + "-" + QByteArray::number(offset + size - 1);
@@ -191,17 +199,23 @@ struct Archive
         if (!reply->isFinished())
             loop.exec();
         if (future.isCanceled())
-            return std::unexpected(Cancelled{});
+            return std::unexpected(Error::Cancelled);
+        const auto status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (reply->error() != QNetworkReply::NoError || status != 206)
+        {
+            qWarning() << "OpenPlanetData request failed" << status << reply->error() << reply->errorString();
+            return std::unexpected(DownloadError(reply->error()));
+        }
         if (version.isEmpty())
             version = reply->rawHeader("ETag");
-        ValidateOrThrow(reply->error() == QNetworkReply::NoError, "OpenPlanetData request failed");
-        ValidateOrThrow(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 206,
-            "OpenPlanetData did not return partial content");
-        ValidateOrThrow(reply->rawHeader("Content-Range").startsWith("bytes " + range + "/"),
-            "Unexpected OpenPlanetData byte range");
-        ValidateOrThrow(!version.isEmpty() && reply->rawHeader("ETag") == version,
-            "Missing or inconsistent OpenPlanetData archive version");
-        ValidateOrThrow(reply->bytesAvailable() == size, "Unexpected OpenPlanetData response size");
+        if (!reply->rawHeader("Content-Range").startsWith("bytes " + range + "/")
+            || version.isEmpty() || reply->rawHeader("ETag") != version || reply->bytesAvailable() != size)
+        {
+            qWarning() << "Invalid OpenPlanetData range response" << reply->rawHeader("Content-Range")
+                       << "expected" << range << "received bytes" << reply->bytesAvailable()
+                       << "matching ETag" << (!version.isEmpty() && reply->rawHeader("ETag") == version);
+            return std::unexpected(Error::DownloadFailed);
+        }
         return reply->readAll();
     }
 };
@@ -264,7 +278,7 @@ geodesk::FeatureStore::Metadata MakeMetadata(const GolHeaderView & header,
     ValidateOrThrow(header.IndexSchemaOffset() == PAGE && stringTableOffset > header.IndexSchemaOffset()
                         && propertiesOffset > stringTableOffset && propertiesOffset <= PAGE + header.MetaSectionSize(),
         "Invalid GOL metadataBytes offsets");
-    ValidateOrThrow(Crc32C::compute(base, metadataBytes.size()) == header.MetadataChecksum(), "GOL metadataBytes checksum mismatch");
+    ValidateOrThrow(Crc32C::compute(base, metadataBytes.size()) == header.MetadataChecksum(), "GOL metadata checksum mismatch");
 
     const auto schemaSize = static_cast<std::size_t>(stringTableOffset - PAGE);
     ValidateOrThrow(schemaSize >= WORD_SIZE && schemaSize % WORD_SIZE == 0
@@ -286,7 +300,7 @@ geodesk::FeatureStore::Metadata MakeMetadata(const GolHeaderView & header,
     return metadata;
 }
 
-CancellableResult<std::unique_ptr<uint32_t[]>> ReadTileIndex(Archive & archive, const GolHeaderView & header)
+Result<std::unique_ptr<uint32_t[]>> ReadTileIndex(Archive & archive, const GolHeaderView & header)
 {
     const auto tipCount = static_cast<std::size_t>(header.TipCount());
     const auto indexSize = (static_cast<qint64>(tipCount) + 1) * static_cast<qint64>(WORD_SIZE);
@@ -339,13 +353,12 @@ TileSelection PrepareLocalIndex(std::span<uint32_t> index, const GolHeaderView &
         index[tip] = 0;
     }
     while (world.next());
-    ValidateOrThrow(!tiles.tipByPage.empty(), "No current GOL tiles in the requested area");
     ValidateOrThrow(Crc32C::compute(index.data(), index.size_bytes()) == header.TileIndexChecksum(),
         "GOL tile index checksum mismatch");
     return tiles;
 }
 
-CancellableResult<void> CopyTiles(Archive & source, const TileSelection & tiles, geodesk::FeatureStore::Transaction & destination)
+Result<void> CopyTiles(Archive & source, const TileSelection & tiles, geodesk::FeatureStore::Transaction & destination)
 {
     using clarisma::Crc32C;
     for (const auto & [page, tip] : tiles.tipByPage)
@@ -365,7 +378,7 @@ CancellableResult<void> CopyTiles(Archive & source, const TileSelection & tiles,
     return {};
 }
 
-CancellableResult<void> ExtractGeoDeskArea(Archive & archive, const QString & path, const geodesk::Box & box)
+Result<void> ExtractGeoDeskArea(Archive & archive, const QString & path, const geodesk::Box & box)
 {
     using geodesk::FeatureStore;
     const auto first = archive.DownloadRange(0, PAGE);
@@ -382,6 +395,9 @@ CancellableResult<void> ExtractGeoDeskArea(Archive & archive, const QString & pa
         return std::unexpected(index.error());
     const auto tiles = PrepareLocalIndex({ index->get(), header.TipCount() + 1 }, header, box);
 
+    if (tiles.tipByPage.empty())
+        return std::unexpected(Error::MissingRoutingData);
+
     FeatureStore store;
     store.open(path.toStdString().c_str(), FeatureStore::OpenMode::CREATE);
     {
@@ -397,23 +413,35 @@ CancellableResult<void> ExtractGeoDeskArea(Archive & archive, const QString & pa
 }
 }
 
-CancellableResult<void> Download(const QString & output, const QGeoCoordinate & start, const QFuture<void> & future)
+Result<void> Download(const QString & output, const QGeoCoordinate & start, const QFuture<void> & future)
+try
 {
     if (future.isCanceled())
-        return std::unexpected(Cancelled{});
+        return std::unexpected(Error::Cancelled);
     const auto west = start.atDistanceAndAzimuth(HALF_WIDTH_METRES, 270);
     const auto north = start.atDistanceAndAzimuth(HALF_WIDTH_METRES, 0);
     const auto east = start.atDistanceAndAzimuth(HALF_WIDTH_METRES, 90);
     const auto south = start.atDistanceAndAzimuth(HALF_WIDTH_METRES, 180);
     const auto box = geodesk::Box::ofWSEN(west.longitude(), south.latitude(), east.longitude(), north.latitude());
     QTemporaryDir temp;
-    ValidateOrThrow(temp.isValid(), "Cannot create temporary directory for GOL data");
+    if (!temp.isValid())
+    {
+        qWarning() << "Cannot create temporary directory for GOL data" << temp.errorString();
+        return std::unexpected(StorageError(QDir::tempPath()));
+    }
     const auto path = temp.filePath("area.gol");
     Archive archive { future };
     if (auto result = ExtractGeoDeskArea(archive, path, box); !result)
         return result;
     if (future.isCanceled())
-        return std::unexpected(Cancelled{});
+        return std::unexpected(Error::Cancelled);
     return ExportArea(path.toStdString().c_str(), output.toStdString().c_str(), box, future);
+}
+catch (const std::exception & e)
+{
+    if (future.isCanceled())
+        return std::unexpected(Error::Cancelled);
+    qWarning() << "Walking map extraction failed" << e.what();
+    return std::unexpected(ProcessingError(e, Error::InvalidRoutingData));
 }
 }

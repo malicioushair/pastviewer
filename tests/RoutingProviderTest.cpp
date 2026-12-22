@@ -1,6 +1,7 @@
 #include "App/Controllers/AutoTourController/AutoTourController.h"
 #include "App/Tours/RoutingProvider.h"
 #include "App/Models/BaseModel.h"
+#include "RoutingData/Failure.h"
 #include "RoutingData/RoutingData.h"
 
 #include <QCoreApplication>
@@ -108,6 +109,28 @@ protected:
     RoutingProvider missing { directory.filePath("missing.tar") };
 };
 
+TEST(RoutingDataErrors, DistinguishesConnectivityFromServerAndTransferErrors)
+{
+    using RoutingData::DownloadError;
+    EXPECT_EQ(DownloadError(QNetworkReply::HostNotFoundError), Error::NetworkUnavailable);
+    EXPECT_EQ(DownloadError(QNetworkReply::NetworkSessionFailedError), Error::NetworkUnavailable);
+    EXPECT_EQ(DownloadError(QNetworkReply::TemporaryNetworkFailureError), Error::NetworkUnavailable);
+    EXPECT_EQ(DownloadError(QNetworkReply::ServiceUnavailableError), Error::DownloadFailed);
+    EXPECT_EQ(DownloadError(QNetworkReply::TimeoutError), Error::DownloadFailed);
+    // The range guard aborts unrequested full responses even without user cancellation.
+    EXPECT_EQ(DownloadError(QNetworkReply::OperationCanceledError), Error::DownloadFailed);
+}
+
+TEST(RoutingDataErrors, OnlyReportsDiskFullForKnownStorageFailures)
+{
+    const std::system_error full(std::make_error_code(std::errc::no_space_on_device));
+    const std::system_error denied(std::make_error_code(std::errc::permission_denied));
+    EXPECT_EQ(RoutingData::ProcessingError(full, Error::InvalidRoutingData), Error::InsufficientStorage);
+    EXPECT_EQ(RoutingData::ProcessingError(full, Error::GraphBuildFailed), Error::InsufficientStorage);
+    EXPECT_EQ(RoutingData::ProcessingError(denied, Error::GraphBuildFailed), Error::GraphBuildFailed);
+    EXPECT_EQ(RoutingData::ProcessingError(std::runtime_error("bad checksum"), Error::InvalidRoutingData), Error::InvalidRoutingData);
+}
+
 TEST_F(RoutingProviderTest, ReportsMissingArchive)
 {
     Generate(missing);
@@ -125,9 +148,13 @@ TEST_F(RoutingProviderTest, CancelledFutureSkipsGraphAndDownload)
     const QFuture<void> future = request;
     request.cancel();
 
-    EXPECT_FALSE(RoutingData::PrepareRoutingGraph(start, future));
+    const auto graph = RoutingData::PrepareRoutingGraph(start, future);
+    ASSERT_FALSE(graph);
+    EXPECT_EQ(graph.error(), Error::Cancelled);
     const auto output = directory.filePath("area.osm.pbf");
-    EXPECT_FALSE(RoutingData::Download(output, start, future));
+    const auto download = RoutingData::Download(output, start, future);
+    ASSERT_FALSE(download);
+    EXPECT_EQ(download.error(), Error::Cancelled);
     EXPECT_FALSE(QFileInfo::exists(output));
     promise.finish();
 }
@@ -171,9 +198,15 @@ TEST_F(RoutingProviderTest, ControllerCancelsQueuedWalkAndReportsMissingData)
     EXPECT_EQ(controller.GetState(), AutoTourController::Failed);
     EXPECT_FALSE(controller.GetErrorMessage().isEmpty());
 
-    QObject::connect(&controller, &AutoTourController::generationFailed, &loop, &QEventLoop::quit);
+    QString reason;
+    QObject::connect(&controller, &AutoTourController::generationFailed, &loop, [&](const QString & value) {
+        reason = value;
+        loop.quit();
+    });
     controller.Generate(start);
     Wait();
+    EXPECT_EQ(reason, "coverage");
+    EXPECT_EQ(controller.GetErrorMessage(), "Walking map data is unavailable for this area. Try another starting point.");
     EXPECT_EQ(controller.GetState(), AutoTourController::Failed);
     EXPECT_FALSE(controller.GetGeneratedTour().isValid());
 }
@@ -244,7 +277,9 @@ TEST_F(RoutingProviderTest, CancelDuringMapDownload)
     const auto output = directory.filePath("area.osm.pbf");
     // Cancel from the event loop that waits for the first HTTP response.
     QTimer::singleShot(0, [future]() mutable { future.cancel(); });
-    EXPECT_FALSE(RoutingData::Download(output, start, future));
+    const auto download = RoutingData::Download(output, start, future);
+    ASSERT_FALSE(download);
+    EXPECT_EQ(download.error(), Error::Cancelled);
     EXPECT_TRUE(future.isCanceled());
     EXPECT_FALSE(QFileInfo::exists(output));
     promise.finish();
