@@ -191,17 +191,14 @@ Walk Calculate(const QString & tileExtract, const AutoTourOptions & options, std
     };
     valhalla::tyr::actor_t actor(config, reader, true);
 
-    auto points = Waypoints(options, candidates);
-    if (options.roundTrip)
-        points.pop_back();
-    const auto locations = Locations(points);
+    const auto locations = Locations(MatrixLocations(options.start, candidates));
     const QJsonObject matrixBody {
         { "sources", locations },
         { "targets", locations },
         { "verbose", true      }
     };
     const auto matrixRequest = Request(matrixBody, options.walkingSpeedKmh);
-    const auto matrix = ParseMatrix(Response(actor.matrix(matrixRequest, &interrupt)), static_cast<int>(points.size()));
+    const auto matrix = ParseMatrix(Response(actor.matrix(matrixRequest, &interrupt)), static_cast<int>(locations.size()));
     if (!matrix)
         return std::unexpected(matrix.error());
     if (future.isCanceled())
@@ -219,15 +216,16 @@ Walk Calculate(const QString & tileExtract, const AutoTourOptions & options, std
     {
         if (future.isCanceled())
             return std::unexpected(Error::Cancelled);
+        const auto points = Waypoints(options, stops);
         const QJsonObject routeBody {
-            { "locations", Locations(Waypoints(options, stops)) },
+            { "locations", Locations(points) },
             { "shape_format", "polyline6" }
         };
         const auto request = Request(routeBody, options.walkingSpeedKmh);
         const auto legs = ParseLegs(Response(actor.route(request, &interrupt)));
         if (!legs)
             return std::unexpected(legs.error());
-        const auto route = Validate(options, stops, *legs);
+        const auto route = Validate(options, stops, points, *legs);
         if (route)
             return ToDisplayTour(*route);
         if (route.error() != Error::OverBudget || stops.size() <= MINIMUM_STOPS)

@@ -88,8 +88,12 @@ std::vector<HistoricalPhoto> Snapshot(const QAbstractItemModel & raw);
 Result<std::vector<Candidate>> Select(const AutoTourOptions & options, std::vector<HistoricalPhoto> photos);
 // Matrix index zero is the start. Returned indices refer to the matrix.
 Result<std::vector<int>> Optimize(const AutoTourOptions & options, const std::vector<Candidate> & candidates, const Matrix & matrix);
+std::vector<QGeoCoordinate> MatrixLocations(const QGeoCoordinate & start, const std::vector<Candidate> & candidates);
 std::vector<QGeoCoordinate> Waypoints(const AutoTourOptions & options, const std::vector<Candidate> & stops);
-Result<GeneratedRoute> Validate(const AutoTourOptions & options, const std::vector<Candidate> & stops, const std::vector<Leg> & legs);
+Result<GeneratedRoute> Validate(const AutoTourOptions & options,
+                                const std::vector<Candidate> & stops,
+                                const std::vector<QGeoCoordinate> & points,
+                                const std::vector<Leg> & legs);
 DisplayTour ToDisplayTour(const GeneratedRoute & route);
 
 }

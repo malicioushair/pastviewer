@@ -228,20 +228,32 @@ Result<std::vector<int>> Optimize(const AutoTourOptions & options, const std::ve
     return order;
 }
 
+std::vector<QGeoCoordinate> MatrixLocations(const QGeoCoordinate & start, const std::vector<Candidate> & candidates)
+{
+    std::vector<QGeoCoordinate> points;
+    points.reserve(candidates.size() + 1);
+    points.push_back(start);
+    for (const auto & candidate : candidates)
+        points.push_back(candidate.Location());
+    return points;
+}
+
 std::vector<QGeoCoordinate> Waypoints(const AutoTourOptions & options, const std::vector<Candidate> & stops)
 {
-    std::vector<QGeoCoordinate> points { options.start };
-    for (const auto & stop : stops)
-        points.push_back(stop.Location());
+    auto points = MatrixLocations(options.start, stops);
     if (options.roundTrip)
         points.push_back(options.start);
     return points;
 }
 
-Result<GeneratedRoute> Validate(const AutoTourOptions & options, const std::vector<Candidate> & stops, const std::vector<Leg> & legs)
+Result<GeneratedRoute> Validate(const AutoTourOptions & options,
+                                const std::vector<Candidate> & stops,
+                                const std::vector<QGeoCoordinate> & points,
+                                const std::vector<Leg> & legs)
 {
-    const auto points = Waypoints(options, stops);
-    if (stops.size() < MINIMUM_STOPS || legs.size() != points.size() - 1)
+    const auto expectedLegs = stops.size() + (options.roundTrip ? 1 : 0);
+    if (stops.size() < MINIMUM_STOPS || legs.size() != expectedLegs || points.size() != expectedLegs + 1
+        || points.front() != options.start || (options.roundTrip && points.back() != options.start))
         return std::unexpected(Error::InvalidGeometry);
     GeneratedRoute route;
     route.explorationSeconds = static_cast<int>(stops.size()) * options.explorationSeconds;
@@ -249,6 +261,7 @@ Result<GeneratedRoute> Validate(const AutoTourOptions & options, const std::vect
     {
         const auto & [travel, path] = legs[i];
         if (false
+            || (i < std::ssize(stops) && points[i + 1] != stops[i].Location())
             || path.size() < MIN_LEG_POINTS
             || !std::ranges::all_of(path, &QGeoCoordinate::isValid)
             || path.front().distanceTo(points[i]) > MAX_SNAP_METRES

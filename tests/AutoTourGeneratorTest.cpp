@@ -110,6 +110,29 @@ TEST(AutoTourGenerator, UsesDirectedEdgesAndBudgetsReturnAndExploration)
     EXPECT_FALSE(Optimize(config, *stops, {}));
 }
 
+TEST(AutoTourGenerator, OnlyRouteWaypointsIncludeTheReturnToStart)
+{
+    auto config = options;
+    config.roundTrip = true;
+    const std::vector<Candidate> stops { { { Photo(1, 50) } }, { { Photo(2, 100) } } };
+    const auto matrix = MatrixLocations(config.start, stops);
+    EXPECT_EQ(matrix, (std::vector<QGeoCoordinate> { config.start, stops[0].Location(), stops[1].Location() }));
+    EXPECT_EQ(Waypoints(options, stops), matrix);
+
+    auto points = Waypoints(config, stops);
+    ASSERT_EQ(points.size(), 4);
+    EXPECT_EQ(points.back(), config.start);
+    const std::vector<Leg> legs {
+        { { 45, 50 }, { points[0], points[1] } },
+        { { 45, 50 }, { points[1], points[2] } },
+        { { 90, 100 }, { points[2], points[3] } }
+    };
+    EXPECT_TRUE(Validate(config, stops, points, legs));
+    EXPECT_EQ(Validate(config, stops, matrix, legs).error(), Error::InvalidGeometry);
+    points[1] = points[2];
+    EXPECT_EQ(Validate(config, stops, points, legs).error(), Error::InvalidGeometry);
+}
+
 TEST(AutoTourGenerator, EnforcesConfiguredDistanceAcrossAllLegs)
 {
     EXPECT_DOUBLE_EQ(options.MaxWalkingDistanceMetres(), 1800.);
@@ -125,9 +148,9 @@ TEST(AutoTourGenerator, EnforcesConfiguredDistanceAcrossAllLegs)
         { { 300, 375 }, { points[0], points[1] } },
         { { 300, 375 }, { points[1], points[2] } }
     };
-    EXPECT_TRUE(Validate(config, stops, legs));
+    EXPECT_TRUE(Validate(config, stops, points, legs));
     legs.back().travel.metres += 1;
-    const auto result = Validate(config, stops, legs);
+    const auto result = Validate(config, stops, points, legs);
     ASSERT_FALSE(result);
     EXPECT_EQ(result.error(), Error::OverBudget);
 }
@@ -143,15 +166,15 @@ TEST(AutoTourGenerator, RoundsTotalWalkingTimeOnceAtBudgetBoundary)
         { { 30.25, 50 }, { points[0], points[1] } },
         { { 29.5, 50 }, { points[1], points[2] } }
     };
-    const auto route = Validate(config, stops, legs);
+    const auto route = Validate(config, stops, points, legs);
     ASSERT_TRUE(route);
     EXPECT_EQ(route->EstimatedSeconds(), 300);
     EXPECT_EQ(ToDisplayTour(*route).estimatedSeconds, 300);
 
     legs.back().travel.seconds += 0.5;
-    EXPECT_EQ(Validate(config, stops, legs).error(), Error::OverBudget);
+    EXPECT_EQ(Validate(config, stops, points, legs).error(), Error::OverBudget);
     legs.back().travel.seconds = std::numeric_limits<double>::max();
-    EXPECT_EQ(Validate(config, stops, legs).error(), Error::OverBudget);
+    EXPECT_EQ(Validate(config, stops, points, legs).error(), Error::OverBudget);
 }
 
 TEST(AutoTourGenerator, ValidatesFinalWalkingRouteAndConvertsToFreeTour)
@@ -170,7 +193,8 @@ TEST(AutoTourGenerator, ValidatesFinalWalkingRouteAndConvertsToFreeTour)
         previous = photo.coords;
     }
     stops.front().photos.push_back(Photo(6, 101, 1935));
-    auto route = Validate(options, stops, legs);
+    const auto points = Waypoints(options, stops);
+    auto route = Validate(options, stops, points, legs);
     ASSERT_TRUE(route);
     auto tour = ToDisplayTour(*route);
     EXPECT_TRUE(tour.generated);
@@ -188,9 +212,9 @@ TEST(AutoTourGenerator, ValidatesFinalWalkingRouteAndConvertsToFreeTour)
     model.SetStops(tour.stops);
     EXPECT_EQ(model.rowCount(), 5);
     legs.back().travel.seconds += 71;
-    EXPECT_EQ(Validate(options, stops, legs).error(), Error::OverBudget);
+    EXPECT_EQ(Validate(options, stops, points, legs).error(), Error::OverBudget);
     legs.back().path.back() = options.start;
-    EXPECT_EQ(Validate(options, stops, legs).error(), Error::InvalidGeometry);
+    EXPECT_EQ(Validate(options, stops, points, legs).error(), Error::InvalidGeometry);
 }
 
 TEST(AutoTourGenerator, CapsDenseCoverageBeforeRequestingMatrix)
