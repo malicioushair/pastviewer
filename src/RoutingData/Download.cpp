@@ -1,4 +1,5 @@
 #include <bit>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -13,6 +14,7 @@
 #include <QEventLoop>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QNetworkRequest>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QtEndian>
@@ -146,6 +148,9 @@ Result<void> ExportArea(const char * input, const char * output, const geodesk::
 
 constexpr auto WORD_SIZE = sizeof(uint32_t);
 constexpr auto PAGE = 4096ll;
+constexpr auto HTTP_PARTIAL_CONTENT = 206;
+constexpr auto TRANSFER_TIMEOUT = std::chrono::seconds { 30 };
+constexpr auto CANCELLATION_POLL_INTERVAL = std::chrono::milliseconds { 200 };
 constexpr auto MAX_TRANSFER = 96ll * 1024 * 1024;
 constexpr auto MAX_RANGE = 32ll * 1024 * 1024;
 constexpr auto HALF_WIDTH_METRES = 2500.;
@@ -164,7 +169,7 @@ struct Archive
     QByteArray version;
     qint64 remaining { MAX_TRANSFER };
 
-    Result<QByteArray> DownloadRange(qint64 offset, qint64 size)
+    Result<QByteArray> DownloadRange(const qint64 offset, const qint64 size)
     {
         if (future.isCanceled())
             return std::unexpected(Error::Cancelled);
@@ -175,48 +180,77 @@ struct Archive
             return std::unexpected(Error::DownloadFailed);
         }
         remaining -= size;
-        QNetworkRequest request { QUrl(ARCHIVE) };
+
         const auto range = QByteArray::number(offset) + "-" + QByteArray::number(offset + size - 1);
+        std::unique_ptr<QNetworkReply> reply(network.get(CreateRequest(range)));
+        WaitForResponse(*reply, size);
+        if (future.isCanceled())
+            return std::unexpected(Error::Cancelled);
+
+        const auto etag = ValidateResponse(*reply, range, size);
+        if (!etag)
+            return std::unexpected(etag.error());
+        if (version.isEmpty())
+            version = *etag;
+        return reply->readAll();
+    }
+
+private:
+    QNetworkRequest CreateRequest(const QByteArray & range) const
+    {
+        QNetworkRequest request { QUrl(ARCHIVE) };
         request.setRawHeader("Range", "bytes=" + range);
         request.setRawHeader("Accept-Encoding", "identity");
         if (!version.isEmpty())
             request.setRawHeader("If-Match", version);
-        request.setTransferTimeout(std::chrono::seconds(30));
-        std::unique_ptr<QNetworkReply> reply(network.get(request));
-        reply->setReadBufferSize(size + 1);
+        request.setTransferTimeout(TRANSFER_TIMEOUT);
+        return request;
+    }
+
+    void WaitForResponse(QNetworkReply & reply, const qint64 expectedSize) const
+    {
+        // Allow one extra byte so an oversized response can be detected before reading it all.
+        reply.setReadBufferSize(expectedSize + 1);
         QEventLoop loop;
-        QObject::connect(reply.get(), &QNetworkReply::finished, &loop, &QEventLoop::quit);
-        QObject::connect(reply.get(), &QNetworkReply::readyRead, &loop, [&] {
-            if (reply->bytesAvailable() > size || reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 206)
-                reply->abort();
+        QObject::connect(&reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+        QObject::connect(&reply, &QNetworkReply::readyRead, &loop, [&] {
+            if (false
+                || reply.bytesAvailable() > expectedSize
+                || reply.attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != HTTP_PARTIAL_CONTENT)
+                reply.abort();
         });
         QTimer timer;
         QObject::connect(&timer, &QTimer::timeout, &loop, [&] {
             if (future.isCanceled())
-                reply->abort();
+                reply.abort();
         });
-        timer.start(std::chrono::milliseconds(200));
-        if (!reply->isFinished())
+        timer.start(CANCELLATION_POLL_INTERVAL);
+        if (!reply.isFinished())
             loop.exec();
-        if (future.isCanceled())
-            return std::unexpected(Error::Cancelled);
-        const auto status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        if (reply->error() != QNetworkReply::NoError || status != 206)
+    }
+
+    Result<QByteArray> ValidateResponse(const QNetworkReply & reply, const QByteArray & range, const qint64 expectedSize) const
+    {
+        const auto status = reply.attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const auto error = reply.error();
+        if (error != QNetworkReply::NoError || status != HTTP_PARTIAL_CONTENT)
         {
-            qWarning() << "OpenPlanetData request failed" << status << reply->error() << reply->errorString();
-            return std::unexpected(DownloadError(reply->error()));
+            qWarning() << "OpenPlanetData request failed" << status << error << reply.errorString();
+            return std::unexpected(DownloadError(error));
         }
-        if (version.isEmpty())
-            version = reply->rawHeader("ETag");
-        if (!reply->rawHeader("Content-Range").startsWith("bytes " + range + "/")
-            || version.isEmpty() || reply->rawHeader("ETag") != version || reply->bytesAvailable() != size)
+
+        const auto etag = reply.rawHeader("ETag");
+        const auto contentRange = reply.rawHeader("Content-Range");
+        const auto receivedBytes = reply.bytesAvailable();
+        const auto matchingVersion = !etag.isEmpty() && (version.isEmpty() || etag == version);
+        if (!contentRange.startsWith("bytes " + range + "/") || !matchingVersion || receivedBytes != expectedSize)
         {
-            qWarning() << "Invalid OpenPlanetData range response" << reply->rawHeader("Content-Range")
-                       << "expected" << range << "received bytes" << reply->bytesAvailable()
-                       << "matching ETag" << (!version.isEmpty() && reply->rawHeader("ETag") == version);
+            qWarning() << "Invalid OpenPlanetData range response" << contentRange
+                       << "expected" << range << "received bytes" << receivedBytes
+                       << "matching ETag" << matchingVersion;
             return std::unexpected(Error::DownloadFailed);
         }
-        return reply->readAll();
+        return etag;
     }
 };
 
