@@ -194,16 +194,23 @@ Result<std::vector<int>> Optimize(const AutoTourOptions & options, const std::ve
             {
                 const auto from = j ? order[j - 1] : 0;
                 const auto to = j < std::ssize(order) ? order[j] : 0;
-                if (!matrix[from][i])
+                const auto & incoming = matrix[from][i];
+                if (!incoming.has_value())
                     continue;
-                auto timeCost = matrix[from][i]->seconds + options.explorationSeconds;
+                auto timeCost = incoming->seconds + options.explorationSeconds;
                 if (to || options.roundTrip)
                 {
-                    if (!matrix[i][to])
+                    const auto & outgoing = matrix[i][to];
+                    if (!outgoing.has_value())
                         continue;
-                    timeCost += matrix[i][to]->seconds;
+                    timeCost += outgoing->seconds;
                     if (from != to)
-                        timeCost -= matrix[from][to]->seconds;
+                    {
+                        const auto & replaced = matrix[from][to];
+                        if (!replaced.has_value())
+                            continue;
+                        timeCost -= replaced->seconds;
+                    }
                 }
                 if (elapsedSeconds + timeCost > options.Budget())
                     continue;

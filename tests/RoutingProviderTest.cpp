@@ -98,8 +98,9 @@ protected:
         static int argc = 1;
         static char name[] = "PastViewerTests";
         static char * argv[] = { name, nullptr };
-        if (!QCoreApplication::instance())
-            new QCoreApplication(argc, argv);
+        if (QCoreApplication::instance())
+            return;
+        static QCoreApplication application(argc, argv);
     }
 
     void SetUp() override

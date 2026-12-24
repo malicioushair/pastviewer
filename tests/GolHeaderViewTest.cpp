@@ -19,7 +19,7 @@ QByteArray Header(uint8_t active = 0)
     auto * bytes = data.data();
     qToLittleEndian<uint32_t>(0x1ce50d6e, bytes);
     qToLittleEndian<uint16_t>(2, bytes + 4);
-    bytes[17] = active;
+    bytes[17] = static_cast<char>(active);
     qToLittleEndian<uint32_t>(452000, bytes + 20);
     data.replace(64, 16, "0123456789abcdef");
     bytes = data.data();
@@ -35,7 +35,7 @@ QByteArray Header(uint8_t active = 0)
     qToLittleEndian<uint32_t>(83508, bytes + 108);
     qToLittleEndian<uint32_t>(0x12345678, bytes + 112);
     qToLittleEndian<uint32_t>(0x90abcdef, bytes + 116);
-    for (int i = 0; i < 2; ++i)
+    for (qsizetype i = 0; i < 2; ++i)
     {
         auto * snapshot = bytes + 128 + i * 64;
         qToLittleEndian<uint32_t>(100 + i, snapshot);
@@ -97,7 +97,7 @@ TEST(GolHeaderView, RejectsTruncatedOrInvalidHeaders)
     auto data = Header();
     for (qsizetype size = 0; size < data.size(); ++size)
         EXPECT_THROW((void)GolHeaderView(QByteArrayView(data).first(size)), std::runtime_error);
-    data[108] ^= 1;
+    data[108] = 0;
     EXPECT_THROW((void)GolHeaderView(data), std::runtime_error);
     const auto invalidSnapshot = Header(2);
     EXPECT_THROW((void)GolHeaderView(invalidSnapshot), std::runtime_error);
