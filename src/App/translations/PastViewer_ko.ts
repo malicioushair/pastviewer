@@ -539,22 +539,22 @@
 <context>
     <name>HistoricalWalk</name>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="296"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="303"/>
         <source>Historical walk</source>
         <translation>역사 산책</translation>
     </message>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="297"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="304"/>
         <source>Explore historical photographs on foot.</source>
         <translation>옛 사진 속 장소를 걸어서 둘러보세요.</translation>
     </message>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="308"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="315"/>
         <source>Stop %1</source>
         <translation>경유지 %1</translation>
     </message>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="309"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="316"/>
         <source>%1</source>
         <translation>%1</translation>
     </message>
@@ -744,12 +744,12 @@
 <context>
     <name>PastViewer::GuiController</name>
     <message>
-        <location filename="../Controllers/GuiController/GuiController.cpp" line="200"/>
+        <location filename="../Controllers/GuiController/GuiController.cpp" line="201"/>
         <source>Historical photo nearby</source>
         <translation>근처에 역사 사진이 있습니다</translation>
     </message>
     <message>
-        <location filename="../Controllers/GuiController/GuiController.cpp" line="201"/>
+        <location filename="../Controllers/GuiController/GuiController.cpp" line="202"/>
         <source>You are near &quot;%1&quot;.</source>
         <translation>&quot;%1&quot; 근처에 있습니다.</translation>
     </message>
@@ -905,117 +905,137 @@
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="20"/>
+        <location filename="../qml/Views/Settings.qml" line="22"/>
         <source>Settings</source>
         <translation>설정</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="23"/>
+        <location filename="../qml/Views/Settings.qml" line="25"/>
         <source>Version: </source>
         <translation>버전: </translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="70"/>
+        <location filename="../qml/Views/Settings.qml" line="46"/>
+        <source>Create a ZIP with up to seven days of logs, device and app details, and location permission status? Logs may contain personal information. Only share the file with someone you trust.</source>
+        <translation>최대 7일간의 로그, 기기 및 앱 세부 정보, 위치 접근 권한 상태가 포함된 ZIP 파일을 만들까요? 로그에는 개인 정보가 포함될 수 있습니다. 신뢰할 수 있는 사람에게만 파일을 공유하세요.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="53"/>
+        <source>Could not prepare or share diagnostic logs. Please try again later.</source>
+        <translation>진단 로그를 준비하거나 공유할 수 없습니다. 나중에 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="96"/>
         <source>Language</source>
         <translation>언어</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="90"/>
+        <location filename="../qml/Views/Settings.qml" line="116"/>
         <source>When enabled, the map shows only historical photos near your current location.</source>
         <translation>활성화하면 지도에 현재 위치 근처의 역사 사진만 표시됩니다.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="94"/>
+        <location filename="../qml/Views/Settings.qml" line="120"/>
         <source>Show only nearest objects</source>
         <translation>가장 가까운만 표시</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="103"/>
+        <location filename="../qml/Views/Settings.qml" line="129"/>
         <source>When enabled, the History near you row lists all photos in the map area within the timeline. When disabled, only nearby photos are shown.</source>
         <translation>활성화하면 &quot;주변 역사&quot; 행에 타임라인 내 지도 영역의 모든 사진이 표시됩니다. 비활성화하면 주변 사진만 표시됩니다.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="107"/>
+        <location filename="../qml/Views/Settings.qml" line="133"/>
         <source>Show all objects in &quot;History near you&quot;</source>
         <translation>&quot;주변 역사&quot; 모두 표시</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="116"/>
+        <location filename="../qml/Views/Settings.qml" line="142"/>
         <source>When enabled, PastViewer notifies you when you walk near a historical photo.</source>
         <translation>사용 설정하면 역사 사진 근처에 있을 때 PastViewer가 알림을 보냅니다.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="120"/>
+        <location filename="../qml/Views/Settings.qml" line="146"/>
         <source>Proximity notifications</source>
         <translation>근접 알림</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="133"/>
+        <location filename="../qml/Views/Settings.qml" line="159"/>
         <source>Notification distance: %1 m</source>
         <translation>알림 거리: %1 m</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="184"/>
+        <location filename="../qml/Views/Settings.qml" line="210"/>
         <source>App cache disabled</source>
         <translation>앱 캐시 사용 안 함</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="185"/>
+        <location filename="../qml/Views/Settings.qml" line="211"/>
         <source>App cache limit: %1 MB</source>
         <translation>앱 캐시 한도: %1 MB</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="225"/>
+        <location filename="../qml/Views/Settings.qml" line="251"/>
         <source>Support us 💰</source>
         <translation>후원하기 💰</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="251"/>
+        <location filename="../qml/Views/Settings.qml" line="277"/>
         <source>Reload map items</source>
         <translation>지도 다시 로드</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="258"/>
+        <location filename="../qml/Views/Settings.qml" line="284"/>
         <source>Browse and create tours</source>
         <translation>투어 둘러보기 및 만들기</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="265"/>
+        <location filename="../qml/Views/Settings.qml" line="291"/>
         <source>Tours</source>
         <translation>투어</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="238"/>
+        <location filename="../qml/Views/Settings.qml" line="264"/>
         <source>Reset onboarding</source>
         <translation>소개 재설정</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="219"/>
+        <location filename="../qml/Views/Settings.qml" line="245"/>
         <source>By leaving a tip, you support PastViewer&apos;s continued development and keep it FREE</source>
         <translation>팁을 남기면 PastViewer의 지속적인 개발을 지원하고 앱을 무료로 유지할 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="232"/>
+        <location filename="../qml/Views/Settings.qml" line="258"/>
         <source>Show the introductory tips on the map and photo screens again.</source>
         <translation>지도와 사진 화면의 소개 팁을 다시 표시합니다.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="245"/>
+        <location filename="../qml/Views/Settings.qml" line="271"/>
         <source>Load historical photos again for the current map view using your current filters.</source>
         <translation>현재 필터를 사용하여 현재 지도 보기의 역사 사진을 다시 불러옵니다.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="273"/>
+        <location filename="../qml/Views/Settings.qml" line="298"/>
+        <source>Preparing logs…</source>
+        <translation>로그 준비 중…</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="298"/>
+        <source>Share diagnostic logs</source>
+        <translation>진단 로그 공유</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="306"/>
         <source>Privacy policy</source>
         <translation>개인정보 처리방침</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="56"/>
+        <location filename="../qml/Views/Settings.qml" line="82"/>
         <source>Allow analytics</source>
         <translation>분석 허용</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="54"/>
+        <location filename="../qml/Views/Settings.qml" line="80"/>
         <source>Share usage information and device details with PostHog to help improve PastViewer.</source>
         <translation>PastViewer 개선을 위해 사용 정보와 기기 세부정보를 PostHog와 공유합니다.</translation>
     </message>

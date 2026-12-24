@@ -539,22 +539,22 @@
 <context>
     <name>HistoricalWalk</name>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="296"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="303"/>
         <source>Historical walk</source>
         <translation>Passeio histórico</translation>
     </message>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="297"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="304"/>
         <source>Explore historical photographs on foot.</source>
         <translation>Explore a pé os locais das fotografias históricas.</translation>
     </message>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="308"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="315"/>
         <source>Stop %1</source>
         <translation>Paragem %1</translation>
     </message>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="309"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="316"/>
         <source>%1</source>
         <translation>%1</translation>
     </message>
@@ -744,12 +744,12 @@
 <context>
     <name>PastViewer::GuiController</name>
     <message>
-        <location filename="../Controllers/GuiController/GuiController.cpp" line="200"/>
+        <location filename="../Controllers/GuiController/GuiController.cpp" line="201"/>
         <source>Historical photo nearby</source>
         <translation>Foto histórica nas proximidades</translation>
     </message>
     <message>
-        <location filename="../Controllers/GuiController/GuiController.cpp" line="201"/>
+        <location filename="../Controllers/GuiController/GuiController.cpp" line="202"/>
         <source>You are near &quot;%1&quot;.</source>
         <translation>Você está perto de &quot;%1&quot;.</translation>
     </message>
@@ -905,117 +905,137 @@
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="20"/>
+        <location filename="../qml/Views/Settings.qml" line="22"/>
         <source>Settings</source>
         <translation>Configurações</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="23"/>
+        <location filename="../qml/Views/Settings.qml" line="25"/>
         <source>Version: </source>
         <translation>Versão: </translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="70"/>
+        <location filename="../qml/Views/Settings.qml" line="46"/>
+        <source>Create a ZIP with up to seven days of logs, device and app details, and location permission status? Logs may contain personal information. Only share the file with someone you trust.</source>
+        <translation>Pretende criar um ficheiro ZIP com até sete dias de registos, informações sobre o dispositivo e a aplicação e o estado da permissão de acesso à localização? Os registos podem conter dados pessoais. Partilhe o ficheiro apenas com pessoas em quem confia.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="53"/>
+        <source>Could not prepare or share diagnostic logs. Please try again later.</source>
+        <translation>Não foi possível preparar ou partilhar os registos de diagnóstico. Tente novamente mais tarde.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="96"/>
         <source>Language</source>
         <translation>Idioma</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="90"/>
+        <location filename="../qml/Views/Settings.qml" line="116"/>
         <source>When enabled, the map shows only historical photos near your current location.</source>
         <translation>Quando ativado, o mapa mostra apenas fotos históricas perto da sua localização atual.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="94"/>
+        <location filename="../qml/Views/Settings.qml" line="120"/>
         <source>Show only nearest objects</source>
         <translation>Mostrar só próximos</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="103"/>
+        <location filename="../qml/Views/Settings.qml" line="129"/>
         <source>When enabled, the History near you row lists all photos in the map area within the timeline. When disabled, only nearby photos are shown.</source>
         <translation>Quando ativado, a linha &quot;História perto&quot; lista todas as fotos na área do mapa dentro da linha do tempo. Quando desativado, apenas fotos próximas são mostradas.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="107"/>
+        <location filename="../qml/Views/Settings.qml" line="133"/>
         <source>Show all objects in &quot;History near you&quot;</source>
         <translation>Mostrar tudo em &quot;História perto&quot;</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="116"/>
+        <location filename="../qml/Views/Settings.qml" line="142"/>
         <source>When enabled, PastViewer notifies you when you walk near a historical photo.</source>
         <translation>Quando ativado, o PastViewer notifica-o quando se aproxima de uma fotografia histórica.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="120"/>
+        <location filename="../qml/Views/Settings.qml" line="146"/>
         <source>Proximity notifications</source>
         <translation>Notificações de proximidade</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="133"/>
+        <location filename="../qml/Views/Settings.qml" line="159"/>
         <source>Notification distance: %1 m</source>
         <translation>Distância de notificação: %1 m</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="184"/>
+        <location filename="../qml/Views/Settings.qml" line="210"/>
         <source>App cache disabled</source>
         <translation>Cache da aplicação desativada</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="185"/>
+        <location filename="../qml/Views/Settings.qml" line="211"/>
         <source>App cache limit: %1 MB</source>
         <translation>Limite da cache da aplicação: %1 MB</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="225"/>
+        <location filename="../qml/Views/Settings.qml" line="251"/>
         <source>Support us 💰</source>
         <translation>Apoie-nos 💰</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="251"/>
+        <location filename="../qml/Views/Settings.qml" line="277"/>
         <source>Reload map items</source>
         <translation>Recarregar mapa</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="258"/>
+        <location filename="../qml/Views/Settings.qml" line="284"/>
         <source>Browse and create tours</source>
         <translation>Explorar e criar tours</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="265"/>
+        <location filename="../qml/Views/Settings.qml" line="291"/>
         <source>Tours</source>
         <translation>Tours</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="238"/>
+        <location filename="../qml/Views/Settings.qml" line="264"/>
         <source>Reset onboarding</source>
         <translation>Reiniciar introdução</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="219"/>
+        <location filename="../qml/Views/Settings.qml" line="245"/>
         <source>By leaving a tip, you support PastViewer&apos;s continued development and keep it FREE</source>
         <translation>Ao deixar uma gorjeta, apoia o desenvolvimento contínuo do PastViewer e mantém-no GRATUITO</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="232"/>
+        <location filename="../qml/Views/Settings.qml" line="258"/>
         <source>Show the introductory tips on the map and photo screens again.</source>
         <translation>Mostrar novamente as dicas introdutórias nas telas do mapa e das fotos.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="245"/>
+        <location filename="../qml/Views/Settings.qml" line="271"/>
         <source>Load historical photos again for the current map view using your current filters.</source>
         <translation>Carregar novamente fotos históricas para a visualização atual do mapa usando seus filtros atuais.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="273"/>
+        <location filename="../qml/Views/Settings.qml" line="298"/>
+        <source>Preparing logs…</source>
+        <translation>A preparar registos…</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="298"/>
+        <source>Share diagnostic logs</source>
+        <translation>Partilhar registos de diagnóstico</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="306"/>
         <source>Privacy policy</source>
         <translation>Política de privacidade</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="56"/>
+        <location filename="../qml/Views/Settings.qml" line="82"/>
         <source>Allow analytics</source>
         <translation>Permitir análises</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="54"/>
+        <location filename="../qml/Views/Settings.qml" line="80"/>
         <source>Share usage information and device details with PostHog to help improve PastViewer.</source>
         <translation>Compartilhar informações de uso e detalhes do dispositivo com o PostHog para melhorar o PastViewer.</translation>
     </message>

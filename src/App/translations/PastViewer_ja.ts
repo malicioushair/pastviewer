@@ -539,22 +539,22 @@
 <context>
     <name>HistoricalWalk</name>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="296"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="303"/>
         <source>Historical walk</source>
         <translation>歴史散策</translation>
     </message>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="297"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="304"/>
         <source>Explore historical photographs on foot.</source>
         <translation>昔の写真に写る場所を歩いて巡りましょう。</translation>
     </message>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="308"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="315"/>
         <source>Stop %1</source>
         <translation>立ち寄り地点 %1</translation>
     </message>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="309"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="316"/>
         <source>%1</source>
         <translation>%1</translation>
     </message>
@@ -744,12 +744,12 @@
 <context>
     <name>PastViewer::GuiController</name>
     <message>
-        <location filename="../Controllers/GuiController/GuiController.cpp" line="200"/>
+        <location filename="../Controllers/GuiController/GuiController.cpp" line="201"/>
         <source>Historical photo nearby</source>
         <translation>近くに歴史的な写真があります</translation>
     </message>
     <message>
-        <location filename="../Controllers/GuiController/GuiController.cpp" line="201"/>
+        <location filename="../Controllers/GuiController/GuiController.cpp" line="202"/>
         <source>You are near &quot;%1&quot;.</source>
         <translation>「%1」の近くにいます。</translation>
     </message>
@@ -905,117 +905,137 @@
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="20"/>
+        <location filename="../qml/Views/Settings.qml" line="22"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="23"/>
+        <location filename="../qml/Views/Settings.qml" line="25"/>
         <source>Version: </source>
         <translation>バージョン：</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="70"/>
+        <location filename="../qml/Views/Settings.qml" line="46"/>
+        <source>Create a ZIP with up to seven days of logs, device and app details, and location permission status? Logs may contain personal information. Only share the file with someone you trust.</source>
+        <translation>最大7日分のログ、端末とアプリの詳細、位置情報へのアクセス許可の状態を含むZIPファイルを作成しますか？ログには個人情報が含まれる場合があります。ファイルは信頼できる相手にのみ共有してください。</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="53"/>
+        <source>Could not prepare or share diagnostic logs. Please try again later.</source>
+        <translation>診断ログの準備または共有ができませんでした。しばらくしてからもう一度お試しください。</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="96"/>
         <source>Language</source>
         <translation>言語</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="90"/>
+        <location filename="../qml/Views/Settings.qml" line="116"/>
         <source>When enabled, the map shows only historical photos near your current location.</source>
         <translation>有効にすると、地図には現在地付近の歴史写真のみが表示されます。</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="94"/>
+        <location filename="../qml/Views/Settings.qml" line="120"/>
         <source>Show only nearest objects</source>
         <translation>最も近いのみ表示</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="103"/>
+        <location filename="../qml/Views/Settings.qml" line="129"/>
         <source>When enabled, the History near you row lists all photos in the map area within the timeline. When disabled, only nearby photos are shown.</source>
         <translation>有効にすると、「近くの履歴」行には、タイムライン内で地図範囲にあるすべての写真が表示されます。無効にすると、近くの写真のみが表示されます。</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="107"/>
+        <location filename="../qml/Views/Settings.qml" line="133"/>
         <source>Show all objects in &quot;History near you&quot;</source>
         <translation>「近くの履歴」すべて表示</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="116"/>
+        <location filename="../qml/Views/Settings.qml" line="142"/>
         <source>When enabled, PastViewer notifies you when you walk near a historical photo.</source>
         <translation>有効にすると、歴史的な写真の近くを通ったときに PastViewer が通知します。</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="120"/>
+        <location filename="../qml/Views/Settings.qml" line="146"/>
         <source>Proximity notifications</source>
         <translation>接近通知</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="133"/>
+        <location filename="../qml/Views/Settings.qml" line="159"/>
         <source>Notification distance: %1 m</source>
         <translation>通知距離: %1 m</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="184"/>
+        <location filename="../qml/Views/Settings.qml" line="210"/>
         <source>App cache disabled</source>
         <translation>アプリのキャッシュは無効です</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="185"/>
+        <location filename="../qml/Views/Settings.qml" line="211"/>
         <source>App cache limit: %1 MB</source>
         <translation>アプリのキャッシュ上限：%1 MB</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="225"/>
+        <location filename="../qml/Views/Settings.qml" line="251"/>
         <source>Support us 💰</source>
         <translation>サポートする 💰</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="251"/>
+        <location filename="../qml/Views/Settings.qml" line="277"/>
         <source>Reload map items</source>
         <translation>マップ再読み込み</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="258"/>
+        <location filename="../qml/Views/Settings.qml" line="284"/>
         <source>Browse and create tours</source>
         <translation>ツアーを閲覧・作成</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="265"/>
+        <location filename="../qml/Views/Settings.qml" line="291"/>
         <source>Tours</source>
         <translation>ツアー</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="238"/>
+        <location filename="../qml/Views/Settings.qml" line="264"/>
         <source>Reset onboarding</source>
         <translation>紹介をリセット</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="219"/>
+        <location filename="../qml/Views/Settings.qml" line="245"/>
         <source>By leaving a tip, you support PastViewer&apos;s continued development and keep it FREE</source>
         <translation>チップを残すことで、PastViewer の継続的な開発を支援し、無料のまま利用できます</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="232"/>
+        <location filename="../qml/Views/Settings.qml" line="258"/>
         <source>Show the introductory tips on the map and photo screens again.</source>
         <translation>地図画面と写真画面の紹介ヒントをもう一度表示します。</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="245"/>
+        <location filename="../qml/Views/Settings.qml" line="271"/>
         <source>Load historical photos again for the current map view using your current filters.</source>
         <translation>現在のフィルターを使って、現在の地図表示の歴史写真を再読み込みします。</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="273"/>
+        <location filename="../qml/Views/Settings.qml" line="298"/>
+        <source>Preparing logs…</source>
+        <translation>ログを準備中…</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="298"/>
+        <source>Share diagnostic logs</source>
+        <translation>診断ログを共有</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="306"/>
         <source>Privacy policy</source>
         <translation>プライバシーポリシー</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="56"/>
+        <location filename="../qml/Views/Settings.qml" line="82"/>
         <source>Allow analytics</source>
         <translation>分析を許可</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="54"/>
+        <location filename="../qml/Views/Settings.qml" line="80"/>
         <source>Share usage information and device details with PostHog to help improve PastViewer.</source>
         <translation>PastViewerの改善のため、利用状況とデバイスの詳細をPostHogと共有します。</translation>
     </message>
