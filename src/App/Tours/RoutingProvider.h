@@ -20,6 +20,7 @@ public:
 
     void Generate(const AutoTourOptions & options, const QAbstractItemModel & rawModel, Callback callback);
     void Cancel();
+    static void TrimCacheAsync();
 
 private:
     struct Impl;

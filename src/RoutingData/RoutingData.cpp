@@ -1,19 +1,22 @@
 #include <boost/property_tree/ptree.hpp>
+#include <cstdint>
 #include <glog/logging.h>
 #include <valhalla/mjolnir/util.h>
 
 #include "RoutingData.h"
 #include "Failure.h"
 
-#include <QDateTime>
+#include <filesystem>
+#include <vector>
+
 #include <QDir>
+#include <QDirListing>
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 
 namespace RoutingData {
 namespace {
-constexpr auto CACHE_LIFETIME = std::chrono::hours(2);
 constexpr auto REUSE_DISTANCE_METRES = 500.;
 constexpr auto BUILD_THREADS = 2;
 constexpr auto CACHE_DIRECTORY = "walks-v1";
@@ -72,22 +75,51 @@ Result<QDir> GetCacheDirectory()
     return cache;
 }
 
-QString FindReusableGraph(const QDir & cache, const QGeoCoordinate & start)
+struct CachedGraph
 {
-    const auto cutoff = QDateTime::currentDateTimeUtc().addDuration(-CACHE_LIFETIME);
-    for (const auto & entry : cache.entryInfoList({ GRAPH_PREFIX + "*" }, QDir::Dirs | QDir::NoSymLinks))
+    QFileInfo directory;
+    QGeoCoordinate center;
+    qint64 bytes {};
+};
+
+std::vector<CachedGraph> CachedGraphs(const QDir & cache)
+{
+    std::vector<CachedGraph> graphs;
+    for (const auto & entry : cache.entryInfoList({ GRAPH_PREFIX + "*" }, QDir::Dirs | QDir::NoSymLinks, QDir::Time | QDir::Reversed))
     {
         const auto center = ParseGraphCenter(entry.fileName());
         if (!center.isValid())
             continue;
-        if (true
-            && entry.lastModified() >= cutoff
-            && start.distanceTo(center) <= REUSE_DISTANCE_METRES
-            && QFileInfo(LocalTilePath(entry.filePath())).isDir())
-            return entry.filePath();
-        QDir(entry.filePath()).removeRecursively();
+        if (QFileInfo(LocalTilePath(entry.filePath())).isDir())
+            graphs.emplace_back(entry, center);
+        else
+            QDir(entry.filePath()).removeRecursively();
     }
-    return {};
+    return graphs;
+}
+
+QString FindReusableGraph(const QDir & cache, const QGeoCoordinate & start)
+{
+    QFileInfo closest;
+    auto bestDistance = REUSE_DISTANCE_METRES;
+    for (const auto & graph : CachedGraphs(cache))
+    {
+        const auto distance = start.distanceTo(graph.center);
+        if (distance <= bestDistance)
+        {
+            closest = graph.directory;
+            bestDistance = distance;
+        }
+    }
+    if (closest.filePath().isEmpty())
+        return {};
+
+    // Persist recency across launches without relying on filesystem access times.
+    std::error_code error;
+    std::filesystem::last_write_time(closest.filesystemFilePath(), std::filesystem::file_time_type::clock::now(), error);
+    if (error)
+        LOG(WARNING) << std::format("Cannot update walking map access time: {}", error.message());
+    return closest.filePath();
 }
 
 Result<void> BuildRoutingGraph(const QString & pbf, const QString & graph)
@@ -121,6 +153,36 @@ Result<QString> PublishRoutingGraph(const QDir & cache, const QGeoCoordinate & s
     }
     return destination;
 }
+}
+
+void TrimCache(qint64 limitBytes)
+{
+    const auto cache = GetCacheDirectory();
+    if (!cache)
+        return;
+
+    auto graphs = CachedGraphs(*cache);
+    using Flag = QDirListing::IteratorFlag;
+    auto total = int64_t { 0 };
+    for (auto & graph : graphs)
+    {
+        for (const auto & file : QDirListing(graph.directory.filePath(), Flag::Recursive | Flag::FilesOnly))
+            graph.bytes += file.size();
+        if (graph.bytes <= limitBytes)
+            total += graph.bytes;
+    }
+
+    // Oldest first. An oversized graph can serve one walk without displacing the cache.
+    for (const auto & graph : graphs)
+    {
+        const auto oversized = graph.bytes > limitBytes;
+        if (limitBytes > 0 && !oversized && total <= limitBytes)
+            continue;
+        if (!QDir(graph.directory.filePath()).removeRecursively())
+            LOG(WARNING) << "Cannot remove cached walking map";
+        else if (!oversized)
+            total -= graph.bytes;
+    }
 }
 
 Result<QString> PrepareRoutingGraph(const QGeoCoordinate & start, const QFuture<void> & future)

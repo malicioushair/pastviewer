@@ -34,6 +34,7 @@
 #include "App/Controllers/AutoTourController/AutoTourController.h"
 #include "App/Tours/RoutingProvider.h"
 #include "App/Tours/DisplayTours.h"
+#include "App/Utils/CacheSettings.h"
 #include "App/Utils/HoleItem.h"
 #include "App/Utils/PlatformUtils.h"
 
@@ -458,6 +459,32 @@ void GuiController::RequestPermission(const QPermission & permission)
 void GuiController::ChangeMapMode(MapMode mode)
 {
     emit mapModeChanged(mode);
+}
+
+int GuiController::GetCacheSizeMB() const
+{
+    return CacheSettings::SizeMB(m_impl->settings);
+}
+
+int GuiController::GetMaxCacheSizeMB() const
+{
+    return CacheSettings::MAX_MB;
+}
+
+int GuiController::GetCacheSizeStepMB() const
+{
+    return CacheSettings::STEP_MB;
+}
+
+void GuiController::SetCacheSizeMB(int sizeMB)
+{
+    const auto previous = GetCacheSizeMB();
+    if (!CacheSettings::IsValid(sizeMB) || sizeMB == previous)
+        return;
+    m_impl->settings.setValue(CacheSettings::KEY, sizeMB);
+    if (sizeMB < previous)
+        m_impl->routing.TrimCacheAsync();
+    emit cacheSizeMBChanged();
 }
 
 bool GuiController::GetIsAdmin() const

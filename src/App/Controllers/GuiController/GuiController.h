@@ -17,6 +17,9 @@ class GuiController
     Q_OBJECT
     NON_COPY_MOVABLE(GuiController)
 
+    Q_PROPERTY(int cacheSizeMB READ GetCacheSizeMB WRITE SetCacheSizeMB NOTIFY cacheSizeMBChanged)
+    Q_PROPERTY(int maxCacheSizeMB READ GetMaxCacheSizeMB CONSTANT)
+    Q_PROPERTY(int cacheSizeStepMB READ GetCacheSizeStepMB CONSTANT)
     Q_PROPERTY(bool isAdmin READ GetIsAdmin WRITE SetIsAdmin NOTIFY isAdminChanged)
     Q_PROPERTY(bool cameraDiagnosticsEnabled READ CameraDiagnosticsEnabled CONSTANT)
 
@@ -45,6 +48,7 @@ signals:
     void onboardingReset();
     void tipsPromptRequested();
     void mapModeChanged(MapMode mode);
+    void cacheSizeMBChanged();
     void isAdminChanged(bool value);
     void locationDisclosureRequested();
 
@@ -78,6 +82,10 @@ public:
 
 private:
     void RequestPermission(const QPermission & permission);
+    int GetCacheSizeMB() const;
+    int GetMaxCacheSizeMB() const;
+    int GetCacheSizeStepMB() const;
+    void SetCacheSizeMB(int sizeMB);
     bool GetIsAdmin() const;
     void SetIsAdmin(bool value);
 

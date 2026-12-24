@@ -10,6 +10,8 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QScopeGuard>
+#include <QThreadPool>
 #include <QTimer>
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -17,6 +19,7 @@
 #include <valhalla/exceptions.h>
 #include <valhalla/tyr/actor.h>
 
+#include "App/Utils/CacheSettings.h"
 #include "RoutingData/RoutingData.h"
 #include "Polyline6.h"
 #include "RoutingProvider.h"
@@ -27,6 +30,11 @@ namespace {
 constexpr auto REQUEST_TIMEOUT = std::chrono::minutes { 3 };
 constexpr auto LOCK_POLL = std::chrono::milliseconds { 100 };
 std::timed_mutex graphMutex;
+
+void TrimCache()
+{
+    RoutingData::TrimCache(CacheSettings::SizeMB(QSettings {}) * CacheSettings::BYTES_PER_MB);
+}
 
 QJsonArray Locations(const std::vector<QGeoCoordinate> & points)
 {
@@ -126,6 +134,11 @@ Walk Calculate(const QString & tileExtract, const AutoTourOptions & options, std
     std::istringstream json(file.readAll().toStdString());
     boost::property_tree::ptree config;
     boost::property_tree::read_json(json, config);
+    // Destroy Valhalla readers before evicting tiles, including when retention is disabled.
+    const auto cleanup = qScopeGuard([&tileExtract] {
+        if (tileExtract.isEmpty())
+            TrimCache();
+    });
     if (tileExtract.isEmpty())
     {
         const auto graph = RoutingData::PrepareRoutingGraph(options.start, future);
@@ -235,6 +248,14 @@ RoutingProvider::RoutingProvider(QString tileExtract, QObject * parent)
 RoutingProvider::~RoutingProvider()
 {
     Cancel();
+}
+
+void RoutingProvider::TrimCacheAsync()
+{
+    QThreadPool::globalInstance()->start([] {
+        std::lock_guard lock(graphMutex);
+        TrimCache();
+    });
 }
 
 void RoutingProvider::Cancel()

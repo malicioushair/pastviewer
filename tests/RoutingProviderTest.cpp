@@ -1,4 +1,5 @@
 #include "App/Controllers/AutoTourController/AutoTourController.h"
+#include "App/Utils/CacheSettings.h"
 #include "App/Tours/Polyline6.h"
 #include "App/Tours/RoutingProvider.h"
 #include "App/Models/BaseModel.h"
@@ -21,6 +22,7 @@
 #include <QStandardItemModel>
 
 #include <cstring>
+#include <filesystem>
 #include <gtest/gtest.h>
 
 namespace {
@@ -174,7 +176,25 @@ TEST_F(RoutingProviderTest, ReportsMissingArchive)
     EXPECT_EQ(results.front().error(), Error::MissingRoutingData);
 }
 
-TEST_F(RoutingProviderTest, ReusesExistingGraphAndIgnoresMalformedCacheNames)
+TEST_F(RoutingProviderTest, CacheLimitDefaultsTo500MBAndPersistsZero)
+{
+    const auto path = directory.filePath("settings.ini");
+    {
+        QSettings settings(path, QSettings::IniFormat);
+        EXPECT_EQ(CacheSettings::SizeMB(settings), 500);
+        settings.setValue(CacheSettings::KEY, 2000);
+        EXPECT_EQ(CacheSettings::SizeMB(settings), 2000);
+        for (const auto invalid : { -50, 1, 2050 })
+        {
+            settings.setValue(CacheSettings::KEY, invalid);
+            EXPECT_EQ(CacheSettings::SizeMB(settings), 500);
+        }
+        settings.setValue(CacheSettings::KEY, 0);
+    }
+    EXPECT_EQ(CacheSettings::SizeMB(QSettings(path, QSettings::IniFormat)), 0);
+}
+
+TEST_F(RoutingProviderTest, ReusesClosestGraphAndEvictsLeastRecentlyUsedFirst)
 {
     const auto testMode = QStandardPaths::isTestModeEnabled();
     const auto name = QCoreApplication::applicationName();
@@ -191,7 +211,17 @@ TEST_F(RoutingProviderTest, ReusesExistingGraphAndIgnoresMalformedCacheNames)
     const QDir cache(root.filePath("walks-v1"));
     ASSERT_TRUE(cache.mkpath("build-abandoned"));
     ASSERT_TRUE(cache.mkpath("graph_-20.46040_-bad/2"));
-    ASSERT_TRUE(cache.mkpath("graph_-20.46040_0.00000/2"));
+    const auto addGraph = [&cache](const QString & name, std::chrono::hours age) {
+        const QDir graph(cache.filePath(name));
+        ASSERT_TRUE(graph.mkpath("2/000"));
+        QFile tile(graph.filePath("2/000/test.gph"));
+        ASSERT_TRUE(tile.open(QIODevice::WriteOnly));
+        ASSERT_TRUE(tile.resize(100));
+        std::filesystem::last_write_time(graph.filesystemPath(), std::filesystem::file_time_type::clock::now() - age);
+    };
+    addGraph("graph_-20.46040_0.00000", std::chrono::hours(24));
+    addGraph("graph_-20.46100_0.00000", std::chrono::hours(1));
+    addGraph("graph_44.81625_20.46040", std::chrono::hours(3));
 
     QPromise<void> promise;
     promise.start();
@@ -200,6 +230,24 @@ TEST_F(RoutingProviderTest, ReusesExistingGraphAndIgnoresMalformedCacheNames)
     ASSERT_TRUE(graph);
     EXPECT_EQ(*graph, cache.filePath("graph_-20.46040_0.00000"));
     EXPECT_FALSE(cache.exists("build-abandoned"));
+    EXPECT_TRUE(cache.exists("graph_44.81625_20.46040"));
+
+    RoutingData::TrimCache(200);
+    EXPECT_FALSE(cache.exists("graph_44.81625_20.46040"));
+    EXPECT_TRUE(cache.exists("graph_-20.46100_0.00000"));
+    EXPECT_TRUE(cache.exists(*graph));
+    RoutingData::TrimCache(100);
+    EXPECT_FALSE(cache.exists("graph_-20.46100_0.00000"));
+    EXPECT_TRUE(cache.exists(*graph));
+    RoutingData::TrimCache(99);
+    EXPECT_FALSE(cache.exists(*graph));
+    addGraph("graph_44.81625_20.46040", std::chrono::hours(1));
+    QSettings settings;
+    settings.setValue(CacheSettings::KEY, 0);
+    RoutingProvider::TrimCacheAsync();
+    EXPECT_TRUE(QThreadPool::globalInstance()->waitForDone(5000));
+    settings.remove(CacheSettings::KEY);
+    EXPECT_FALSE(cache.exists("graph_44.81625_20.46040"));
     EXPECT_TRUE(cache.exists("graph_-20.46040_-bad/2"));
 }
 
