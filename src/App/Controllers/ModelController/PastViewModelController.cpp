@@ -11,6 +11,7 @@
 #include <QTimer>
 
 #include "App/Models/ClusterModel.h"
+#include "App/Utils/AppSettings.h"
 #include "glog/logging.h"
 
 #include "App/Controllers/ModelController/PhotoNotificationCoordinator.h"
@@ -23,7 +24,6 @@
 namespace {
 constexpr auto NEAREST_OBJECTS_ONLY = "NearestObjectsOnly";
 constexpr auto HISTORY_NEAR_MODEL_TYPE = "HistoryNearModelType";
-constexpr auto PROXIMITY_NOTIFICATIONS_ENABLED = "ProximityNotificationsEnabled";
 constexpr auto PROXIMITY_NOTIFICATION_DISTANCE = "ProximityNotificationDistance";
 constexpr auto YEARS_FROM = "YEARS_FROM";
 constexpr auto YEARS_TO = "YEARS_TO";
@@ -197,12 +197,12 @@ void PastVuModelController::SetHistoryNearModelType(bool value)
 
 bool PastVuModelController::GetProximityNotificationsEnabled()
 {
-    return m_impl->settings.value(PROXIMITY_NOTIFICATIONS_ENABLED, true).toBool();
+    return AppSettings::ProximityNotificationsEnabled(m_impl->settings);
 }
 
 void PastVuModelController::SetProximityNotificationsEnabled(bool value)
 {
-    m_impl->settings.setValue(PROXIMITY_NOTIFICATIONS_ENABLED, value);
+    AppSettings::SetProximityNotificationsEnabled(m_impl->settings, value);
     emit ProximityNotificationsEnabledChanged();
 }
 

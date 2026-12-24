@@ -1,4 +1,5 @@
 #include "GuiController.h"
+#include "App/Controllers/DiagnosticsController/DiagnosticsController.h"
 
 #include <QCameraDevice>
 #include <QDateTime>
@@ -34,7 +35,8 @@
 #include "App/Controllers/AutoTourController/AutoTourController.h"
 #include "App/Tours/RoutingProvider.h"
 #include "App/Tours/DisplayTours.h"
-#include "App/Utils/CacheSettings.h"
+#include "App/Utils/AppSettings.h"
+#include "App/Utils/AppVersion.h"
 #include "App/Utils/HoleItem.h"
 #include "App/Utils/PlatformUtils.h"
 
@@ -49,10 +51,6 @@ constexpr auto MAP_ONBOARDING_KEY = "MapPageIntro";
 constexpr auto PHOTO_DETAILS_ONBOARDING_KEY = "PhotoDetailsIntro";
 constexpr auto LAST_SHOWN_CHANGELOG_VERSION_KEY = "Changelog/LastShownVersion";
 
-QString AppVersion()
-{
-    return QString("%1.%2.%3").arg(VERSION_MAJOR).arg(VERSION_MINOR).arg(VERSION_PATCH);
-}
 
 }
 
@@ -84,6 +82,7 @@ struct GuiController::Impl
     AutoTourController autoTourController { *pastVuModelController.GetModel(ModelType::Raw), routing };
     Analytics analytics { ANALYTICS_TOKEN, QUrl(ANALYTICS_HOST) };
     PurchaseController purchaseController { analytics };
+    DiagnosticsController diagnostics;
     LocationRequest pendingLocationRequest { LocationRequest::None };
     bool isAdmin { false };
     bool locationDisclosureRejected { false };
@@ -117,6 +116,7 @@ GuiController::GuiController(QObject * parent)
 {
     qmlRegisterSingletonInstance("I18nController", 1, 0, "I18nController", &m_impl->i18nController);
     qmlRegisterSingletonInstance("PastVuModelController", 1, 0, "PastVuModelController", &m_impl->pastVuModelController);
+    qmlRegisterSingletonInstance("DiagnosticsController", 1, 0, "DiagnosticsController", &m_impl->diagnostics);
     qmlRegisterSingletonInstance("GuiController", 1, 0, "GuiController", this);
     qmlRegisterSingletonInstance("AutoTourController", 1, 0, "AutoTourController", &m_impl->autoTourController);
     qmlRegisterSingletonInstance("TourController", 1, 0, "TourController", &m_impl->tourController);
@@ -133,6 +133,7 @@ GuiController::GuiController(QObject * parent)
     m_impl->engine->addImportPath("qrc:/qt/qml");
     m_impl->LoadQml();
 
+    QJSEngine::setObjectOwnership(&m_impl->diagnostics, QJSEngine::CppOwnership);
     QJSEngine::setObjectOwnership(this, QJSEngine::CppOwnership);
     QJSEngine::setObjectOwnership(&m_impl->i18nController, QJSEngine::CppOwnership);
     QJSEngine::setObjectOwnership(&m_impl->pastVuModelController, QJSEngine::CppOwnership);
@@ -422,7 +423,7 @@ bool GuiController::ShareImage()
         return false;
     }
 
-    return PlatformDependentLogic::ShareImage(m_impl->lastSavedImagePath);
+    return PlatformDependentLogic::ShareFile(m_impl->lastSavedImagePath);
 }
 
 void GuiController::RequestPermission(const QPermission & permission)
@@ -463,25 +464,25 @@ void GuiController::ChangeMapMode(MapMode mode)
 
 int GuiController::GetCacheSizeMB() const
 {
-    return CacheSettings::SizeMB(m_impl->settings);
+    return AppSettings::CacheSizeMB(m_impl->settings);
 }
 
 int GuiController::GetMaxCacheSizeMB() const
 {
-    return CacheSettings::MAX_MB;
+    return AppSettings::MAX_CACHE_MB;
 }
 
 int GuiController::GetCacheSizeStepMB() const
 {
-    return CacheSettings::STEP_MB;
+    return AppSettings::CACHE_STEP_MB;
 }
 
 void GuiController::SetCacheSizeMB(int sizeMB)
 {
     const auto previous = GetCacheSizeMB();
-    if (!CacheSettings::IsValid(sizeMB) || sizeMB == previous)
+    if (!AppSettings::IsValidCacheSize(sizeMB) || sizeMB == previous)
         return;
-    m_impl->settings.setValue(CacheSettings::KEY, sizeMB);
+    m_impl->settings.setValue(AppSettings::CACHE_SIZE_KEY, sizeMB);
     if (sizeMB < previous)
         m_impl->routing.TrimCacheAsync();
     emit cacheSizeMBChanged();

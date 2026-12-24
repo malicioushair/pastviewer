@@ -32,9 +32,6 @@ public:
     I18nModel * GetLanguageModel();
 
 private:
-    QString GetSystemLocale() const;
-
-private:
     struct Impl;
     std::unique_ptr<Impl> m_impl;
 };

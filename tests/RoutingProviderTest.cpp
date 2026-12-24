@@ -1,5 +1,5 @@
 #include "App/Controllers/AutoTourController/AutoTourController.h"
-#include "App/Utils/CacheSettings.h"
+#include "App/Utils/AppSettings.h"
 #include "App/Tours/Polyline6.h"
 #include "App/Tours/RoutingProvider.h"
 #include "App/Models/BaseModel.h"
@@ -181,17 +181,17 @@ TEST_F(RoutingProviderTest, CacheLimitDefaultsTo500MBAndPersistsZero)
     const auto path = directory.filePath("settings.ini");
     {
         QSettings settings(path, QSettings::IniFormat);
-        EXPECT_EQ(CacheSettings::SizeMB(settings), 500);
-        settings.setValue(CacheSettings::KEY, 2000);
-        EXPECT_EQ(CacheSettings::SizeMB(settings), 2000);
+        EXPECT_EQ(AppSettings::CacheSizeMB(settings), 500);
+        settings.setValue(AppSettings::CACHE_SIZE_KEY, 2000);
+        EXPECT_EQ(AppSettings::CacheSizeMB(settings), 2000);
         for (const auto invalid : { -50, 1, 2050 })
         {
-            settings.setValue(CacheSettings::KEY, invalid);
-            EXPECT_EQ(CacheSettings::SizeMB(settings), 500);
+            settings.setValue(AppSettings::CACHE_SIZE_KEY, invalid);
+            EXPECT_EQ(AppSettings::CacheSizeMB(settings), 500);
         }
-        settings.setValue(CacheSettings::KEY, 0);
+        settings.setValue(AppSettings::CACHE_SIZE_KEY, 0);
     }
-    EXPECT_EQ(CacheSettings::SizeMB(QSettings(path, QSettings::IniFormat)), 0);
+    EXPECT_EQ(AppSettings::CacheSizeMB(QSettings(path, QSettings::IniFormat)), 0);
 }
 
 TEST_F(RoutingProviderTest, ReusesClosestGraphAndEvictsLeastRecentlyUsedFirst)
@@ -243,10 +243,10 @@ TEST_F(RoutingProviderTest, ReusesClosestGraphAndEvictsLeastRecentlyUsedFirst)
     EXPECT_FALSE(cache.exists(*graph));
     addGraph("graph_44.81625_20.46040", std::chrono::hours(1));
     QSettings settings;
-    settings.setValue(CacheSettings::KEY, 0);
+    settings.setValue(AppSettings::CACHE_SIZE_KEY, 0);
     RoutingProvider::TrimCacheAsync();
     EXPECT_TRUE(QThreadPool::globalInstance()->waitForDone(5000));
-    settings.remove(CacheSettings::KEY);
+    settings.remove(AppSettings::CACHE_SIZE_KEY);
     EXPECT_FALSE(cache.exists("graph_44.81625_20.46040"));
     EXPECT_TRUE(cache.exists("graph_-20.46040_-bad/2"));
 }

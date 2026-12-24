@@ -35,6 +35,8 @@ void InitLogging(const char * execName)
     }
 
     FLAGS_log_dir = logDir.absolutePath().toStdString();
+    FLAGS_logtostderr = false;
+    FLAGS_max_log_size = 1; // Rotate each severity file at 1 MiB.
     FLAGS_alsologtostderr = true;
     google::InitGoogleLogging(execName);
     google::InstallFailureSignalHandler();

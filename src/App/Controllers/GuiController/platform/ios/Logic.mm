@@ -172,7 +172,7 @@ bool SaveScreenshotToGallery(const QString filePath)
 	return true;
 }
 
-bool ShareImage(const QString filePath)
+bool ShareFile(const QString filePath)
 {
 	QFileInfo fileInfo(filePath);
 	if (!fileInfo.exists())

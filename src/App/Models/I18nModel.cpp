@@ -5,7 +5,7 @@
 
 namespace {
 
-I18nModel::LanguageItems languages {
+const I18nModel::LanguageItems languages {
     {
      { "zh_CN", "Chinese (Simplified)" },
      { "en", "English" },
@@ -59,7 +59,7 @@ QHash<int, QByteArray> I18nModel::roleNames() const
     return roles;
 }
 
-I18nModel::LanguageItems I18nModel::GetAllLanguages()
+const I18nModel::LanguageItems & I18nModel::GetAllLanguages()
 {
     return languages;
 }

@@ -9,6 +9,10 @@ enable_testing()
 
 # Create test executable
 add_executable(PastViewerTests
+    DiagnosticsTest.cpp
+    ${CMAKE_SOURCE_DIR}/src/App/Utils/AppSettings.cpp
+    ${CMAKE_SOURCE_DIR}/src/App/Models/I18nModel.cpp
+    ${CMAKE_SOURCE_DIR}/src/App/Logging/Diagnostics.cpp
     AnalyticsTest.cpp
     AutoTourGeneratorTest.cpp
     GolHeaderViewTest.cpp
@@ -68,6 +72,7 @@ target_link_libraries(PastViewerTests PRIVATE
     GTest::gtest
     GTest::gtest_main
     Qt6::Core
+    Qt6::CorePrivate
     Qt6::Gui
     Qt6::Location
     Qt6::Network

@@ -229,7 +229,7 @@ bool SaveScreenshotToGallery(const QString filePath)
     }
 }
 
-bool ShareImage(const QString filePath)
+bool ShareFile(const QString filePath)
 {
     QFileInfo fileInfo(filePath);
     if (!fileInfo.exists())
@@ -247,12 +247,12 @@ bool ShareImage(const QString filePath)
 
     const auto ok = QJniObject::callStaticMethod<jboolean>(
         SHARE_HELPER,
-        "shareImage",
+        "shareFile",
         "(Landroid/app/Activity;Ljava/lang/String;)Z",
         activity.object(),
         QJniObject::fromString(filePath).object());
     if (!ok)
-        LOG(ERROR) << "Failed to share image: " << filePath.toStdString();
+        LOG(ERROR) << "Failed to share file: " << filePath.toStdString();
 
     return ok;
 }

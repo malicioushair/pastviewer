@@ -27,5 +27,5 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     using LanguageItems = std::array<LanguageItem, 12>;
-    LanguageItems GetAllLanguages();
+    static const LanguageItems & GetAllLanguages();
 };

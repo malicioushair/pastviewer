@@ -39,6 +39,7 @@ endif()
 
 find_package(Qt6 6.12 COMPONENTS
     Core
+    CorePrivate
     Concurrent
     Network
     Gui
@@ -226,6 +227,7 @@ endif()
 qt6_import_qml_plugins(${PROJECT_NAME})
 target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt6::Network
+    Qt6::CorePrivate
     Qt6::Quick
     Qt6::QuickLayouts
     Qt6::QuickControls2
@@ -335,6 +337,14 @@ add_qml_singleton_tooling(I18nController)
 add_qml_singleton_tooling(PastViewer::Analytics)
 add_qml_singleton_tooling(PastVuModelController)
 add_qml_singleton_tooling(PastViewer::GuiController)
+add_qml_singleton_tooling(PastViewer::DiagnosticsController)
+if(ANDROID)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE BUILD_NUMBER="${PLAYSTORE_BUILD_NUMBER}")
+elseif(IOS)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE BUILD_NUMBER="${APPSTORE_BUILD_NUMBER}")
+else()
+    target_compile_definitions(${PROJECT_NAME} PRIVATE BUILD_NUMBER="${PROJECT_VERSION}")
+endif()
 add_qml_singleton_tooling(TourController)
 add_qml_singleton_tooling(AutoTourController)
 add_qml_singleton_tooling(PurchaseController)

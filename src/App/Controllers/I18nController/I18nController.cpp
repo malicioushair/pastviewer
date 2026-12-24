@@ -1,16 +1,18 @@
 #include "App/Controllers/I18nController/I18nController.h"
 
+#include "App/Utils/AppSettings.h"
+
 #include <QCoreApplication>
 #include <QSettings>
 #include <QTranslator>
 
+#include <algorithm>
 #include <iterator>
 
 #include <glog/logging.h>
 
 namespace {
 
-constexpr auto LANGUANGE = "language";
 constexpr auto QM_PATH_TEMPLATE = ":/i18n/%1_%2.qm";
 
 bool LoadTranslator(QTranslator & translator, const QString & languageCode)
@@ -39,29 +41,13 @@ I18nController::I18nController(QQmlEngine & engine, QObject * parent)
     , m_impl(std::make_unique<Impl>(engine))
 {
     const QSettings settings;
-    auto currentLanguage = settings.value(LANGUANGE).toString();
-    if (currentLanguage.isEmpty())
-        currentLanguage = GetSystemLocale();
+    const auto currentLanguage = AppSettings::Language(settings);
 
     LoadTranslator(m_impl->runtimeTranslator, currentLanguage);
 
     QCoreApplication::installTranslator(&m_impl->runtimeTranslator);
     m_impl->currentLanguage = currentLanguage;
     m_impl->engine.retranslate();
-}
-
-QString I18nController::GetSystemLocale() const
-{
-    for (const auto & locale : QLocale::system().uiLanguages())
-    {
-        const auto allLocales = m_impl->languageModel.GetAllLanguages();
-        const auto it = std::ranges::find_if(allLocales, [&](decltype(allLocales)::const_reference item) {
-            return item.code == locale;
-        });
-        if (it != allLocales.cend())
-            return it->code;
-    }
-    return {};
 }
 
 I18nController::~I18nController() = default;
@@ -81,7 +67,7 @@ void I18nController::SetCurrentLanguage(const QString & languageCode)
     m_impl->engine.retranslate();
 
     QSettings settings;
-    settings.setValue(LANGUANGE, languageCode);
+    AppSettings::SetLanguage(settings, languageCode);
 
     emit CurrentLanguageChanged();
 }
@@ -93,8 +79,8 @@ QString I18nController::GetCurrentLanguage()
 
 int I18nController::GetIndexOf(const QString & code) const
 {
-    const auto languages = m_impl->languageModel.GetAllLanguages();
-    const auto it = std::ranges::find_if(languages, [&](decltype(languages)::const_reference item) { return item.code == code; });
+    const auto & languages = I18nModel::GetAllLanguages();
+    const auto it = std::ranges::find(languages, code, &I18nModel::LanguageItem::code);
     if (it == languages.cend())
         return -1; // not found
 

@@ -19,7 +19,7 @@
 #include <valhalla/exceptions.h>
 #include <valhalla/tyr/actor.h>
 
-#include "App/Utils/CacheSettings.h"
+#include "App/Utils/AppSettings.h"
 #include "RoutingData/RoutingData.h"
 #include "Polyline6.h"
 #include "RoutingProvider.h"
@@ -33,7 +33,7 @@ std::timed_mutex graphMutex;
 
 void TrimCache()
 {
-    RoutingData::TrimCache(CacheSettings::SizeMB(QSettings {}) * CacheSettings::BYTES_PER_MB);
+    RoutingData::TrimCache(AppSettings::CacheSizeMB(QSettings {}) * AppSettings::BYTES_PER_MB);
 }
 
 QJsonArray Locations(const std::vector<QGeoCoordinate> & points)

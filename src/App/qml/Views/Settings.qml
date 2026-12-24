@@ -10,6 +10,8 @@ import "Helpers"
 
 import Analytics
 import GuiController
+import DiagnosticsController
+import "../Dialogs"
 import PurchaseController
 
 BasePage {
@@ -30,6 +32,30 @@ BasePage {
                 }
             }
         }
+    }
+
+    PromptDialog {
+        id: confirmLogsID
+        anchors.centerIn: parent
+        standardButtons: Dialog.Cancel | Dialog.Ok
+        onAccepted: DiagnosticsController.ShareLogs()
+
+        contentItem: Text {
+            wrapMode: Text.WordWrap
+            color: Colors.text
+            text: qsTr("Create a ZIP with up to seven days of logs, device and app details, and location permission status? Logs may contain personal information. Only share the file with someone you trust.")
+        }
+    }
+
+    ErrorMessageDialog {
+        id: logsErrorID
+        anchors.centerIn: parent
+        errorMessage: qsTr("Could not prepare or share diagnostic logs. Please try again later.")
+    }
+
+    Connections {
+        target: DiagnosticsController
+        function onFailed() { logsErrorID.open() }
     }
 
     ScrollView {
@@ -265,6 +291,13 @@ BasePage {
                     text: qsTr("Tours")
                     onClicked: mainWindowID.openTours()
                 }
+            }
+
+            StyledButton {
+                analyticsId: "settings_share_logs"
+                text: DiagnosticsController.busy ? qsTr("Preparing logs…") : qsTr("Share diagnostic logs")
+                enabled: !DiagnosticsController.busy
+                onClicked: confirmLogsID.open()
             }
 
             Text {

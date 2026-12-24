@@ -1,5 +1,7 @@
 #include "App/Controllers/GuiController/platform/Logic.h"
 
+#include <QProcess>
+
 namespace PlatformDependentLogic {
 
 void PlaySelectionHaptic(bool)
@@ -23,9 +25,9 @@ bool SaveScreenshotToGallery(const QString)
     return true;
 }
 
-bool ShareImage(const QString)
+bool ShareFile(const QString filePath)
 {
-    return true;
+    return QProcess::startDetached("/usr/bin/open", {"-R", filePath});
 }
 
 } // namespace PlatformDependentLogic
