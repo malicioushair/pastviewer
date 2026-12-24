@@ -17,11 +17,13 @@ BasePage {
 
     required property var tour
 
+    readonly property int secondsPerMinute: 60
+    readonly property bool generated: tour.generated === true
     property bool isOwned: tour.purchaseInfo.paid !== true
-    property bool purchasePending: PurchaseController.IsTourPurchasePending(tour.id)
+    property bool purchasePending: !generated && PurchaseController.IsTourPurchasePending(tour.id)
     property bool purchaseSucceeded: false
 
-    readonly property var tourProperties: PurchaseController.TourAnalyticsProperties(tour)
+    readonly property var tourProperties: generated ? { tour_origin: "generated" } : PurchaseController.TourAnalyticsProperties(tour)
     readonly property var viewProperties: Object.assign({ view: "tour_info" }, tourProperties)
     property bool ownershipChecked: false
     property bool offerViewed: false
@@ -45,14 +47,14 @@ BasePage {
             Analytics.Track("tour_offer_dismissed", tourProperties)
     }
 
-    title: qsTr("Tour Info")
+    title: generated ? qsTr("Walk preview") : qsTr("Tour Info")
 
     Connections {
         target: GuiController
 
         function onOnboardingReset() {
             tourInfoOnboardingID.currentIndex = 0
-            tourInfoOnboardingID.active = !GuiController.IsOnboardingStepCompleted(tourInfoOnboardingID.completionKey)
+            tourInfoOnboardingID.active = !rootID.generated && !GuiController.IsOnboardingStepCompleted(tourInfoOnboardingID.completionKey)
         }
     }
 
@@ -63,7 +65,7 @@ BasePage {
         z: 1000
 
         completionKey: "TourInfoIntro"
-        active: !GuiController.IsOnboardingStepCompleted(completionKey)
+        active: !rootID.generated && !GuiController.IsOnboardingStepCompleted(completionKey)
         topped: currentIndex === 1 || currentIndex === 2
 
         highlightSteps: [
@@ -98,7 +100,7 @@ BasePage {
         FramedImage {
             id: tourInfoImageID
 
-            Layout.preferredHeight: 300
+            Layout.preferredHeight: rootID.generated ? Math.min(150, rootID.availableHeight * 0.23) : 300
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignHCenter
 
@@ -113,7 +115,7 @@ BasePage {
             Layout.preferredHeight: 80
             Layout.alignment: Qt.AlignHCenter
 
-            visible: tourInfoImageID.status !== Image.Ready
+            visible: rootID.generated ? tourInfoImageID.status === Image.Loading : tourInfoImageID.status !== Image.Ready
         }
 
         Label {
@@ -127,8 +129,46 @@ BasePage {
         Label {
             Layout.fillWidth: true
 
+            visible: !rootID.generated
             text: rootID.tour.description
             wrapMode: Text.WordWrap
+        }
+
+        Label {
+            Layout.fillWidth: true
+
+            visible: rootID.generated
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            text: qsTr("%1 min · %2 m · %3 stops").arg(Math.ceil(rootID.tour.estimatedSeconds / rootID.secondsPerMinute))
+                .arg(rootID.tour.distance).arg(rootID.tour.stopCount)
+        }
+
+        Label {
+            Layout.alignment: Qt.AlignHCenter
+
+            visible: rootID.generated
+            text: qsTr("Historical photos · %1").arg(rootID.tour.firstYear === rootID.tour.lastYear
+                ? rootID.tour.firstYear : qsTr("%1–%2").arg(rootID.tour.firstYear).arg(rootID.tour.lastYear))
+        }
+
+        ListView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+
+            visible: rootID.generated
+            clip: true
+            model: rootID.generated ? rootID.tour.stops : []
+            ScrollBar.vertical: ScrollBar {}
+            delegate: Label {
+                required property var modelData
+
+                width: ListView.view.width
+                padding: 6
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
+                text: qsTr("%1. %2").arg(modelData.sequenceNumber).arg(modelData.title)
+            }
         }
 
         TourInfoPanel {
@@ -141,6 +181,7 @@ BasePage {
 
             stopCount: rootID.tour.stopCount
             distance: rootID.tour.distance
+            visible: !rootID.generated
         }
 
         StyledButton {
@@ -151,12 +192,14 @@ BasePage {
             Layout.fillWidth: true
             Layout.preferredHeight: 50
 
-            text: qsTr("Start tour")
+            text: rootID.generated ? qsTr("Start walk") : qsTr("Start tour")
             visible: !purchaseActionsID.visible
             onClicked: {
                 if (!TourController.IsTourValid(rootID.tour))
                     return
 
+                if (rootID.generated)
+                    Analytics.Track("auto_tour_started", { stop_count: rootID.tour.stopCount })
                 TourController.currentTour = rootID.tour
                 mainWindowID.toMainPage()
                 GuiController.ChangeMapMode(GuiController.MapMode.DisplayTour)
@@ -164,7 +207,7 @@ BasePage {
         }
 
         Connections {
-            target: PurchaseController
+            target: rootID.generated ? null : PurchaseController
 
             function onTourPurchaseSucceeded(tourId) {
                 if (rootID.tour.id !== tourId)
@@ -293,6 +336,8 @@ BasePage {
 
     Component.onCompleted: {
         Analytics.Track("view_opened", rootID.viewProperties)
+        if (rootID.generated)
+            return
         rootID.purchasePending = PurchaseController.IsTourPurchasePending(rootID.tour.id)
         PurchaseController.CheckTourOwned(rootID.tour)
     }

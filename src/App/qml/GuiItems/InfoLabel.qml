@@ -30,7 +30,12 @@ Rectangle {
 
             Layout.topMargin: 10
             Layout.alignment: Qt.AlignCenter
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
 
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            textFormat: Text.PlainText
             text: rootID.infoText
         }
         Text {

@@ -1,7 +1,11 @@
 include(cmake/Helpers.cmake)
 
-if(IOS)
+# Cross-compilers must also search the host-profile CMakeDeps output.
+if(IOS OR ANDROID)
     list(APPEND CMAKE_FIND_ROOT_PATH "${CMAKE_BINARY_DIR}")
+endif()
+
+if(IOS)
     if(CMAKE_GENERATOR MATCHES "Ninja" AND NOT CMAKE_Swift_COMPILER_TARGET)
         list(GET CMAKE_OSX_ARCHITECTURES 0 _pastviewer_swift_arch)
         set(_pastviewer_swift_target "${_pastviewer_swift_arch}-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}")
@@ -15,6 +19,8 @@ endif()
 
 find_package(glog REQUIRED)
 find_package(gflags CONFIG REQUIRED)
+find_package(geodesk CONFIG REQUIRED)
+find_package(valhalla CONFIG REQUIRED)
 
 # sentry-native on macOS and iOS. Android uses Sentry Android SDK (via Gradle).
 if(NOT ANDROID)
@@ -33,6 +39,7 @@ endif()
 
 find_package(Qt6 6.12 COMPONENTS
     Core
+    Concurrent
     Network
     Gui
     Quick
@@ -122,6 +129,14 @@ if ("${ADMIN_TOKEN}" STREQUAL "")
     message(WARNING "ADMIN_TOKEN is empty; admin tour and asset uploads will be unavailable")
 endif()
 target_compile_definitions(${PROJECT_NAME} PRIVATE ADMIN_TOKEN="${ADMIN_TOKEN}")
+
+option(PASTVIEWER_WALK_FIXTURE "Use offline Historical Walks data for Maestro tests" OFF)
+if(PASTVIEWER_WALK_FIXTURE)
+    set_property(SOURCE "${CMAKE_CURRENT_LIST_DIR}/Controllers/AutoTourController/AutoTourController.cpp"
+        APPEND PROPERTY COMPILE_DEFINITIONS "$<$<CONFIG:Debug>:PASTVIEWER_WALK_FIXTURE>")
+    set_property(SOURCE "${CMAKE_CURRENT_LIST_DIR}/Controllers/AutoTourController/AutoTourController.cpp"
+        APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/tests")
+endif()
 
 set(ANALYTICS_TOKEN "" CACHE STRING "PostHog project token (empty disables analytics)")
 set(ANALYTICS_HOST "https://eu.i.posthog.com" CACHE STRING "PostHog ingestion host")
@@ -222,6 +237,27 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     glog::glog
 )
 
+add_library(walk_data STATIC
+    "${CMAKE_CURRENT_LIST_DIR}/../RoutingData/Download.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../RoutingData/GolHeaderView.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../RoutingData/RoutingData.cpp"
+)
+target_link_libraries(walk_data PRIVATE geodesk::geodesk valhalla::valhalla glog::glog Qt6::Core Qt6::Network Qt6::Positioning)
+target_compile_definitions(walk_data PRIVATE QT_NO_KEYWORDS NDEBUG)
+target_compile_options(walk_data PRIVATE -O2)
+
+add_library(walk_routing INTERFACE)
+target_link_libraries(walk_routing INTERFACE valhalla::valhalla walk_data Qt6::Concurrent)
+
+function(pastviewer_add_routing target)
+    target_link_libraries(${target} PRIVATE walk_routing)
+    qt_add_resources(${target} "routing"
+        PREFIX "/routing"
+        BASE "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/Tours"
+        FILES "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/Tours/Valhalla.json")
+endfunction()
+pastviewer_add_routing(${PROJECT_NAME})
+
 # sentry-native on macOS and iOS. Android uses Sentry Android SDK.
 if(NOT ANDROID)
     target_link_libraries(${PROJECT_NAME} PRIVATE sentry::sentry)
@@ -300,6 +336,7 @@ add_qml_singleton_tooling(PastViewer::Analytics)
 add_qml_singleton_tooling(PastVuModelController)
 add_qml_singleton_tooling(PastViewer::GuiController)
 add_qml_singleton_tooling(TourController)
+add_qml_singleton_tooling(AutoTourController)
 add_qml_singleton_tooling(PurchaseController)
 
 qt_add_translations(${PROJECT_NAME}

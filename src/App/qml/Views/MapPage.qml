@@ -47,6 +47,10 @@ Item {
         if (raw && raw.length > 0) {
             const helper = mainWindowID.mapAnimationHelper
             const start = QtPositioning.coordinate(raw[0].latitude, raw[0].longitude)
+            if (TourController.currentTour.generated) {
+                mapID.fitViewportToMapItems([tourPathItem])
+                return
+            }
             const here = mapPageID.positionSource.coordinate
             const mid = QtPositioning.coordinate(
                 (start.latitude + here.latitude) / 2,

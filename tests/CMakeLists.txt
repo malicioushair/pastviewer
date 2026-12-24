@@ -10,6 +10,12 @@ enable_testing()
 # Create test executable
 add_executable(PastViewerTests
     AnalyticsTest.cpp
+    AutoTourGeneratorTest.cpp
+    GolHeaderViewTest.cpp
+    RoutingProviderTest.cpp
+    ${CMAKE_SOURCE_DIR}/src/App/Controllers/AutoTourController/AutoTourController.cpp
+    ${CMAKE_SOURCE_DIR}/src/App/Tours/AutoTourGenerator.cpp
+    ${CMAKE_SOURCE_DIR}/src/App/Tours/RoutingProvider.cpp
     ${CMAKE_SOURCE_DIR}/src/App/Analytics/Analytics.cpp
     ${CMAKE_SOURCE_DIR}/src/App/Analytics/platform/mac/DeviceInfo.cpp
     DirectionUtilsTest.cpp
@@ -69,6 +75,11 @@ target_link_libraries(PastViewerTests PRIVATE
     Qt6::Sensors
     glog::glog
 )
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    target_sources(PastViewerTests PRIVATE ValhallaTest.cpp)
+endif()
+pastviewer_add_routing(PastViewerTests)
 
 set_target_properties(PastViewerTests PROPERTIES
     AUTOMOC ON

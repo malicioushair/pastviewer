@@ -1,0 +1,269 @@
+--- a/src/mjolnir/graphbuilder.cc
++++ b/src/mjolnir/graphbuilder.cc
+@@ -537,27 +537,8 @@
+   sequence<OSMRestriction> complex_restrictions_to(complex_restriction_to_file, false);
+   sequence<OSMNodeLinguistic> linguistic_node(linguistic_node_file, false);
+ 
+-  auto database = pt.get_optional<std::string>("admin");
+   bool use_urban_tag = pt.get<bool>("data_processing.use_urban_tag", false);
+-  bool use_admin_db = pt.get<bool>("data_processing.use_admin_db", true);
+-
+-  // Initialize the admin DB (if it exists)
+-  auto admin_db = (database && use_admin_db) ? AdminDB::open(*database) : std::optional<AdminDB>{};
+-  if (!database && use_admin_db) {
+-    LOG_WARN("Admin db not found. Not saving admin information.");
+-  } else if (!admin_db && use_admin_db) {
+-    LOG_WARN("Admin db " + *database + " not found. Not saving admin information.");
+-  }
+-
+-  database = pt.get_optional<std::string>("timezone");
+-  // Initialize the tz DB (if it exists)
+-  auto tz_db = database ? AdminDB::open(*database) : std::optional<AdminDB>{};
+-  if (!database) {
+-    LOG_WARN("Time zone db not found.  Not saving time zone information.");
+-  } else if (!tz_db) {
+-    LOG_WARN("Time zone db " + *database + " not found.  Not saving time zone information.");
+-  }
+-
++  constexpr bool use_admin_db = false;
+   const auto& tiling = TileHierarchy::levels().back().tiles;
+ 
+   // Method to get the shape for an edge - since LL is stored as a pair of
+@@ -636,23 +617,7 @@
+       PointLL base_ll = tiling.Base(id);
+       graphtile.header_builder().set_base_ll(base_ll);
+ 
+-      // Get the admin polygons. If only one exists for the tile check if the
+-      // tile is entirely inside the polygon
+-      std::multimap<uint32_t, Geometry> admin_polys;
+-      std::unordered_map<uint32_t, bool> drive_on_right;
+       std::unordered_map<uint32_t, bool> allow_intersection_names;
+-      language_poly_index language_polys;
+-
+-      if (admin_db) {
+-        admin_polys = GetAdminInfo(*admin_db, drive_on_right, allow_intersection_names,
+-                                   language_polys, tiling.TileBounds(id), graphtile);
+-      }
+-
+-      std::multimap<uint32_t, Geometry> tz_polys;
+-      if (tz_db) {
+-        tz_polys = GetTimeZones(*tz_db, tiling.TileBounds(id));
+-      }
+-
+       // Iterate through the nodes
+       uint32_t idx = 0; // Current directed edge index
+ 
+@@ -683,13 +648,6 @@
+         uint32_t admin_index = 0;
+         bool dor = false;
+         std::vector<std::pair<std::string, bool>> default_languages;
+-
+-        if (use_admin_db) {
+-          admin_index = (admin_polys.size() == 1) ? admin_polys.begin()->first
+-                                                  : GetMultiPolyId(admin_polys, node_ll, graphtile);
+-          dor = drive_on_right[admin_index];
+-          default_languages = GetMultiPolyIndexes(language_polys, node_ll);
+-        }
+ 
+         // Look for potential duplicates
+         // CheckForDuplicates(nodeid, node, edgelengths, nodes, edges, osmdata.ways, stats);
+@@ -1397,9 +1355,7 @@
+         graphtile.nodes().back().set_drive_on_right(dor);
+ 
+         // Set the time zone index
+-        uint32_t tz_index =
+-            (tz_polys.size() == 1) ? tz_polys.begin()->first : GetMultiPolyId(tz_polys, node_ll);
+-
++        constexpr uint32_t tz_index = 0;
+         graphtile.nodes().back().set_timezone(tz_index);
+ 
+         // set the density as needed.
+--- a/src/mjolnir/graphenhancer.cc
++++ b/src/mjolnir/graphenhancer.cc
+@@ -971,20 +971,7 @@
+   bool apply_country_overrides =
+       mjolnir_config.get<bool>("data_processing.apply_country_overrides", true);
+   bool use_urban_tag = mjolnir_config.get<bool>("data_processing.use_urban_tag", false);
+-  bool use_admin_db = mjolnir_config.get<bool>("data_processing.use_admin_db", true);
+-  // Initialize the admin DB (if it exists)
+-  auto admin_db = (database && use_admin_db) ? AdminDB::open(*database) : std::optional<AdminDB>{};
+-  if (!database && use_admin_db) {
+-    LOG_WARN("Admin db not found. Not saving admin information.");
+-  } else if (!admin_db && use_admin_db) {
+-    LOG_WARN("Admin db " + *database + " not found. Not saving admin information.");
+-  }
+-
+   std::unordered_map<std::string, std::vector<int>> country_access;
+-  if (admin_db) {
+-    country_access = GetCountryAccess(*admin_db);
+-  }
+-
+   // Local Graphreader
+   GraphReader reader(mjolnir_config);
+ 
+--- a/src/mjolnir/graphtilebuilder.cc
++++ b/src/mjolnir/graphtilebuilder.cc
+@@ -8,7 +8,7 @@
+ #include "midgard/logging.h"
+ #include "mjolnir/util.h"
+ 
+-#include <openssl/evp.h>
++#include <boost/uuid/detail/md5.hpp>
+ 
+ #include <algorithm>
+ #include <filesystem>
+@@ -51,7 +51,8 @@
+ }
+ 
+ // Fold a finalized 128-bit MD5 digest of the tile data portion into the 48-bit tile hash.
+-uint64_t fold_md5(const std::array<unsigned char, 16>& digest) {
++using TileDigest = boost::uuids::detail::md5;
++uint64_t fold_md5(const TileDigest::digest_type& digest) {
+   uint64_t lo = 0, hi = 0;
+   for (int i = 0; i < 8; ++i) {
+     lo = (lo << 8) | digest[i];
+@@ -65,13 +66,12 @@
+ // MD5, so the tile body is never held in a single buffer.
+ class hashing_streambuf : public std::streambuf {
+ public:
+-  hashing_streambuf(std::ofstream& file, EVP_MD_CTX* ctx) : file_(file), md5_ctx_(ctx) {
++  hashing_streambuf(std::ofstream& file, TileDigest& ctx) : file_(file), md5_ctx_(ctx) {
+   }
+ 
+ protected:
+   std::streamsize xsputn(const char* s, std::streamsize n) override {
+-    if (EVP_DigestUpdate(md5_ctx_, s, n) != 1)
+-      throw std::runtime_error("EVP_DigestUpdate failed");
++    md5_ctx_.process_bytes(s, n);
+     file_.write(s, n);
+     pos_ += n;
+     return n;
+@@ -91,7 +91,7 @@
+ 
+ private:
+   std::ofstream& file_;
+-  EVP_MD_CTX* md5_ctx_;
++  TileDigest& md5_ctx_;
+   std::streamsize pos_ = 0;
+ };
+ 
+@@ -103,11 +103,9 @@
+   tile_ostream(const std::filesystem::path& file_path, GraphTileHeader& header)
+       : std::ostream(nullptr), header_(header),
+         file_(file_path, std::ios::out | std::ios::binary | std::ios::trunc),
+-        md5_ctx_(EVP_MD_CTX_new(), &EVP_MD_CTX_free), buf_(file_, md5_ctx_.get()) {
++        buf_(file_, md5_ctx_) {
+     if (!file_.is_open())
+       throw std::runtime_error("Failed to open file " + file_path.string());
+-    if (!md5_ctx_ || EVP_DigestInit_ex(md5_ctx_.get(), EVP_md5(), nullptr) != 1)
+-      throw std::runtime_error("EVP_DigestInit failed");
+     rdbuf(&buf_);
+ 
+     // reserve the header slot up front; rewritten by finalize() once offsets/hash are known
+@@ -116,11 +114,8 @@
+ 
+   void finalize() {
+     flush();
+-    std::array<unsigned char, 16> digest{};
+-    unsigned int out_len = 0;
+-    if (EVP_DigestFinal_ex(md5_ctx_.get(), digest.data(), &out_len) != 1 || out_len != digest.size())
+-      throw std::runtime_error("EVP_DigestFinal failed");
+-
++    TileDigest::digest_type digest{};
++    md5_ctx_.get_digest(digest);
+     constexpr uint64_t tile_hash_mask = (uint64_t(1) << baldr::kTileHashBits) - 1;
+     const uint64_t tile_hash = fold_md5(digest) & tile_hash_mask;
+     header_.set_raw_checksum((static_cast<uint64_t>(header_.build_id()) << baldr::kTileHashBits) |
+@@ -134,7 +129,7 @@
+ private:
+   GraphTileHeader& header_;
+   std::ofstream file_;
+-  std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> md5_ctx_;
++  TileDigest md5_ctx_;
+   hashing_streambuf buf_;
+ };
+ 
+@@ -485,7 +480,7 @@
+   for (const auto& edgeinfo : edgeinfo_list_) {
+     in_mem << edgeinfo;
+   }
+-  int64_t edge_info_size = in_mem.tellp() - current_size;
++  int64_t edge_info_size = static_cast<int64_t>(in_mem.tellp()) - current_size;
+ 
+   // Write the names
+   header_builder_.set_textlist_offset(header_builder_.edgeinfo_offset() + edge_info_size);
+--- a/src/mjolnir/util.cc
++++ b/src/mjolnir/util.cc
+@@ -772,20 +772,6 @@
+     log_stage(BuildStage::kParseNodes);
+   }
+ 
+-  // Builds pedestrian areas
+-  if (start_stage <= BuildStage::kBuildAreas && BuildStage::kBuildAreas <= end_stage) {
+-    if (config.get<bool>("mjolnir.pedestrian_areas", false) &&
+-        config.get<bool>("mjolnir.include_pedestrian", true)) {
+-      AreaBuilder::BuildAreas(config.get_child("mjolnir"), ways_bin, way_nodes_bin, osm_data);
+-
+-      // Write the OSMData to files if the end stage is less than enhancing
+-      if (end_stage <= BuildStage::kEnhance) {
+-        osm_data.write_to_temp_files(tile_dir);
+-      }
+-    }
+-    log_stage(BuildStage::kBuildAreas);
+-  }
+-
+   // Construct edges
+   std::map<baldr::GraphId, size_t> tiles;
+   if (start_stage <= BuildStage::kConstructEdges && BuildStage::kConstructEdges <= end_stage) {
+@@ -839,51 +825,6 @@
+   if (start_stage <= BuildStage::kFilter && BuildStage::kFilter <= end_stage) {
+     GraphFilter::Filter(config);
+     log_stage(BuildStage::kFilter);
+-  }
+-
+-  // Add transit
+-  if (start_stage <= BuildStage::kTransit && BuildStage::kTransit <= end_stage) {
+-    TransitBuilder::Build(config);
+-    log_stage(BuildStage::kTransit);
+-  }
+-
+-  // Build bike share stations
+-  if (start_stage <= BuildStage::kBss && BuildStage::kBss <= end_stage) {
+-    if (start_stage == BuildStage::kBss) {
+-      osm_data.read_from_unique_names_file(tile_dir);
+-    }
+-    BssBuilder::Build(config, osm_data, bss_nodes_bin);
+-    log_stage(BuildStage::kBss);
+-  }
+-
+-  // Builds additional hierarchies if specified within config file. Connections
+-  // (directed edges) are formed between nodes at adjacent levels.
+-  auto build_hierarchy = config.get<bool>("mjolnir.hierarchy", true);
+-  if (build_hierarchy) {
+-    if (start_stage <= BuildStage::kHierarchy && BuildStage::kHierarchy <= end_stage) {
+-      HierarchyBuilder::Build(config, new_to_old_bin, old_to_new_bin);
+-      log_stage(BuildStage::kHierarchy);
+-    }
+-
+-    // Build shortcuts if specified in the config file. Shortcuts can only be
+-    // applied if hierarchies are also generated.
+-    auto build_shortcuts = config.get<bool>("mjolnir.shortcuts", true);
+-    if (build_shortcuts) {
+-      if (start_stage <= BuildStage::kShortcuts && BuildStage::kShortcuts <= end_stage) {
+-        ShortcutBuilder::Build(config);
+-        log_stage(BuildStage::kShortcuts);
+-      }
+-    } else {
+-      LOG_INFO("Skipping shortcut builder");
+-    }
+-  } else {
+-    LOG_INFO("Skipping hierarchy builder and shortcut builder");
+-  }
+-
+-  // Add elevation to the tiles
+-  if (start_stage <= BuildStage::kElevation && BuildStage::kElevation <= end_stage) {
+-    ElevationBuilder::Build(config);
+-    log_stage(BuildStage::kElevation);
+   }
+ 
+   // Build the Complex Restrictions

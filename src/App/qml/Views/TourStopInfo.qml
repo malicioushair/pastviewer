@@ -18,6 +18,8 @@ BasePage {
     id: rootID
 
     required property var tourStop
+    readonly property var photo: tourStop.photos.length > 0 && stopImagesViewID.currentIndex >= 0
+        ? tourStop.photos[stopImagesViewID.currentIndex] : null
     property bool audioControlsOpen: false
     property bool narrationActive: false
     readonly property bool hasNarration: rootID.tourStop.audioUrl.length > 0
@@ -205,7 +207,11 @@ BasePage {
         Label {
             Layout.fillWidth: true
 
-            text: rootID.tourStop.title
+            text: rootID.photo ? (rootID.photo.title || qsTr("Historical photograph")) : rootID.tourStop.title
+            textFormat: rootID.photo ? Text.PlainText : Text.AutoText
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
+            elide: Text.ElideRight
             font.bold: true
             font.pixelSize: 20
         }
@@ -252,8 +258,24 @@ BasePage {
 
                 width: descriptionScrollViewID.availableWidth
                 rightPadding: descriptionScrollViewID.effectiveScrollBarWidth
-                text: rootID.tourStop.description
+                text: rootID.photo ? qsTr("%1").arg(rootID.photo.year)
+                    : rootID.tourStop.description
                 wrapMode: Text.WordWrap
+            }
+        }
+
+        StyledButton {
+            Layout.fillWidth: true
+
+            visible: !!rootID.photo
+            text: qsTr("Recreate this photograph")
+            onClicked: {
+                rootID.StackView.view.push("CameraMode.qml", {
+                    imageSource: rootID.photo.originalUrl,
+                    title: rootID.photo.title,
+                    year: rootID.photo.year
+                })
+                Analytics.Track("auto_tour_camera_opened")
             }
         }
 

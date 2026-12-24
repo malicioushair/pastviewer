@@ -65,6 +65,23 @@ The app reads each photo's `cid`, `geo`, `file`, `title`, `dir`, and `year` fiel
 
 PastViewer keeps up to 1,000 unique photos in memory. The integration currently processes `result.photos` only and does not render server-side clusters returned by `photo.getByBounds`.
 
+## Historical walks
+
+The app selects stops from loaded photos, then calculates the walking-time matrix and route on the device using the Conan Valhalla library. No routing service or routing API key is required. The map background still uses the Stadia Maps key.
+
+For a new area, the app requests byte ranges from the [OpenPlanetData planet archive](https://download.openplanetdata.com/osm/planet/gol/v2/planet-latest.osm.gol). The requested ranges can reveal the approximate area. GeoDesk reads a local subset, libosmium exports a roughly 5 km square to PBF, and Valhalla builds a local graph. The transfer limit is 96 MiB per attempt. PastViewer reuses the closest cached graph within 500 m of the start. Settings lets users choose an app cache limit of 0–2000 MB in 50 MB steps (default 500 MB). The limit currently covers completed walking maps. Least recently used maps are removed first, with no time expiry. At 0 MB maps are removed after routing finishes. Temporary downloads and active builds can use additional space. Street data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+The [Valhalla Conan recipe](conan/valhalla/conanfile.py) pins one source revision for routing and graph generation. It applies [walking.patch](conan/valhalla/walking.patch) and builds the walking subset of Mjolnir and Lua into the same static library. The subset omits database, hierarchy, shortcut, transit, bike share, elevation and pedestrian area processing. The package also supplies matching libosmium headers for the PBF exporter. The [GeoDesk Conan recipe](conan/geodesk/conanfile.py) builds GeoDesk and packages the GTL headers used by its public API.
+
+After changing a local recipe or its build files, export the affected recipe again and repeat the Conan install step for each target before configuring CMake. GeoDesk uses LGPLv3. Libosmium uses the Boost Software License. Review distribution and relinking requirements before publishing mobile binaries.
+
+Run the integration tests from the repository root after building PastViewerTests. The live test uses public Belgrade coordinates and downloads data on a cold cache. The archive tests take an uncompressed Valhalla tiles tar covering central Belgrade.
+
+```sh
+PASTVIEWER_TEST_DOWNLOAD=1 ctest --test-dir build -R OnDemandBelgradeWalk --output-on-failure
+PASTVIEWER_TEST_SERBIA_TILES=/path/to/serbia.tar ctest --test-dir build -R RoutingProviderTest --output-on-failure
+```
+
 ## Developer Setup
 
 ### Requirements
@@ -94,6 +111,8 @@ Create a Stadia Maps key at [stadiamaps.com](https://stadiamaps.com/). Use a pri
 
 ```bash
 pip install conan
+conan export conan/geodesk
+conan export conan/valhalla
 mkdir -p build
 cd build
 
@@ -116,6 +135,8 @@ cmake --build . --config Debug
 Install Xcode and the Qt iOS Device and macOS host packages. The minimum iOS version is 18. You also need an Apple Developer team, a provisioning profile, and the app bundle identifier you want to sign.
 
 ```bash
+conan export conan/geodesk
+conan export conan/valhalla
 mkdir -p build-ios-release
 cd build-ios-release
 
@@ -149,6 +170,8 @@ export ANDROID_SDK_ROOT="/path/to/Android/sdk"
 export ANDROID_NDK_ROOT="${ANDROID_SDK_ROOT}/ndk/29.0.14206865"
 export JAVA_HOME="/path/to/jdk-21"
 
+conan export conan/geodesk
+conan export conan/valhalla
 mkdir -p build-android-release
 cd build-android-release
 

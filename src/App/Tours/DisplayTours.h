@@ -3,7 +3,6 @@
 #include <QGeoCoordinate>
 #include <QObject>
 #include <QStringList>
-#include <QtCore/qobject.h>
 
 struct PurchaseInfo
 {
@@ -28,6 +27,26 @@ public:
 };
 Q_DECLARE_METATYPE(PurchaseInfo)
 
+struct HistoricalPhoto
+{
+    Q_GADGET
+    Q_PROPERTY(QString title MEMBER title)
+    Q_PROPERTY(QString originalUrl MEMBER originalUrl)
+    Q_PROPERTY(int year MEMBER year)
+    Q_PROPERTY(int cid MEMBER cid)
+
+public:
+    int cid {};
+    QGeoCoordinate coords;
+    QString title;
+    QString originalUrl;
+    QString thumbnailUrl;
+    int year {};
+    int bearing {};
+
+    bool operator==(const HistoricalPhoto &) const = default;
+};
+
 struct DisplayTourStop
 {
     Q_GADGET
@@ -35,6 +54,7 @@ struct DisplayTourStop
 public:
     Q_PROPERTY(QString title MEMBER title)
     Q_PROPERTY(QString description MEMBER description)
+    Q_PROPERTY(QList<HistoricalPhoto> photos MEMBER photos)
     Q_PROPERTY(QStringList imageUrls MEMBER imageUrls)
     Q_PROPERTY(QString audioUrl MEMBER audioUrl)
     Q_PROPERTY(QGeoCoordinate coords MEMBER coords)
@@ -47,6 +67,7 @@ public:
             && description == other.description
             && imageUrls == other.imageUrls
             && audioUrl == other.audioUrl
+            && photos == other.photos
             && coords == other.coords
             && sequenceNumber == other.sequenceNumber;
     }
@@ -58,6 +79,7 @@ public:
     QGeoCoordinate coords {};
     int sequenceNumber {};
     bool selected {};
+    QList<HistoricalPhoto> photos {};
 };
 Q_DECLARE_METATYPE(DisplayTourStop)
 
@@ -76,6 +98,10 @@ public:
     Q_PROPERTY(int distance MEMBER distance)
     Q_PROPERTY(int stopCount MEMBER stopCount)
     Q_PROPERTY(QString lang MEMBER lang)
+    Q_PROPERTY(bool generated MEMBER generated)
+    Q_PROPERTY(int estimatedSeconds MEMBER estimatedSeconds)
+    Q_PROPERTY(int firstYear MEMBER firstYear)
+    Q_PROPERTY(int lastYear MEMBER lastYear)
 
     QString id {};
     QString title {};
@@ -87,5 +113,9 @@ public:
     int distance {};
     int stopCount {};
     QString lang {};
+    bool generated {};
+    int estimatedSeconds {};
+    int firstYear {};
+    int lastYear {};
 };
 Q_DECLARE_METATYPE(DisplayTour)

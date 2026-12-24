@@ -174,6 +174,45 @@ BasePage {
                 onSelectedMaxChanged: PastVuModelController.userSelectedTimelineRange.max = selectedMax
             }
 
+                        ColumnLayout {
+                Layout.fillWidth: true
+                Layout.rightMargin: 18
+                spacing: 8
+
+                Label {
+                    Layout.fillWidth: true
+                    text: cacheSliderID.previewMB === 0 ? qsTr("App cache disabled")
+                        : qsTr("App cache limit: %1 MB").arg(cacheSliderID.previewMB)
+                    color: Colors.text
+                    wrapMode: Text.WordWrap
+                }
+
+                Slider {
+                    id: cacheSliderID
+
+                    readonly property int previewMB: Math.round(valueAt(position))
+                    Layout.fillWidth: true
+                    from: 0
+                    to: GuiController.maxCacheSizeMB
+                    stepSize: GuiController.cacheSizeStepMB
+                    snapMode: Slider.SnapAlways
+                    live: false
+                    value: GuiController.cacheSizeMB
+                    onValueChanged: GuiController.cacheSizeMB = Math.round(value)
+
+                    background: StyledSliderTrack {
+                        control: cacheSliderID
+                        fillTo: cacheSliderID.visualPosition
+                    }
+
+                    handle: StyledSliderHandle {
+                        control: cacheSliderID
+                        pressed: cacheSliderID.pressed
+                        visualPosition: cacheSliderID.visualPosition
+                    }
+                }
+            }
+
             SettingWithHint {
                 helpAnalyticsId: "settings_support_help"
                 visible: PurchaseController.HasTipSupport()

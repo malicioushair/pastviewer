@@ -66,6 +66,8 @@ jobs:
 
       - name: Install Conan dependencies
         run: |
+          conan export conan/geodesk
+          conan export conan/valhalla
           conan install . \
             -pr:b=default \
             -s:h os.version=14.4 \
@@ -145,6 +147,8 @@ jobs:
 
       - name: Install Conan dependencies
         run: |
+          conan export conan/geodesk
+          conan export conan/valhalla
           conan install . \
             -pr:b=default \
             -s:h os.version=14.4 \
@@ -296,6 +300,8 @@ jobs:
           fi
           echo "Using ANDROID_NDK_ROOT=$ANDROID_NDK_ROOT"
 
+          conan export conan/geodesk
+          conan export conan/valhalla
           conan install . \
             -pr:h=profiles/android-release \
             -pr:b=default \
@@ -513,6 +519,8 @@ jobs:
 
       - name: Install Conan dependencies (iOS Device)
         run: |
+          conan export conan/geodesk
+          conan export conan/valhalla
           conan install . \
             -pr:h=profiles/ios-device \
             -pr:b=default \

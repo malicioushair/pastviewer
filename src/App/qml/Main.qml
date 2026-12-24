@@ -173,6 +173,10 @@ ApplicationWindow {
         stackViewID.push("Views/AvailableTours.qml")
     }
 
+    function openGenerateTour() {
+        stackViewID.push("Views/GenerateTour.qml", { mapCenter: mapPageInstance.map.center })
+    }
+
     function openTourStopInfo(tourStop) {
         stackViewID.push("Views/TourStopInfo.qml", { tourStop: tourStop })
     }

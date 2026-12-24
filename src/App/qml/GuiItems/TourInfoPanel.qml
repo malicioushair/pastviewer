@@ -20,7 +20,7 @@ Item {
     required property int distance
     required property string stopCount
 
-    property var tourStop: null
+    property var tourStop: mode === GuiController.TourInfoMode.Tour ? TourController.currentTour.stops[0] : null
     readonly property Item controlsItem: controlsLoaderID
     readonly property var tourOnboardingHighlights: mode === GuiController.TourInfoMode.Tour && controlsLoaderID.item
         ? controlsLoaderID.item.onboardingHighlights : []
@@ -92,8 +92,11 @@ Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
 
-                            infoText: qsTr("Next Stop")
-                            valueText: TourController.nextStopTitle
+                            infoText: TourController.currentTour.generated
+                                ? TourController.nextStopTitle : qsTr("Next Stop")
+                            valueText: TourController.currentTour.generated && rootID.tourStop
+                                ? qsTr("Stop %1 of %2").arg(rootID.tourStop.sequenceNumber).arg(rootID.stopCount)
+                                : TourController.nextStopTitle
 
                         }
                     }

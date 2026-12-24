@@ -89,6 +89,64 @@
     </message>
 </context>
 <context>
+    <name>AutoTourController</name>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="123"/>
+        <source>Choose a valid starting point on the map.</source>
+        <translation>Escolha um ponto de partida válido no mapa.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="127"/>
+        <source>Not enough photos nearby. Move the map to an area with more photos, wait for them to load and try again.</source>
+        <translation>Não há fotografias suficientes nas proximidades. Mova o mapa para uma zona com mais fotografias, aguarde que sejam carregadas e tente novamente.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="133"/>
+        <source>No suitable walking route was found within %1 minutes. Try another starting point.</source>
+        <translation>Não foi encontrado um percurso a pé adequado com duração máxima de %1 minutos. Experimente outro ponto de partida.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="137"/>
+        <source>Check your internet connection and try again.</source>
+        <translation>Verifique a sua ligação à Internet e tente novamente.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="141"/>
+        <source>Couldn&apos;t download walking map data. Please try again later.</source>
+        <translation>Não foi possível transferir os dados do mapa para o passeio. Tente novamente mais tarde.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="145"/>
+        <source>Not enough storage space. Free up some space and try again.</source>
+        <translation>Espaço de armazenamento insuficiente. Liberte espaço e tente novamente.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="149"/>
+        <source>Walking map data is unavailable for this area. Try another starting point.</source>
+        <translation>Não há dados de percursos a pé para esta zona. Experimente outro ponto de partida.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="153"/>
+        <source>Couldn&apos;t process the downloaded map data. Please try again later.</source>
+        <translation>Não foi possível processar os dados do mapa transferidos. Tente novamente mais tarde.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="157"/>
+        <source>Couldn&apos;t prepare the walking map. Please try again.</source>
+        <translation>Não foi possível preparar o mapa do passeio. Tente novamente.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="161"/>
+        <source>Calculating the walk took too long. Please try again.</source>
+        <translation>O cálculo do passeio demorou demasiado tempo. Tente novamente.</translation>
+    </message>
+    <message>
+        <location filename="../Controllers/AutoTourController/AutoTourController.cpp" line="165"/>
+        <source>Could not calculate the walk. Try another starting point.</source>
+        <translation>Não foi possível calcular o percurso do passeio. Experimente outro ponto de partida.</translation>
+    </message>
+</context>
+<context>
     <name>AvailableTours</name>
     <message>
         <location filename="../qml/Views/AvailableTours.qml" line="19"/>
@@ -96,7 +154,17 @@
         <translation>Tours</translation>
     </message>
     <message>
-        <location filename="../qml/Views/AvailableTours.qml" line="141"/>
+        <location filename="../qml/Views/AvailableTours.qml" line="27"/>
+        <source>Generate a historical walk</source>
+        <translation>Gerar um passeio histórico</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/AvailableTours.qml" line="35"/>
+        <source>Available tours</source>
+        <translation>Tours disponíveis</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/AvailableTours.qml" line="155"/>
         <source>available</source>
         <translation>disponível</translation>
     </message>
@@ -104,69 +172,69 @@
 <context>
     <name>CameraMode</name>
     <message>
-        <location filename="../qml/Views/CameraMode.qml" line="171"/>
+        <location filename="../qml/Views/CameraMode.qml" line="174"/>
         <source>Then · %1</source>
         <translation>Antes · %1</translation>
     </message>
     <message>
-        <location filename="../qml/Views/CameraMode.qml" line="215"/>
+        <location filename="../qml/Views/CameraMode.qml" line="218"/>
         <source>Now</source>
         <translation>Agora</translation>
     </message>
     <message>
-        <location filename="../qml/Views/CameraMode.qml" line="356"/>
+        <location filename="../qml/Views/CameraMode.qml" line="359"/>
         <source>%1×</source>
         <translation>%1×</translation>
     </message>
     <message>
-        <location filename="../qml/Views/CameraMode.qml" line="412"/>
-        <location filename="../qml/Views/CameraMode.qml" line="491"/>
+        <location filename="../qml/Views/CameraMode.qml" line="415"/>
+        <location filename="../qml/Views/CameraMode.qml" line="533"/>
         <source>Camera info</source>
         <translation>Informações da câmera</translation>
     </message>
     <message>
-        <location filename="../qml/Views/CameraMode.qml" line="498"/>
+        <location filename="../qml/Views/CameraMode.qml" line="540"/>
         <source>Qt zoom range: %1–%2, current: %3</source>
         <translation>Intervalo de zoom do Qt: %1–%2, atual: %3</translation>
     </message>
     <message>
-        <location filename="../qml/Views/CameraMode.qml" line="503"/>
+        <location filename="../qml/Views/CameraMode.qml" line="545"/>
         <source>Selected format: %1×%2, up to %3 fps</source>
         <translation>Formato selecionado: %1×%2, até %3 fps</translation>
     </message>
     <message>
-        <location filename="../qml/Views/CameraMode.qml" line="506"/>
+        <location filename="../qml/Views/CameraMode.qml" line="548"/>
         <source>Available cameras:</source>
         <translation>Câmeras disponíveis:</translation>
     </message>
     <message>
-        <location filename="../qml/Views/CameraMode.qml"/>
+        <location filename="../qml/Views/CameraMode.qml" line="504"/>
         <source>Compare then and now</source>
         <translation>Compare o passado e o presente</translation>
     </message>
     <message>
-        <location filename="../qml/Views/CameraMode.qml"/>
-        <source>Use the historical photo above to frame today's view. Drag the photo to see more when it is cropped.</source>
+        <location filename="../qml/Views/CameraMode.qml" line="505"/>
+        <source>Use the historical photo above to frame today&apos;s view. Drag the photo to see more when it is cropped.</source>
         <translation>Use a foto histórica acima para enquadrar a vista atual. Arraste a foto para ver mais quando ela estiver cortada.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/CameraMode.qml"/>
+        <location filename="../qml/Views/CameraMode.qml" line="508"/>
         <source>Adjust the zoom</source>
         <translation>Ajuste o zoom</translation>
     </message>
     <message>
-        <location filename="../qml/Views/CameraMode.qml"/>
+        <location filename="../qml/Views/CameraMode.qml" line="509"/>
         <source>Pinch the camera view or tap a zoom level. Press and hold a zoom level, then drag for finer control.</source>
         <translation>Faça o gesto de pinça na câmera ou toque em um nível de zoom. Mantenha um nível pressionado e arraste para ajustar com precisão.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/CameraMode.qml"/>
+        <location filename="../qml/Views/CameraMode.qml" line="512"/>
         <source>Capture your postcard</source>
         <translation>Capture seu cartão-postal</translation>
     </message>
     <message>
-        <location filename="../qml/Views/CameraMode.qml"/>
-        <source>Tap the shutter to save the historical photo and today's view together.</source>
+        <location filename="../qml/Views/CameraMode.qml" line="513"/>
+        <source>Tap the shutter to save the historical photo and today&apos;s view together.</source>
         <translation>Toque no botão de captura para salvar a foto histórica e a vista atual juntas.</translation>
     </message>
 </context>
@@ -387,11 +455,108 @@
     </message>
 </context>
 <context>
+    <name>GenerateTour</name>
+    <message>
+        <location filename="../qml/Views/GenerateTour.qml" line="27"/>
+        <source>Historical walk</source>
+        <translation>Passeio histórico</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/GenerateTour.qml" line="80"/>
+        <source>%1 minutes · Free</source>
+        <translation>%1 minutos · Grátis</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/GenerateTour.qml" line="92"/>
+        <source>Explore up to %1 stops on foot. Your walk uses historical photos loaded on the map and includes time to look around.</source>
+        <translation>Explore até %1 paragens a pé. O passeio baseia-se nas fotografias históricas carregadas no mapa e inclui tempo para observar os locais.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/GenerateTour.qml" line="97"/>
+        <source>Starting point</source>
+        <translation>Ponto de partida</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/GenerateTour.qml" line="105"/>
+        <source>Use my current location</source>
+        <translation>Utilizar a minha localização atual</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/GenerateTour.qml" line="111"/>
+        <source>Current location</source>
+        <translation>Localização atual</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/GenerateTour.qml" line="112"/>
+        <source>Your walk starts at the centre of the map view.</source>
+        <translation>O passeio começa no centro da área visível do mapa.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/GenerateTour.qml" line="119"/>
+        <source>Move the map before opening this page to choose a different start.</source>
+        <translation>Para escolher outro ponto de partida, mova o mapa antes de abrir esta página.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/GenerateTour.qml" line="120"/>
+        <source>Current location unavailable. You can still start from the map centre.</source>
+        <translation>A localização atual não está disponível. Pode começar o passeio no centro do mapa.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/GenerateTour.qml" line="129"/>
+        <source>Selecting photos…</source>
+        <translation>A selecionar fotografias…</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/GenerateTour.qml" line="129"/>
+        <source>Calculating walking route…</source>
+        <translation>A calcular o percurso a pé…</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/GenerateTour.qml" line="137"/>
+        <source>Your first walk in an area downloads nearby street data from %1. This may use tens of MB.</source>
+        <extracomment>%1 is a link to OpenStreetMap.</extracomment>
+        <translation>No primeiro passeio numa zona, a aplicação descarrega de %1 os dados das ruas próximas. A transferência pode consumir várias dezenas de MB.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/GenerateTour.qml" line="144"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/GenerateTour.qml" line="144"/>
+        <source>Generate walk</source>
+        <translation>Gerar passeio</translation>
+    </message>
+</context>
+<context>
     <name>Header</name>
     <message>
-        <location filename="../qml/Views/Helpers/Header.qml" line="66"/>
+        <location filename="../qml/Views/Helpers/Header.qml" line="71"/>
         <source>Back</source>
         <translation>Voltar</translation>
+    </message>
+</context>
+<context>
+    <name>HistoricalWalk</name>
+    <message>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="296"/>
+        <source>Historical walk</source>
+        <translation>Passeio histórico</translation>
+    </message>
+    <message>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="297"/>
+        <source>Explore historical photographs on foot.</source>
+        <translation>Explore a pé os locais das fotografias históricas.</translation>
+    </message>
+    <message>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="308"/>
+        <source>Stop %1</source>
+        <translation>Paragem %1</translation>
+    </message>
+    <message>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="309"/>
+        <source>%1</source>
+        <translation>%1</translation>
     </message>
 </context>
 <context>
@@ -415,12 +580,12 @@
         <translation>O PastViewer usa sua localização para mostrar sua posição no mapa e avisar quando você estiver perto de fotos históricas, mesmo quando o aplicativo estiver fechado ou não estiver em uso. Para buscar fotos próximas, é usada a área do mapa ao redor da sua localização.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="114"/>
+        <location filename="../qml/Main.qml" line="117"/>
         <source>Not now</source>
         <translation>Agora não</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="115"/>
+        <location filename="../qml/Main.qml" line="126"/>
         <source>Continue</source>
         <translation>Continuar</translation>
     </message>
@@ -428,127 +593,127 @@
 <context>
     <name>MapPage</name>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="235"/>
+        <location filename="../qml/Views/MapPage.qml" line="239"/>
         <source>Current position is not available</source>
         <translation>Posição não disponível</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="133"/>
+        <location filename="../qml/Views/MapPage.qml" line="137"/>
         <source>Explore history around you</source>
         <translation>Explore a história à sua volta</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="134"/>
+        <location filename="../qml/Views/MapPage.qml" line="138"/>
         <source>Each marker on the map is a historical photo. Move the map or walk around to discover what was here in the past.</source>
         <translation>Cada marcador no mapa é uma foto histórica. Mova o mapa ou caminhe para descobrir o que havia aqui no passado.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="137"/>
+        <location filename="../qml/Views/MapPage.qml" line="141"/>
         <source>Use the map like any other</source>
         <translation>Use o mapa como qualquer outro</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="138"/>
+        <location filename="../qml/Views/MapPage.qml" line="142"/>
         <source>Drag with one finger to pan, pinch to zoom and rotate.</source>
         <translation>Arraste com um dedo para mover, belisque para zoom e rotação.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="141"/>
+        <location filename="../qml/Views/MapPage.qml" line="145"/>
         <source>Explore with a tour</source>
         <translation>Explorar com um tour</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="142"/>
+        <location filename="../qml/Views/MapPage.qml" line="146"/>
         <source>Tap the Tours button below Settings to browse available tours. Choose a tour to read its description and start exploring its route and stops.</source>
         <translation>Toque em Tours abaixo de Definições para ver os tours disponíveis. Escolha um tour, leia a descrição e comece a explorar o percurso e as paragens.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="145"/>
+        <location filename="../qml/Views/MapPage.qml" line="149"/>
         <source>Jump back to your position</source>
         <translation>Voltar à sua posição</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="146"/>
+        <location filename="../qml/Views/MapPage.qml" line="150"/>
         <source>If you move the map away, tap the recenter button in the lower-right corner to follow your current location again.</source>
         <translation>Se afastar o mapa, toque no botão no canto inferior direito para voltar à sua localização.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="149"/>
+        <location filename="../qml/Views/MapPage.qml" line="153"/>
         <source>History near you</source>
         <translation>História perto</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="150"/>
+        <location filename="../qml/Views/MapPage.qml" line="154"/>
         <source>Swipe the History near you row at the bottom. Tap a card to move the map, double-tap to open the photo.</source>
         <translation>Deslize a linha «História perto» na parte inferior. Toque num cartão para mover o mapa, toque duas vezes para abrir a foto.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="153"/>
+        <location filename="../qml/Views/MapPage.qml" line="157"/>
         <source>Reset North</source>
         <translation>Repor norte</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="154"/>
+        <location filename="../qml/Views/MapPage.qml" line="158"/>
         <source>In case you lost your direction, tap the compass to snap the map back to north.</source>
         <translation>Se perdeu a orientação, toque na bússola para alinhar o mapa ao norte.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="157"/>
+        <location filename="../qml/Views/MapPage.qml" line="161"/>
         <source>Tune what you see</source>
         <translation>Ajustar o que vê</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="158"/>
+        <location filename="../qml/Views/MapPage.qml" line="162"/>
         <source>Open Settings in the top-left to change language, adjust the time range, or focus only on the nearest places.</source>
         <translation>Abra Configurações no canto superior esquerdo para mudar idioma, período ou focar apenas nos locais mais próximos.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="179"/>
+        <location filename="../qml/Views/MapPage.qml" line="183"/>
         <source>Follow the tour</source>
         <translation>Seguir o tour</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="180"/>
+        <location filename="../qml/Views/MapPage.qml" line="184"/>
         <source>The map shows the tour route and its numbered stops. Follow the route to explore each place.</source>
         <translation>O mapa mostra o percurso do tour e as paragens numeradas. Siga o percurso para explorar cada lugar.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="183"/>
+        <location filename="../qml/Views/MapPage.qml" line="187"/>
         <source>Your selected stop</source>
         <translation>A paragem selecionada</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="184"/>
+        <location filename="../qml/Views/MapPage.qml" line="188"/>
         <source>This panel shows the name of the selected stop. The map highlights its number on the route.</source>
         <translation>Este painel mostra o nome da paragem selecionada. O mapa destaca o respetivo número no percurso.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="187"/>
+        <location filename="../qml/Views/MapPage.qml" line="191"/>
         <source>Browse the stops</source>
         <translation>Percorrer as paragens</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="188"/>
+        <location filename="../qml/Views/MapPage.qml" line="192"/>
         <source>Use the left and right arrows to select the previous or next stop. The map moves to the selected stop.</source>
         <translation>Use as setas esquerda e direita para selecionar a paragem anterior ou seguinte. O mapa move-se para a paragem selecionada.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="191"/>
+        <location filename="../qml/Views/MapPage.qml" line="195"/>
         <source>Explore a stop</source>
         <translation>Explorar uma paragem</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="192"/>
+        <location filename="../qml/Views/MapPage.qml" line="196"/>
         <source>When you reach the selected stop, tap I&apos;m here to open its details.</source>
         <translation>Quando chegar à paragem selecionada, toque em Estou aqui para abrir os detalhes.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="195"/>
+        <location filename="../qml/Views/MapPage.qml" line="199"/>
         <source>Leave the tour</source>
         <translation>Sair do tour</translation>
     </message>
     <message>
-        <location filename="../qml/Views/MapPage.qml" line="196"/>
+        <location filename="../qml/Views/MapPage.qml" line="200"/>
         <source>Tap Exit Tour to return to the regular map and nearby historical photos.</source>
         <translation>Toque em Sair do tour para voltar ao mapa normal e às fotos históricas próximas.</translation>
     </message>
@@ -579,12 +744,12 @@
 <context>
     <name>PastViewer::GuiController</name>
     <message>
-        <location filename="../Controllers/GuiController/GuiController.cpp" line="194"/>
+        <location filename="../Controllers/GuiController/GuiController.cpp" line="200"/>
         <source>Historical photo nearby</source>
         <translation>Foto histórica nas proximidades</translation>
     </message>
     <message>
-        <location filename="../Controllers/GuiController/GuiController.cpp" line="195"/>
+        <location filename="../Controllers/GuiController/GuiController.cpp" line="201"/>
         <source>You are near &quot;%1&quot;.</source>
         <translation>Você está perto de &quot;%1&quot;.</translation>
     </message>
@@ -597,23 +762,23 @@
         <translation>Ano: </translation>
     </message>
     <message>
-        <location filename="../qml/Views/PhotoDetails.qml" line="187"/>
-        <location filename="../qml/Views/PhotoDetails.qml" line="236"/>
+        <location filename="../qml/Views/PhotoDetails.qml" line="189"/>
+        <location filename="../qml/Views/PhotoDetails.qml" line="238"/>
         <source>Recreate this view</source>
         <translation>Recriar esta vista</translation>
     </message>
     <message>
-        <location filename="../qml/Views/PhotoDetails.qml" line="232"/>
+        <location filename="../qml/Views/PhotoDetails.qml" line="234"/>
         <source>Explore the photo</source>
         <translation>Explorar a foto</translation>
     </message>
     <message>
-        <location filename="../qml/Views/PhotoDetails.qml" line="233"/>
+        <location filename="../qml/Views/PhotoDetails.qml" line="235"/>
         <source>Pinch to zoom and drag to pan the historical photo. Use it to study the details of the past scene.</source>
         <translation>Belisque para zoom e arraste para mover a foto histórica. Use-a para estudar os pormenores da cena passada.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/PhotoDetails.qml" line="237"/>
+        <location filename="../qml/Views/PhotoDetails.qml" line="239"/>
         <source>When you are ready, tap “Recreate this view” to open the camera and line up today’s scene with this photo.</source>
         <translation>Quando estiver pronto, toque em «Recriar esta vista» para abrir a câmara e alinhar a cena de hoje com esta foto.</translation>
     </message>
@@ -702,7 +867,7 @@
         <translation>Não foi possível carregar a política de privacidade.</translation>
     </message>
     <message>
-        <location filename="../qml/Dialogs/PrivacyPolicyDialog.qml" line="62"/>
+        <location filename="../qml/Dialogs/PrivacyPolicyDialog.qml" line="64"/>
         <source>Close</source>
         <translation>Fechar</translation>
     </message>
@@ -710,12 +875,12 @@
 <context>
     <name>PurchaseController</name>
     <message>
-        <location filename="../Controllers/PurchaseController/PurchaseController.cpp" line="347"/>
+        <location filename="../Controllers/PurchaseController/PurchaseController.cpp" line="362"/>
         <source>The App Store could not complete this purchase.</source>
         <translation>A App Store não conseguiu concluir esta compra.</translation>
     </message>
     <message>
-        <location filename="../Controllers/PurchaseController/PurchaseController.cpp" line="539"/>
+        <location filename="../Controllers/PurchaseController/PurchaseController.cpp" line="573"/>
         <source>No purchase was found for this tour.</source>
         <translation>Não foi encontrada nenhuma compra para este passeio.</translation>
     </message>
@@ -750,97 +915,107 @@
         <translation>Versão: </translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="69"/>
+        <location filename="../qml/Views/Settings.qml" line="70"/>
         <source>Language</source>
         <translation>Idioma</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="88"/>
+        <location filename="../qml/Views/Settings.qml" line="90"/>
         <source>When enabled, the map shows only historical photos near your current location.</source>
         <translation>Quando ativado, o mapa mostra apenas fotos históricas perto da sua localização atual.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="92"/>
+        <location filename="../qml/Views/Settings.qml" line="94"/>
         <source>Show only nearest objects</source>
         <translation>Mostrar só próximos</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="100"/>
+        <location filename="../qml/Views/Settings.qml" line="103"/>
         <source>When enabled, the History near you row lists all photos in the map area within the timeline. When disabled, only nearby photos are shown.</source>
         <translation>Quando ativado, a linha &quot;História perto&quot; lista todas as fotos na área do mapa dentro da linha do tempo. Quando desativado, apenas fotos próximas são mostradas.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="104"/>
+        <location filename="../qml/Views/Settings.qml" line="107"/>
         <source>Show all objects in &quot;History near you&quot;</source>
         <translation>Mostrar tudo em &quot;História perto&quot;</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="112"/>
+        <location filename="../qml/Views/Settings.qml" line="116"/>
         <source>When enabled, PastViewer notifies you when you walk near a historical photo.</source>
         <translation>Quando ativado, o PastViewer notifica-o quando se aproxima de uma fotografia histórica.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="116"/>
+        <location filename="../qml/Views/Settings.qml" line="120"/>
         <source>Proximity notifications</source>
         <translation>Notificações de proximidade</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="129"/>
+        <location filename="../qml/Views/Settings.qml" line="133"/>
         <source>Notification distance: %1 m</source>
         <translation>Distância de notificação: %1 m</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="181"/>
+        <location filename="../qml/Views/Settings.qml" line="184"/>
+        <source>App cache disabled</source>
+        <translation>Cache da aplicação desativada</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="185"/>
+        <source>App cache limit: %1 MB</source>
+        <translation>Limite da cache da aplicação: %1 MB</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="225"/>
         <source>Support us 💰</source>
         <translation>Apoie-nos 💰</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="205"/>
+        <location filename="../qml/Views/Settings.qml" line="251"/>
         <source>Reload map items</source>
         <translation>Recarregar mapa</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="211"/>
+        <location filename="../qml/Views/Settings.qml" line="258"/>
         <source>Browse and create tours</source>
         <translation>Explorar e criar tours</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="218"/>
+        <location filename="../qml/Views/Settings.qml" line="265"/>
         <source>Tours</source>
         <translation>Tours</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="193"/>
+        <location filename="../qml/Views/Settings.qml" line="238"/>
         <source>Reset onboarding</source>
         <translation>Reiniciar introdução</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="175"/>
+        <location filename="../qml/Views/Settings.qml" line="219"/>
         <source>By leaving a tip, you support PastViewer&apos;s continued development and keep it FREE</source>
         <translation>Ao deixar uma gorjeta, apoia o desenvolvimento contínuo do PastViewer e mantém-no GRATUITO</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="187"/>
+        <location filename="../qml/Views/Settings.qml" line="232"/>
         <source>Show the introductory tips on the map and photo screens again.</source>
         <translation>Mostrar novamente as dicas introdutórias nas telas do mapa e das fotos.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="199"/>
+        <location filename="../qml/Views/Settings.qml" line="245"/>
         <source>Load historical photos again for the current map view using your current filters.</source>
         <translation>Carregar novamente fotos históricas para a visualização atual do mapa usando seus filtros atuais.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="226"/>
+        <location filename="../qml/Views/Settings.qml" line="273"/>
         <source>Privacy policy</source>
         <translation>Política de privacidade</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="55"/>
+        <location filename="../qml/Views/Settings.qml" line="56"/>
         <source>Allow analytics</source>
         <translation>Permitir análises</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="53"/>
+        <location filename="../qml/Views/Settings.qml" line="54"/>
         <source>Share usage information and device details with PostHog to help improve PastViewer.</source>
         <translation>Compartilhar informações de uso e detalhes do dispositivo com o PostHog para melhorar o PastViewer.</translation>
     </message>
@@ -903,11 +1078,6 @@
         <location filename="../qml/Views/TourDescription.qml" line="51"/>
         <source>Title</source>
         <translation>Título</translation>
-    </message>
-    <message>
-        <location filename="../qml/Views/TourDescription.qml" line="60"/>
-        <source>Tour title input</source>
-        <translation>Campo do título do passeio</translation>
     </message>
     <message>
         <location filename="../qml/Views/TourDescription.qml" line="71"/>
@@ -1127,62 +1297,92 @@ Tente publicar o passeio novamente.</translation>
 <context>
     <name>TourInfo</name>
     <message>
-        <location filename="../qml/Views/TourInfo.qml" line="24"/>
+        <location filename="../qml/Views/TourInfo.qml" line="50"/>
         <source>Tour Info</source>
         <translation>Info do tour</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourInfo.qml" line="52"/>
+        <location filename="../qml/Views/TourInfo.qml" line="50"/>
+        <source>Walk preview</source>
+        <translation>Pré-visualização do passeio</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/TourInfo.qml" line="78"/>
         <source>Get to know the tour</source>
         <translation>Conheça o tour</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourInfo.qml" line="53"/>
+        <location filename="../qml/Views/TourInfo.qml" line="79"/>
         <source>Look at the cover photo and read the description to discover what this tour is about.</source>
         <translation>Veja a foto de capa e leia a descrição para descobrir do que trata este tour.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourInfo.qml" line="56"/>
+        <location filename="../qml/Views/TourInfo.qml" line="82"/>
         <source>Plan your walk</source>
         <translation>Planeie o seu passeio</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourInfo.qml" line="57"/>
+        <location filename="../qml/Views/TourInfo.qml" line="83"/>
         <source>Here you see distance and the number of stops the tour has.</source>
         <translation>Aqui vê a distância e o número de paragens do tour.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourInfo.qml" line="60"/>
+        <location filename="../qml/Views/TourInfo.qml" line="86"/>
         <source>Start exploring</source>
         <translation>Começar a explorar</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourInfo.qml" line="62"/>
+        <location filename="../qml/Views/TourInfo.qml" line="88"/>
         <source>Tap Unlock tour to purchase this tour.</source>
         <translation>Toque em «Desbloquear tour» para comprar este tour.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourInfo.qml" line="63"/>
+        <location filename="../qml/Views/TourInfo.qml" line="89"/>
         <source>Tap Start tour to open the map with this tour&apos;s route and stops.</source>
         <translation>Toque em Iniciar tour para abrir o mapa com o percurso e as paragens deste tour.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourInfo.qml" line="129"/>
+        <location filename="../qml/Views/TourInfo.qml" line="143"/>
+        <source>%1 min · %2 m · %3 stops</source>
+        <translation>%1 min · %2 m · %3 paragens</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/TourInfo.qml" line="151"/>
+        <source>Historical photos · %1</source>
+        <translation>Fotografias históricas · %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/TourInfo.qml" line="152"/>
+        <source>%1–%2</source>
+        <translation>%1–%2</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/TourInfo.qml" line="170"/>
+        <source>%1. %2</source>
+        <translation>%1. %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/TourInfo.qml" line="195"/>
         <source>Start tour</source>
         <translation>Iniciar tour</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourInfo.qml" line="184"/>
+        <location filename="../qml/Views/TourInfo.qml" line="195"/>
+        <source>Start walk</source>
+        <translation>Iniciar passeio</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/TourInfo.qml" line="253"/>
         <source>Purchase pending approval.</source>
         <translation>Compra pendente de aprovação.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourInfo.qml" line="205"/>
+        <location filename="../qml/Views/TourInfo.qml" line="274"/>
         <source>Unlock tour</source>
         <translation>Desbloquear tour</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourInfo.qml" line="250"/>
+        <location filename="../qml/Views/TourInfo.qml" line="321"/>
         <source>Restore purchase</source>
         <translation>Restaurar compra</translation>
     </message>
@@ -1190,57 +1390,62 @@ Tente publicar o passeio novamente.</translation>
 <context>
     <name>TourInfoPanel</name>
     <message>
-        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="40"/>
+        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="41"/>
         <source>Creating a tour</source>
         <translation>A criar um tour</translation>
     </message>
     <message>
-        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="94"/>
+        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="96"/>
         <source>Next Stop</source>
         <translation>Paragem seguinte</translation>
     </message>
     <message>
-        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="139"/>
+        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="98"/>
+        <source>Stop %1 of %2</source>
+        <translation>Paragem %1 de %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="143"/>
         <source>I&apos;m here</source>
         <translation>Estou aqui</translation>
     </message>
     <message>
-        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="155"/>
+        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="159"/>
         <source>Exit Tour</source>
         <translation>Sair do tour</translation>
     </message>
     <message>
-        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="173"/>
+        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="180"/>
         <source>Distance</source>
         <translation>Distância</translation>
     </message>
     <message>
-        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="183"/>
+        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="190"/>
         <source>Stops</source>
         <translation>Paragens</translation>
     </message>
     <message>
-        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="207"/>
+        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="214"/>
         <source>Start recording</source>
         <translation>Iniciar gravação</translation>
     </message>
     <message>
-        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="209"/>
+        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="216"/>
         <source>Pause</source>
         <translation>Pausa</translation>
     </message>
     <message>
-        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="211"/>
+        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="218"/>
         <source>Resume</source>
         <translation>Retomar</translation>
     </message>
     <message>
-        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="234"/>
+        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="241"/>
         <source>Add stop</source>
         <translation>Adicionar paragem</translation>
     </message>
     <message>
-        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="254"/>
+        <location filename="../qml/GuiItems/TourInfoPanel.qml" line="261"/>
         <source>Finish</source>
         <translation>Concluir</translation>
     </message>
@@ -1248,57 +1453,72 @@ Tente publicar o passeio novamente.</translation>
 <context>
     <name>TourStopInfo</name>
     <message>
-        <location filename="../qml/Views/TourStopInfo.qml" line="25"/>
+        <location filename="../qml/Views/TourStopInfo.qml" line="27"/>
         <source>Stop Details</source>
         <translation>Detalhes da paragem</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourStopInfo.qml" line="83"/>
+        <location filename="../qml/Views/TourStopInfo.qml" line="85"/>
         <source>Explore this stop</source>
         <translation>Explorar esta paragem</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourStopInfo.qml" line="85"/>
+        <location filename="../qml/Views/TourStopInfo.qml" line="87"/>
         <source>Swipe through the photos and read the description to learn about this place. Double-tap a photo to open it for a closer look.</source>
         <translation>Deslize pelas fotos e leia a descrição para saber mais sobre este lugar. Toque duas vezes numa foto para vê-la de perto.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourStopInfo.qml" line="86"/>
+        <location filename="../qml/Views/TourStopInfo.qml" line="88"/>
         <source>Read the description to learn about this place. Double-tap the photo to open it for a closer look.</source>
         <translation>Leia a descrição para saber mais sobre este lugar. Toque duas vezes na foto para a ver de perto.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourStopInfo.qml" line="91"/>
+        <location filename="../qml/Views/TourStopInfo.qml" line="93"/>
         <source>Listen to the story</source>
         <translation>Ouvir a história</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourStopInfo.qml" line="92"/>
+        <location filename="../qml/Views/TourStopInfo.qml" line="94"/>
         <source>Tap Listen to play the narration. You can then pause or resume playback and drag the slider to move through the recording.</source>
         <translation>Toque em Ouvir para reproduzir a narração. Depois pode pausar ou retomar e arrastar o controlo para percorrer a gravação.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourStopInfo.qml" line="96"/>
+        <location filename="../qml/Views/TourStopInfo.qml" line="98"/>
         <source>Continue your tour</source>
         <translation>Continuar o tour</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourStopInfo.qml" line="97"/>
+        <location filename="../qml/Views/TourStopInfo.qml" line="99"/>
         <source>Tap the right arrow to return to the map and select the next stop. Audio stops when you leave this page.</source>
         <translation>Toque na seta direita para voltar ao mapa e selecionar a paragem seguinte. O áudio para quando sair desta página.</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourStopInfo.qml" line="174"/>
+        <location filename="../qml/Views/TourStopInfo.qml" line="176"/>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
     </message>
     <message>
+        <location filename="../qml/Views/TourStopInfo.qml" line="210"/>
+        <source>Historical photograph</source>
+        <translation>Fotografia histórica</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/TourStopInfo.qml" line="261"/>
+        <source>%1</source>
+        <translation>%1</translation>
+    </message>
+    <message>
         <location filename="../qml/Views/TourStopInfo.qml" line="271"/>
+        <source>Recreate this photograph</source>
+        <translation>Recriar esta fotografia</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/TourStopInfo.qml" line="293"/>
         <source>Listen</source>
         <translation>Ouvir</translation>
     </message>
     <message>
-        <location filename="../qml/Views/TourStopInfo.qml" line="363"/>
+        <location filename="../qml/Views/TourStopInfo.qml" line="387"/>
         <source>&gt;</source>
         <translation>&gt;</translation>
     </message>
