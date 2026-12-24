@@ -105,7 +105,7 @@ TEST(AutoTourGenerator, UsesDirectedEdgesAndBudgetsReturnAndExploration)
     auto config = options;
     config.roundTrip = true;
     EXPECT_FALSE(Optimize(config, *stops, matrix));
-    matrix[2][0]->seconds = 80;
+    matrix[2][0] = Travel { 80, 70 };
     EXPECT_EQ(Optimize(config, *stops, matrix).value(), (std::vector<int> { 1, 2 }));
     EXPECT_FALSE(Optimize(config, *stops, {}));
 }

@@ -32,15 +32,15 @@ BasePage {
     }
     StackView.onDeactivating: {
         if (busy)
-            AutoTourController.Cancel()
+            AutoTourController.Cancel("navigation")
     }
-    StackView.onRemoved: AutoTourController.Cancel()
+    StackView.onRemoved: AutoTourController.Cancel("navigation")
 
     Connections {
         target: Qt.application
         function onStateChanged() {
             if (Qt.application.state === Qt.ApplicationSuspended && rootID.busy)
-                AutoTourController.Cancel()
+                AutoTourController.Cancel("suspended")
         }
     }
 
@@ -54,6 +54,10 @@ BasePage {
                 stop_count: tour.stopCount, latency_ms: latencyMs
             })
             mainWindowID.openTourInfoView(tour)
+        }
+
+        function onGenerationCancelled(reason, latencyMs) {
+            Analytics.Track("auto_tour_generation_cancelled", { reason: reason, latency_ms: latencyMs })
         }
 
         function onGenerationFailed(reason, latencyMs) {
@@ -145,7 +149,7 @@ BasePage {
                 enabled: rootID.busy || (rootID.start.isValid && (!currentLocationID.checked || rootID.hasFix))
                 onClicked: {
                     if (rootID.busy) {
-                        AutoTourController.Cancel()
+                        AutoTourController.Cancel("button")
                         return
                     }
                     Analytics.Track("auto_tour_generation_requested", { requested_minutes: AutoTourController.requestedMinutes })

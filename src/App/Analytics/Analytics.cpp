@@ -5,6 +5,7 @@
 #include <QJsonDocument>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QSet>
 #include <QSettings>
 #include <QSysInfo>
 #include <QUuid>
@@ -29,6 +30,8 @@ struct Analytics::Impl
     QNetworkAccessManager network;
     QString deviceModel;
     bool runningInTestEnv { false };
+    int totalStops {};
+    QSet<int> visitedStops;
 };
 
 Analytics::Analytics(const QString & token, const QUrl & host)
@@ -55,6 +58,11 @@ bool Analytics::AnalyticsAvailable() const
 
 void Analytics::SetConsentGranted(bool consentGranted)
 {
+    if (!consentGranted)
+    {
+        m_impl->totalStops = 0;
+        m_impl->visitedStops.clear();
+    }
     QSettings settings;
     settings.setValue(CONSENT_KEY, consentGranted);
     settings.sync();
@@ -75,6 +83,38 @@ void Analytics::TrackButton(const QString & button, QJsonObject properties) cons
 
     properties.insert("button", button);
     Track("button_clicked", properties);
+}
+
+void Analytics::StartAutoTour(int totalStops)
+{
+    if (totalStops <= 0 || !AnalyticsAvailable() || !ConsentGranted())
+        return;
+    m_impl->totalStops = totalStops;
+    m_impl->visitedStops.clear();
+    Track("auto_tour_started", { { "stop_count", totalStops } });
+}
+
+void Analytics::VisitAutoTourStop(int sequenceNumber)
+{
+    if (sequenceNumber < 1 || sequenceNumber > m_impl->totalStops)
+        return;
+    m_impl->visitedStops.insert(sequenceNumber);
+    if (m_impl->visitedStops.size() == m_impl->totalStops)
+        EndAutoTour("auto_tour_completed");
+}
+
+void Analytics::ExitAutoTour()
+{
+    EndAutoTour("auto_tour_exited");
+}
+
+void Analytics::EndAutoTour(const QString & event)
+{
+    if (m_impl->totalStops == 0)
+        return;
+    Track(event, { { "visited_stops", m_impl->visitedStops.size() }, { "total_stops", m_impl->totalStops } });
+    m_impl->totalStops = 0;
+    m_impl->visitedStops.clear();
 }
 
 void Analytics::Track(const QString & event, QJsonObject properties) const
