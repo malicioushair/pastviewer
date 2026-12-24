@@ -11,6 +11,7 @@
 
 #include "Analytics/Analytics.h"
 #include "Controllers/GuiController/GuiController.h"
+#include "Logging/LogMessageHandler.h"
 #include "SentryIntegration/SentryIntegration.h"
 
 #include "glog/logging.h"
@@ -37,6 +38,7 @@ void InitLogging(const char * execName)
     FLAGS_alsologtostderr = true;
     google::InitGoogleLogging(execName);
     google::InstallFailureSignalHandler();
+    qInstallMessageHandler(Logging::LogMessageHandler);
 }
 
 int RunApplication(int argc, char * argv[])
