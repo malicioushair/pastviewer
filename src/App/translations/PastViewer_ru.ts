@@ -242,33 +242,33 @@
     <name>ChangelogPromptDialog</name>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="14"/>
-        <source>Walking tours</source>
-        <translation>Пешеходные экскурсии</translation>
+        <source>Free historical walks</source>
+        <translation>Бесплатные исторические прогулки</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="15"/>
-        <source>Browse tours and follow routes.</source>
-        <translation>Находите экскурсии и следуйте по маршрутам.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="22"/>
-        <source>A new camera experience</source>
-        <translation>Обновлённая камера</translation>
-    </message>
-    <message>
-        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="23"/>
-        <source>Recreate historical photos with a refreshed design and smooth zoom controls.</source>
-        <translation>Повторяйте исторические снимки с новым оформлением и плавным зумом.</translation>
+        <source>Open Tours to turn historical photos on the map into a walking route.</source>
+        <translation>Откройте «Туры», чтобы построить пеший маршрут по местам со старых фотографий на карте.</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="18"/>
-        <source>Stories at each stop</source>
-        <translation>Истории на каждой остановке</translation>
+        <source>Photos on the map</source>
+        <translation>Фотографии на карте</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="19"/>
-        <source>Explore photo galleries and listen to audio narration where available.</source>
-        <translation>Листайте фотогалереи и слушайте аудиорассказы там, где они доступны.</translation>
+        <source>Tap a photo marker to select its thumbnail. Double-tap to open the photo details.</source>
+        <translation>Нажмите на метку фотографии, чтобы выделить её миниатюру. Двойное нажатие откроет подробности о снимке.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="22"/>
+        <source>Diagnostic logs</source>
+        <translation>Журналы диагностики</translation>
+    </message>
+    <message>
+        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="23"/>
+        <source>If something goes wrong, you can share diagnostic logs from Settings.</source>
+        <translation>Если что-то пойдёт не так, вы можете отправить журналы диагностики из раздела «Настройки».</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="33"/>
@@ -276,12 +276,7 @@
         <translation>Что нового в PastViewer %1</translation>
     </message>
     <message>
-        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="43"/>
-        <source>Explore local history with walking tours in PastViewer.</source>
-        <translation>Откройте для себя историю города на пешеходных экскурсиях в PastViewer.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="105"/>
+        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="96"/>
         <source>Got it</source>
         <translation>Понятно</translation>
     </message>

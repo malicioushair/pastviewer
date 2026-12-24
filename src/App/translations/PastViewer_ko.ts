@@ -242,33 +242,33 @@
     <name>ChangelogPromptDialog</name>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="14"/>
-        <source>Walking tours</source>
-        <translation>도보 투어</translation>
+        <source>Free historical walks</source>
+        <translation>무료 역사 산책</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="15"/>
-        <source>Browse tours and follow routes.</source>
-        <translation>투어를 둘러보고 경로를 따라가 보세요.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="22"/>
-        <source>A new camera experience</source>
-        <translation>새로워진 카메라</translation>
-    </message>
-    <message>
-        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="23"/>
-        <source>Recreate historical photos with a refreshed design and smooth zoom controls.</source>
-        <translation>새로운 디자인과 부드러운 줌으로 역사적인 사진을 재현해 보세요.</translation>
+        <source>Open Tours to turn historical photos on the map into a walking route.</source>
+        <translation>‘투어’에서 지도에 표시된 옛 사진을 따라 걷는 산책 코스를 만들 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="18"/>
-        <source>Stories at each stop</source>
-        <translation>장소마다 만나는 이야기</translation>
+        <source>Photos on the map</source>
+        <translation>지도 위의 사진</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="19"/>
-        <source>Explore photo galleries and listen to audio narration where available.</source>
-        <translation>사진 갤러리를 둘러보고, 음성 해설이 제공되는 곳에서는 해설을 들을 수 있습니다.</translation>
+        <source>Tap a photo marker to select its thumbnail. Double-tap to open the photo details.</source>
+        <translation>사진 마커를 한 번 탭하면 해당 썸네일이 선택되고, 두 번 탭하면 사진의 상세 정보가 열립니다.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="22"/>
+        <source>Diagnostic logs</source>
+        <translation>진단 로그</translation>
+    </message>
+    <message>
+        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="23"/>
+        <source>If something goes wrong, you can share diagnostic logs from Settings.</source>
+        <translation>문제가 발생하면 ‘설정’에서 진단 로그를 공유할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="33"/>
@@ -276,12 +276,7 @@
         <translation>PastViewer %1의 새로운 기능</translation>
     </message>
     <message>
-        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="43"/>
-        <source>Explore local history with walking tours in PastViewer.</source>
-        <translation>PastViewer의 도보 투어로 지역의 역사를 만나 보세요.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="105"/>
+        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="96"/>
         <source>Got it</source>
         <translation>확인</translation>
     </message>

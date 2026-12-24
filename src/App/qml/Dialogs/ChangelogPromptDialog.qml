@@ -11,16 +11,16 @@ PromptDialog {
 
     readonly property var changes: [
         {
-            "title": qsTr("Walking tours"),
-            "body": qsTr("Browse tours and follow routes.")
+            "title": qsTr("Free historical walks"),
+            "body": qsTr("Open Tours to turn historical photos on the map into a walking route.")
         },
         {
-            "title": qsTr("Stories at each stop"),
-            "body": qsTr("Explore photo galleries and listen to audio narration where available.")
+            "title": qsTr("Photos on the map"),
+            "body": qsTr("Tap a photo marker to select its thumbnail. Double-tap to open the photo details.")
         },
         {
-            "title": qsTr("A new camera experience"),
-            "body": qsTr("Recreate historical photos with a refreshed design and smooth zoom controls.")
+            "title": qsTr("Diagnostic logs"),
+            "body": qsTr("If something goes wrong, you can share diagnostic logs from Settings.")
         }
     ]
 
@@ -35,15 +35,6 @@ PromptDialog {
             color: Colors.text
             font.pixelSize: 18
             font.bold: true
-        }
-
-        Text {
-            Layout.fillWidth: true
-
-            text: qsTr("Explore local history with walking tours in PastViewer.")
-            wrapMode: Text.WordWrap
-            color: Colors.text
-            font.pixelSize: 14
         }
 
         Repeater {
