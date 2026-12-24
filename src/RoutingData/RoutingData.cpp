@@ -1,4 +1,5 @@
 #include <boost/property_tree/ptree.hpp>
+#include <glog/logging.h>
 #include <valhalla/mjolnir/util.h>
 
 #include "RoutingData.h"
@@ -56,13 +57,13 @@ Result<QDir> GetCacheDirectory()
     const auto root = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
     if (root.isEmpty())
     {
-        qWarning() << "No writable cache";
+        LOG(WARNING) << "No writable cache";
         return std::unexpected(Error::GraphBuildFailed);
     }
     QDir cache(QDir(root).filePath(CACHE_DIRECTORY));
     if (!cache.mkpath("."))
     {
-        qWarning() << "Cannot create walking map cache";
+        LOG(WARNING) << "Cannot create walking map cache";
         return std::unexpected(StorageError(root));
     }
     // A killed process may have left a staging directory behind.
@@ -100,7 +101,7 @@ Result<void> BuildRoutingGraph(const QString & pbf, const QString & graph)
     config.put("mjolnir.data_processing.apply_country_overrides", false);
     if (!valhalla::mjolnir::build_tile_set(config, { pbf.toStdString() }))
     {
-        qWarning() << "Could not build walking graph";
+        LOG(WARNING) << "Could not build walking graph";
         return std::unexpected(StorageError(QFileInfo(graph).absolutePath()));
     }
     if (!QFileInfo(LocalTilePath(graph)).isDir())
@@ -115,7 +116,7 @@ Result<QString> PublishRoutingGraph(const QDir & cache, const QGeoCoordinate & s
     const auto ready = staging.filePath("ready");
     if (!QDir().mkdir(ready) || !QDir().rename(LocalTilePath(graph), LocalTilePath(ready)) || !QDir().rename(ready, destination))
     {
-        qWarning() << "Cannot cache walking graph";
+        LOG(WARNING) << "Cannot cache walking graph";
         return std::unexpected(StorageError(cache.path()));
     }
     return destination;
@@ -137,7 +138,7 @@ try
     QTemporaryDir staging(cache->filePath(BUILD_PREFIX + "XXXXXX"));
     if (!staging.isValid())
     {
-        qWarning() << "Cannot create temporary walking map" << staging.errorString();
+        LOG(WARNING) << "Cannot create temporary walking map: " << staging.errorString().toStdString();
         return std::unexpected(StorageError(cache->path()));
     }
     const auto pbf = staging.filePath("area.osm.pbf");
@@ -156,7 +157,7 @@ catch (const std::exception & e)
 {
     if (future.isCanceled())
         return std::unexpected(Error::Cancelled);
-    qWarning() << "Walking graph preparation failed" << e.what();
+    LOG(WARNING) << "Walking graph preparation failed: " << e.what();
     return std::unexpected(ProcessingError(e, Error::GraphBuildFailed));
 }
 }

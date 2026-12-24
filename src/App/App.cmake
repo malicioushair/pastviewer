@@ -242,7 +242,7 @@ add_library(walk_data STATIC
     "${CMAKE_CURRENT_LIST_DIR}/../RoutingData/GolHeaderView.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/../RoutingData/RoutingData.cpp"
 )
-target_link_libraries(walk_data PRIVATE geodesk::geodesk valhalla::valhalla Qt6::Core Qt6::Network Qt6::Positioning)
+target_link_libraries(walk_data PRIVATE geodesk::geodesk valhalla::valhalla glog::glog Qt6::Core Qt6::Network Qt6::Positioning)
 target_compile_definitions(walk_data PRIVATE QT_NO_KEYWORDS NDEBUG)
 target_compile_options(walk_data PRIVATE -O2)
 

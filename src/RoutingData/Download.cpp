@@ -28,6 +28,8 @@
 #include <osmium/builder/osm_object_builder.hpp>
 #include <osmium/io/pbf_output.hpp>
 
+#include <glog/logging.h>
+
 #include "GolHeaderView.h"
 #include "RoutingData.h"
 #include "Failure.h"
@@ -176,7 +178,7 @@ struct Archive
         ValidateOrThrow(offset >= 0 && size > 0, "Invalid OpenPlanetData byte range");
         if (size > MAX_RANGE || size > remaining)
         {
-            qWarning() << "OpenPlanetData download limit exceeded";
+            LOG(WARNING) << "OpenPlanetData download limit exceeded";
             return std::unexpected(Error::DownloadFailed);
         }
         remaining -= size;
@@ -235,7 +237,8 @@ private:
         const auto error = reply.error();
         if (error != QNetworkReply::NoError || status != HTTP_PARTIAL_CONTENT)
         {
-            qWarning() << "OpenPlanetData request failed" << status << error << reply.errorString();
+            LOG(WARNING) << "OpenPlanetData request failed: HTTP " << status
+                         << ", Qt network error " << static_cast<int>(error) << " (" << reply.errorString().toStdString() << ")";
             return std::unexpected(DownloadError(error));
         }
 
@@ -245,9 +248,9 @@ private:
         const auto matchingVersion = !etag.isEmpty() && (version.isEmpty() || etag == version);
         if (!contentRange.startsWith("bytes " + range + "/") || !matchingVersion || receivedBytes != expectedSize)
         {
-            qWarning() << "Invalid OpenPlanetData range response" << contentRange
-                       << "expected" << range << "received bytes" << receivedBytes
-                       << "matching ETag" << matchingVersion;
+            LOG(WARNING) << "Invalid OpenPlanetData range response: " << contentRange.toStdString()
+                         << ", expected " << range.toStdString() << ", received bytes " << receivedBytes
+                         << ", matching ETag " << (matchingVersion ? "true" : "false");
             return std::unexpected(Error::DownloadFailed);
         }
         return etag;
@@ -460,7 +463,7 @@ try
     QTemporaryDir temp;
     if (!temp.isValid())
     {
-        qWarning() << "Cannot create temporary directory for GOL data" << temp.errorString();
+        LOG(WARNING) << "Cannot create temporary directory for GOL data: " << temp.errorString().toStdString();
         return std::unexpected(StorageError(QDir::tempPath()));
     }
     const auto path = temp.filePath("area.gol");
@@ -475,7 +478,7 @@ catch (const std::exception & e)
 {
     if (future.isCanceled())
         return std::unexpected(Error::Cancelled);
-    qWarning() << "Walking map extraction failed" << e.what();
+    LOG(WARNING) << "Walking map extraction failed: " << e.what();
     return std::unexpected(ProcessingError(e, Error::InvalidRoutingData));
 }
 }

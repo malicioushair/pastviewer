@@ -2,7 +2,6 @@
 
 #include <QCameraDevice>
 #include <QDateTime>
-#include <QDebug>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
@@ -298,7 +297,7 @@ QString GuiController::GetCameraDiagnostics(const QString & cameraId)
         result += QStringLiteral("Camera2 diagnostics require Android");
 #endif
 
-        qInfo().noquote() << "PastViewerCameraDiagnostics:\n" << result;
+        LOG(INFO) << "PastViewerCameraDiagnostics:\n" << result.toStdString();
         return result;
     }
     else
