@@ -300,10 +300,18 @@ TEST_F(RoutingProviderTest, CancelAndDestructionSuppressPendingResults)
 TEST_F(RoutingProviderTest, ControllerCancelsQueuedWalkAndReportsMissingData)
 {
     AutoTourController controller(raw, missing);
-    controller.Generate(start);
+    QStringList cancellations;
+    QObject::connect(&controller, &AutoTourController::generationCancelled, &loop, [&](const QString & reason, int latencyMs) {
+        EXPECT_GE(latencyMs, 0);
+        cancellations.append(reason);
+    });
     controller.Cancel();
+    controller.Generate(start);
+    controller.Cancel("button");
+    controller.Cancel("navigation");
     QCoreApplication::processEvents();
     EXPECT_EQ(controller.GetState(), AutoTourController::Idle);
+    EXPECT_EQ(cancellations, QStringList { "button" });
 
     controller.Generate({});
     QCoreApplication::processEvents();
@@ -321,6 +329,26 @@ TEST_F(RoutingProviderTest, ControllerCancelsQueuedWalkAndReportsMissingData)
     EXPECT_EQ(controller.GetErrorMessage(), "Walking map data is unavailable for this area. Try another starting point.");
     EXPECT_EQ(controller.GetState(), AutoTourController::Failed);
     EXPECT_FALSE(controller.GetGeneratedTour().isValid());
+    controller.Cancel("navigation");
+    EXPECT_EQ(cancellations, QStringList { "button" });
+}
+
+TEST_F(RoutingProviderTest, SuspensionCancelsActiveRouteCalculationOnce)
+{
+    AutoTourController controller(raw, missing);
+    QStringList cancellations;
+    QObject::connect(&controller, &AutoTourController::generationCancelled, &loop, [&](const QString & reason) {
+        cancellations.append(reason);
+    });
+    QObject::connect(&controller, &AutoTourController::StateChanged, &loop, [&] {
+        if (controller.GetState() == AutoTourController::CalculatingRoute)
+            controller.Cancel("suspended");
+    });
+    controller.Generate(start);
+    QCoreApplication::processEvents();
+    controller.Cancel("navigation");
+    EXPECT_EQ(cancellations, QStringList { "suspended" });
+    EXPECT_EQ(controller.GetState(), AutoTourController::Idle);
 }
 
 TEST_F(RoutingProviderTest, GeneratesRoundTripFromSnapshotAndPublishesOnlyLatest)
@@ -420,6 +448,9 @@ TEST_F(RoutingProviderTest, OnDemandBelgradeWalk)
 
     // Repeat with the actual UI budget and verify the controller publishes the walk.
     AutoTourController controller(raw, provider);
+    QObject::connect(&controller, &AutoTourController::generationCancelled, &loop, [] {
+        ADD_FAILURE() << "Clearing a ready walk should not count as a cancellation";
+    });
     QObject::connect(&controller, &AutoTourController::generated, &loop, &QEventLoop::quit);
     QObject::connect(&controller, &AutoTourController::generationFailed, &loop, &QEventLoop::quit);
     controller.Generate(start);

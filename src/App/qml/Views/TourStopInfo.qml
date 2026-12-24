@@ -13,7 +13,11 @@ import TourController
 import GuiController
 
 BasePage {
-    Component.onCompleted: Analytics.Track("view_opened", { view: "tour_stop_info" })
+    Component.onCompleted: {
+        Analytics.Track("view_opened", { view: "tour_stop_info" })
+        if (TourController.currentTour.generated)
+            Analytics.VisitAutoTourStop(rootID.tourStop.sequenceNumber)
+    }
 
     id: rootID
 
