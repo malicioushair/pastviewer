@@ -242,33 +242,33 @@
     <name>ChangelogPromptDialog</name>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="14"/>
-        <source>Walking tours</source>
-        <translation>步行游览</translation>
+        <source>Free historical walks</source>
+        <translation>免费历史漫步</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="15"/>
-        <source>Browse tours and follow routes.</source>
-        <translation>浏览导览并沿路线游览。</translation>
-    </message>
-    <message>
-        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="22"/>
-        <source>A new camera experience</source>
-        <translation>全新相机体验</translation>
-    </message>
-    <message>
-        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="23"/>
-        <source>Recreate historical photos with a refreshed design and smooth zoom controls.</source>
-        <translation>使用焕然一新的界面和平滑缩放功能重现历史照片。</translation>
+        <source>Open Tours to turn historical photos on the map into a walking route.</source>
+        <translation>打开“导览”，即可根据地图上的历史照片生成步行路线。</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="18"/>
-        <source>Stories at each stop</source>
-        <translation>每一站的故事</translation>
+        <source>Photos on the map</source>
+        <translation>地图上的照片</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="19"/>
-        <source>Explore photo galleries and listen to audio narration where available.</source>
-        <translation>浏览照片图集，并在有语音导览时收听。</translation>
+        <source>Tap a photo marker to select its thumbnail. Double-tap to open the photo details.</source>
+        <translation>轻点照片标记可选中对应的缩略图，轻点两下可查看照片详情。</translation>
+    </message>
+    <message>
+        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="22"/>
+        <source>Diagnostic logs</source>
+        <translation>诊断日志</translation>
+    </message>
+    <message>
+        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="23"/>
+        <source>If something goes wrong, you can share diagnostic logs from Settings.</source>
+        <translation>如果遇到问题，你可以在“设置”中分享诊断日志。</translation>
     </message>
     <message>
         <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="33"/>
@@ -276,12 +276,7 @@
         <translation>PastViewer %1 新功能</translation>
     </message>
     <message>
-        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="43"/>
-        <source>Explore local history with walking tours in PastViewer.</source>
-        <translation>跟随 PastViewer 的步行游览路线，探索当地历史。</translation>
-    </message>
-    <message>
-        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="105"/>
+        <location filename="../qml/Dialogs/ChangelogPromptDialog.qml" line="96"/>
         <source>Got it</source>
         <translation>知道了</translation>
     </message>
@@ -539,22 +534,22 @@
 <context>
     <name>HistoricalWalk</name>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="296"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="303"/>
         <source>Historical walk</source>
         <translation>历史漫步</translation>
     </message>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="297"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="304"/>
         <source>Explore historical photographs on foot.</source>
         <translation>步行探访历史照片中的地点。</translation>
     </message>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="308"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="315"/>
         <source>Stop %1</source>
         <translation>第 %1 站</translation>
     </message>
     <message>
-        <location filename="../Tours/AutoTourGenerator.cpp" line="309"/>
+        <location filename="../Tours/AutoTourGenerator.cpp" line="316"/>
         <source>%1</source>
         <translation>%1</translation>
     </message>
@@ -744,12 +739,12 @@
 <context>
     <name>PastViewer::GuiController</name>
     <message>
-        <location filename="../Controllers/GuiController/GuiController.cpp" line="200"/>
+        <location filename="../Controllers/GuiController/GuiController.cpp" line="201"/>
         <source>Historical photo nearby</source>
         <translation>附近有历史照片</translation>
     </message>
     <message>
-        <location filename="../Controllers/GuiController/GuiController.cpp" line="201"/>
+        <location filename="../Controllers/GuiController/GuiController.cpp" line="202"/>
         <source>You are near &quot;%1&quot;.</source>
         <translation>您在“%1”附近。</translation>
     </message>
@@ -905,117 +900,137 @@
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="20"/>
+        <location filename="../qml/Views/Settings.qml" line="22"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="23"/>
+        <location filename="../qml/Views/Settings.qml" line="25"/>
         <source>Version: </source>
         <translation>版本：</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="70"/>
+        <location filename="../qml/Views/Settings.qml" line="46"/>
+        <source>Create a ZIP with up to seven days of logs, device and app details, and location permission status? Logs may contain personal information. Only share the file with someone you trust.</source>
+        <translation>要创建一个 ZIP 压缩包吗？其中将包含最多七天的日志、设备和应用详情以及定位权限状态。日志可能包含个人信息。请仅与您信任的人分享此文件。</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="53"/>
+        <source>Could not prepare or share diagnostic logs. Please try again later.</source>
+        <translation>无法准备或分享诊断日志。请稍后重试。</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="96"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="90"/>
+        <location filename="../qml/Views/Settings.qml" line="116"/>
         <source>When enabled, the map shows only historical photos near your current location.</source>
         <translation>启用后，地图仅显示当前位置附近的历史照片。</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="94"/>
+        <location filename="../qml/Views/Settings.qml" line="120"/>
         <source>Show only nearest objects</source>
         <translation>仅显示最近的</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="103"/>
+        <location filename="../qml/Views/Settings.qml" line="129"/>
         <source>When enabled, the History near you row lists all photos in the map area within the timeline. When disabled, only nearby photos are shown.</source>
         <translation>启用后，“附近历史”列表会显示时间线范围内当前地图区域的所有照片。禁用后，仅显示附近的照片。</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="107"/>
+        <location filename="../qml/Views/Settings.qml" line="133"/>
         <source>Show all objects in &quot;History near you&quot;</source>
         <translation>显示&quot;附近历史&quot;全部</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="116"/>
+        <location filename="../qml/Views/Settings.qml" line="142"/>
         <source>When enabled, PastViewer notifies you when you walk near a historical photo.</source>
         <translation>启用后，当你走近一张历史照片时，PastViewer 会向你发送通知。</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="120"/>
+        <location filename="../qml/Views/Settings.qml" line="146"/>
         <source>Proximity notifications</source>
         <translation>接近通知</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="133"/>
+        <location filename="../qml/Views/Settings.qml" line="159"/>
         <source>Notification distance: %1 m</source>
         <translation>通知距离：%1 米</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="184"/>
+        <location filename="../qml/Views/Settings.qml" line="210"/>
         <source>App cache disabled</source>
         <translation>应用缓存已停用</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="185"/>
+        <location filename="../qml/Views/Settings.qml" line="211"/>
         <source>App cache limit: %1 MB</source>
         <translation>应用缓存上限：%1 MB</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="225"/>
+        <location filename="../qml/Views/Settings.qml" line="251"/>
         <source>Support us 💰</source>
         <translation>支持我们 💰</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="251"/>
+        <location filename="../qml/Views/Settings.qml" line="277"/>
         <source>Reload map items</source>
         <translation>重新加载地图</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="258"/>
+        <location filename="../qml/Views/Settings.qml" line="284"/>
         <source>Browse and create tours</source>
         <translation>浏览并创建导览</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="265"/>
+        <location filename="../qml/Views/Settings.qml" line="291"/>
         <source>Tours</source>
         <translation>导览</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="238"/>
+        <location filename="../qml/Views/Settings.qml" line="264"/>
         <source>Reset onboarding</source>
         <translation>重置引导</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="219"/>
+        <location filename="../qml/Views/Settings.qml" line="245"/>
         <source>By leaving a tip, you support PastViewer&apos;s continued development and keep it FREE</source>
         <translation>留下小费即可支持 PastViewer 的持续开发，并让它保持免费</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="232"/>
+        <location filename="../qml/Views/Settings.qml" line="258"/>
         <source>Show the introductory tips on the map and photo screens again.</source>
         <translation>再次显示地图和照片页面上的入门提示。</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="245"/>
+        <location filename="../qml/Views/Settings.qml" line="271"/>
         <source>Load historical photos again for the current map view using your current filters.</source>
         <translation>使用当前筛选条件重新加载当前地图视图的历史照片。</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="273"/>
+        <location filename="../qml/Views/Settings.qml" line="298"/>
+        <source>Preparing logs…</source>
+        <translation>正在准备日志…</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="298"/>
+        <source>Share diagnostic logs</source>
+        <translation>分享诊断日志</translation>
+    </message>
+    <message>
+        <location filename="../qml/Views/Settings.qml" line="306"/>
         <source>Privacy policy</source>
         <translation>隐私政策</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="56"/>
+        <location filename="../qml/Views/Settings.qml" line="82"/>
         <source>Allow analytics</source>
         <translation>允许分析</translation>
     </message>
     <message>
-        <location filename="../qml/Views/Settings.qml" line="54"/>
+        <location filename="../qml/Views/Settings.qml" line="80"/>
         <source>Share usage information and device details with PostHog to help improve PastViewer.</source>
         <translation>与 PostHog 分享使用信息和设备详情，以帮助改进 PastViewer。</translation>
     </message>

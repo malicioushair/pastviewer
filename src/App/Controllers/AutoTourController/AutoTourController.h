@@ -43,11 +43,12 @@ public:
     QVariant GetGeneratedTour() const;
 
     Q_INVOKABLE void Generate(const QGeoCoordinate & start);
-    Q_INVOKABLE void Cancel();
+    Q_INVOKABLE void Cancel(const QString & reason = {});
 
 signals:
     void StateChanged();
     void generated(int latencyMs);
+    void generationCancelled(const QString & reason, int latencyMs);
     void generationFailed(const QString & reason, int latencyMs);
 
 private:

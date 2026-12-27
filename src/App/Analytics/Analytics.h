@@ -28,11 +28,16 @@ public:
 
     Q_INVOKABLE void TrackButton(const QString & button, QJsonObject properties = {}) const;
     Q_INVOKABLE void Track(const QString & event, QJsonObject properties = {}) const;
+    Q_INVOKABLE void StartAutoTour(int totalStops);
+    Q_INVOKABLE void VisitAutoTourStop(int sequenceNumber);
+    Q_INVOKABLE void ExitAutoTour();
 
 signals:
     void consentChanged();
 
 private:
+    void EndAutoTour(const QString & event);
+
     struct Impl;
     std::unique_ptr<Impl> m_impl;
 };

@@ -77,6 +77,14 @@ protected:
         return {};
     }
 
+    QJsonObject ReceiveEvent(const QString & expected)
+    {
+        const auto request = ReceiveRequest();
+        const auto payload = QJsonDocument::fromJson(request.mid(request.indexOf("\r\n\r\n") + 4)).object();
+        EXPECT_EQ(payload.value("event").toString(), expected);
+        return payload.value("properties").toObject();
+    }
+
     int argc = 1;
     char name[14] = "AnalyticsTest";
     char * argv[2] = { name, nullptr };
@@ -160,6 +168,69 @@ TEST_F(AnalyticsTest, ButtonTrackingRespectsConsentAndPreservesContext)
     EXPECT_EQ(properties.value("button").toString(), "map_recenter");
     EXPECT_EQ(properties.value("view").toString(), "map_page");
     EXPECT_EQ(context.value("button").toString(), "wrong");
+}
+
+TEST_F(AnalyticsTest, AutoTourCompletesOnceAfterEveryDistinctStop)
+{
+    PastViewer::Analytics analytics("test-project-token", host);
+    analytics.SetTestEnv(true);
+    analytics.SetConsentGranted(true);
+    analytics.StartAutoTour(3);
+    EXPECT_EQ(ReceiveEvent("auto_tour_started").value("stop_count").toInt(), 3);
+    for (int stop : { 3, 1, 3, 0, 4 })
+        analytics.VisitAutoTourStop(stop);
+    EXPECT_FALSE(server.waitForNewConnection(50));
+
+    analytics.VisitAutoTourStop(2);
+    const auto completed = ReceiveEvent("auto_tour_completed");
+    EXPECT_EQ(completed.value("visited_stops").toInt(), 3);
+    EXPECT_EQ(completed.value("total_stops").toInt(), 3);
+    analytics.VisitAutoTourStop(2);
+    analytics.ExitAutoTour();
+    EXPECT_FALSE(server.waitForNewConnection(50));
+}
+
+TEST_F(AnalyticsTest, AutoTourExitReportsProgressOnceAndResetsForNextWalk)
+{
+    PastViewer::Analytics analytics("test-project-token", host);
+    analytics.SetTestEnv(true);
+    analytics.SetConsentGranted(true);
+    for (int visited : { 1, 0 })
+    {
+        analytics.StartAutoTour(5);
+        ReceiveEvent("auto_tour_started");
+        if (visited)
+        {
+            analytics.VisitAutoTourStop(5);
+            analytics.VisitAutoTourStop(5);
+        }
+        analytics.ExitAutoTour();
+        const auto exited = ReceiveEvent("auto_tour_exited");
+        EXPECT_EQ(exited.value("visited_stops").toInt(-1), visited);
+        EXPECT_EQ(exited.value("total_stops").toInt(), 5);
+        analytics.ExitAutoTour();
+        EXPECT_FALSE(server.waitForNewConnection(50));
+    }
+}
+
+TEST_F(AnalyticsTest, AutoTourProgressDoesNotSurviveConsentChanges)
+{
+    PastViewer::Analytics analytics("test-project-token", host);
+    analytics.SetTestEnv(true);
+    analytics.SetConsentGranted(false);
+    analytics.StartAutoTour(2);
+    analytics.SetConsentGranted(true);
+    analytics.ExitAutoTour();
+    EXPECT_FALSE(server.waitForNewConnection(50));
+
+    analytics.StartAutoTour(2);
+    ReceiveEvent("auto_tour_started");
+    analytics.VisitAutoTourStop(1);
+    analytics.SetConsentGranted(false);
+    analytics.SetConsentGranted(true);
+    analytics.VisitAutoTourStop(2);
+    analytics.ExitAutoTour();
+    EXPECT_FALSE(server.waitForNewConnection(50));
 }
 
 TEST_F(AnalyticsTest, UnlockClicksHaveDistinctAttemptIdsEvenWhenNativeCheckoutIsUnavailable)

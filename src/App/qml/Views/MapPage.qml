@@ -85,8 +85,10 @@ Item {
 
         if (mode === GuiController.MapMode.DisplayTour)
             showTourPath()
-        else
+        else {
+            Analytics.ExitAutoTour()
             hideTourPath()
+        }
 
         displayTourOnboardingID.currentIndex = 0
         updateOnboarding()

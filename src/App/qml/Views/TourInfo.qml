@@ -198,8 +198,9 @@ BasePage {
                 if (!TourController.IsTourValid(rootID.tour))
                     return
 
+                Analytics.ExitAutoTour()
                 if (rootID.generated)
-                    Analytics.Track("auto_tour_started", { stop_count: rootID.tour.stopCount })
+                    Analytics.StartAutoTour(rootID.tour.stopCount)
                 TourController.currentTour = rootID.tour
                 mainWindowID.toMainPage()
                 GuiController.ChangeMapMode(GuiController.MapMode.DisplayTour)

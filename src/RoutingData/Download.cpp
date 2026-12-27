@@ -263,9 +263,9 @@ void ValidateBranch(std::span<const uint32_t> slots, size_t tip, geodesk::ZoomLe
 {
     const auto step = levels.skippedAfterLevel(zoom) + 1;
     ValidateOrThrow(step > 0 && step <= 3 && tip + 2 < slots.size(), "Invalid GOL tile index branch");
-    const auto maskBits = 1 << (step * 2);
+    const auto maskBits = 1u << (static_cast<unsigned>(step) * 2u);
     const auto mask = qFromLittleEndian<uint64_t>(&slots[tip + 1]);
-    const auto count = static_cast<size_t>(std::popcount(mask & (UINT64_MAX >> (64 - maskBits))));
+    const auto count = static_cast<size_t>(std::popcount(mask & (UINT64_MAX >> (64u - maskBits))));
     const auto first = tip + (maskBits == 64 ? 3 : 2);
     ValidateOrThrow(first + count <= slots.size() && count <= remaining, "GOL child entries exceed tile index bounds");
     remaining -= count;
@@ -274,7 +274,9 @@ void ValidateBranch(std::span<const uint32_t> slots, size_t tip, geodesk::ZoomLe
         const geodesk::TileIndexEntry entry(slots[i]);
         if (entry.status() == geodesk::TileIndexEntry::CHILD_TILE_PTR)
         {
-            const auto next = static_cast<int64_t>(i) + (static_cast<int32_t>(slots[i]) >> 2);
+            // Clear the status bits before converting the signed byte offset to slots.
+            const auto offset = static_cast<int32_t>(slots[i] & ~3u);
+            const auto next = static_cast<int64_t>(i) + offset / 4;
             ValidateOrThrow(next > 0 && next < std::ssize(slots), "GOL child pointer outside tile index");
             ValidateBranch(slots, static_cast<size_t>(next), levels, zoom + step, remaining);
         }
@@ -298,7 +300,7 @@ geodesk::FeatureStore::Settings ReadSettings(const GolHeaderView & header)
     const ZoomLevels levels(settings.zoomLevels);
     // GeoDesk requires zoom level 0 and allows at most two consecutive skipped levels.
     levels.check();
-    ValidateOrThrow(levels.count() > 1 && settings.zoomLevels < (1 << 13), "Unsupported GOL zoom levels");
+    ValidateOrThrow(levels.count() > 1 && settings.zoomLevels < (1u << 13u), "Unsupported GOL zoom levels");
     return settings;
 }
 

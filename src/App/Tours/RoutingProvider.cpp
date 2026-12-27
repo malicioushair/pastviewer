@@ -1,4 +1,5 @@
 #include <chrono>
+#include <exception>
 #include <functional>
 #include <mutex>
 #include <sstream>
@@ -111,7 +112,7 @@ Result<std::vector<Leg>> ParseLegs(const QJsonObject & response)
     return legs;
 }
 
-struct CancellationException {};
+struct CancellationException : std::exception {};
 
 Walk Calculate(const QString & tileExtract, const AutoTourOptions & options, std::vector<Candidate> & candidates, const QFuture<void> & future)
 {

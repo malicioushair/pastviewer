@@ -61,19 +61,23 @@ QVariant AutoTourController::GetGeneratedTour() const
     return m_impl->tour;
 }
 
-void AutoTourController::Cancel()
+void AutoTourController::Cancel(const QString & reason)
 {
+    const bool pending = m_impl->state == SelectingCandidates || m_impl->state == CalculatingRoute;
+    const auto elapsed = pending ? static_cast<int>(m_impl->timer.elapsed()) : 0;
     ++m_impl->request;
     m_impl->routing.Cancel();
     m_impl->error.clear();
     m_impl->tour.clear();
     m_impl->state = Idle;
     emit StateChanged();
+    if (pending)
+        emit generationCancelled(reason.isEmpty() ? QStringLiteral("other") : reason, elapsed);
 }
 
 void AutoTourController::Generate(const QGeoCoordinate & start)
 {
-    Cancel();
+    Cancel("replaced");
     m_impl->timer.start();
     m_impl->state = SelectingCandidates;
     emit StateChanged();
