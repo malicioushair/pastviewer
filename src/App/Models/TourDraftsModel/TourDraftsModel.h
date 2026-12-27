@@ -56,6 +56,7 @@ public: // QAbstractListModel
 
 public:
     void Update();
+    static std::vector<Tours::Tour> ReadDrafts(const QString & directory);
     std::vector<Tours::Tour> GetTourDrafts() const;
     void AddTour(const Tours::Tour & tour);
     QVariantList GetPlacedStopMarkers() const;

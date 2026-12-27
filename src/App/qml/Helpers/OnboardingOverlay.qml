@@ -15,6 +15,7 @@ Item {
     property int currentIndex: 0
     property bool centered: false
     property bool topped: false
+    property int topInset: 70
 
     // Array of { target: Item, stepIndex: int } — when currentIndex === stepIndex, cut a hole to highlight target
     property var highlightSteps: []
@@ -32,13 +33,16 @@ Item {
     readonly property Item _currentHighlightTarget: _highlightTargetForCurrentStep()
     readonly property bool _showHighlight: _currentHighlightTarget && _currentHighlightTarget.parent
     readonly property rect _holeRect: {
+        if (!_showHighlight)
+            return Qt.rect(0, 0, 0, 0)
+
+        // mapFromItem alone doesn't track movement of a Flickable's content or layout ancestors.
+        for (let item = _currentHighlightTarget; item && item !== rootID.parent; item = item.parent) {
+            void item.x
+            void item.y
+        }
         const coords = rootID.parent.mapFromItem(_currentHighlightTarget, 0, 0)
-        return _showHighlight
-        ? Qt.rect(coords.x,
-                  coords.y,
-                  _currentHighlightTarget.width,
-                  _currentHighlightTarget.height)
-        : Qt.rect(0, 0, 0, 0)
+        return Qt.rect(coords.x, coords.y, _currentHighlightTarget.width, _currentHighlightTarget.height)
     }
 
     // Whether the overlay is currently active. When false, it is hidden and does not block input.
@@ -107,7 +111,7 @@ Item {
                 }
                 PropertyChanges {
                     target: cardID
-                    anchors.topMargin: 70
+                    anchors.topMargin: rootID.topInset
                 }
             }
         ]

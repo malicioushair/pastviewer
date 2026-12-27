@@ -12,10 +12,12 @@
 #include <QMetaProperty>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QTemporaryDir>
 
 #include <gtest/gtest.h>
 
 #include "App/Tours/DisplayTours.h"
+#include "App/Utils/JsonHelpers.h"
 
 #define private public
 #include "App/Models/AvailableToursModel/AvailableToursModel.h"
@@ -259,3 +261,73 @@ TEST_F(StopAudio, EmptyStringBecomesEmptyAudioUrl)
     ASSERT_NE(stop, nullptr);
     EXPECT_EQ(StopAudioUrl(*stop).toStdString(), std::string());
 }
+
+#ifdef QT_DEBUG
+TEST_F(StopAudio, DraftPreviewSurvivesCatalogRefreshAndReloadsLocalChanges)
+{
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    const auto path = dir.filePath("preview_draft.json");
+    const auto audio = QUrl::fromLocalFile(dir.filePath("stop 1.mp3"));
+    const auto photo = QUrl::fromLocalFile(dir.filePath("stop 1.jpg"));
+    const QJsonObject stop {
+        { "title",           "First"                         },
+        { "coords",          "55.75, 37.6"                   },
+        { "localAudioPath",  audio.toString()                },
+        { "localImagePaths", QJsonArray { photo.toString() } },
+    };
+    QJsonObject draft {
+        { "id",             16                                                                },
+        { "title",          "Moscow"                                                          },
+        { "lang",           "ru"                                                              },
+        { "distance",       1682.8                                                            },
+        { "localImagePath", photo.toString()                                                  },
+        { "path",           QJsonArray { "55.75, 37.6", "55.76, 37.59" }                      },
+        { "stops",          QJsonArray { stop, QJsonObject { { "coords", "55.76, 37.59" } } } },
+    };
+    ASSERT_TRUE(JsonHelpers::SaveJson(QJsonDocument(draft), path));
+    ASSERT_TRUE(JsonHelpers::SaveJson(QJsonDocument(QJsonObject {
+                                          { "id", 17 }
+    }),
+        dir.filePath("empty_draft.json")));
+
+    AvailableToursModel model;
+    QObject::disconnect(&model.m_impl->networkManager, nullptr, &model, nullptr);
+    model.LoadDraftPreviews(dir.path());
+    ASSERT_EQ(model.rowCount(), 1);
+    const auto first = model.index(0);
+    EXPECT_TRUE(first.data(AvailableToursModel::IsDraft).toBool());
+    const auto preview = first.data(AvailableToursModel::TourObj).value<DisplayTour>();
+    EXPECT_EQ(preview.id, "draft_16");
+    EXPECT_FALSE(preview.purchaseInfo.paid);
+    EXPECT_EQ(preview.distance, 1683);
+    EXPECT_EQ(preview.lang, "ru");
+    EXPECT_EQ(preview.imageUrl, photo.toString());
+    EXPECT_EQ(preview.stopCount, 2);
+    ASSERT_EQ(preview.stops.size(), 2);
+    EXPECT_EQ(preview.stops[0].sequenceNumber, 1);
+    EXPECT_EQ(preview.stops[1].sequenceNumber, 2);
+    EXPECT_EQ(preview.stops[0].imageUrls, QStringList { photo.toString() });
+    EXPECT_EQ(QUrl(preview.stops[0].audioUrl), audio);
+    EXPECT_TRUE(preview.stops[1].audioUrl.isEmpty());
+    ASSERT_EQ(preview.tourPath.size(), 2);
+    EXPECT_EQ(preview.tourPath.first(), QGeoCoordinate(55.75, 37.6));
+    EXPECT_EQ(preview.tourPath.last(), preview.stops[1].coords);
+
+    model.OnNetworkReplyFinished(new JsonBodyReply(PublishedTourPayload(), &model));
+    ASSERT_EQ(model.rowCount(), 2);
+    EXPECT_TRUE(model.index(0).data(AvailableToursModel::IsDraft).toBool());
+    EXPECT_FALSE(model.index(1).data(AvailableToursModel::IsDraft).toBool());
+    EXPECT_EQ(model.index(1).data(AvailableToursModel::Title).toString(), "Canal Walk");
+    draft["title"] = "Edited";
+    ASSERT_TRUE(JsonHelpers::SaveJson(QJsonDocument(draft), path));
+    model.LoadDraftPreviews(dir.path());
+    ASSERT_EQ(model.rowCount(), 2);
+    EXPECT_EQ(model.index(0).data(AvailableToursModel::Title).toString(), "Edited");
+    model.OnNetworkReplyFinished(new JsonBodyReply(R"({"items":[]})", &model));
+    EXPECT_EQ(model.rowCount(), 1);
+    ASSERT_TRUE(QFile::remove(path));
+    model.LoadDraftPreviews(dir.path());
+    EXPECT_EQ(model.rowCount(), 0);
+}
+#endif

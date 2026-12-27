@@ -17,6 +17,10 @@
 
 #include "App/Tours/DisplayTours.h"
 
+#ifdef QT_DEBUG
+    #include "App/Models/TourDraftsModel/TourDraftsModel.h"
+#endif
+
 namespace {
 constexpr auto URL = "https://pastviewer.com/api/v1/tours";
 }
@@ -61,6 +65,7 @@ void AvailableToursModel::OnNetworkReplyFinished(QNetworkReply * reply)
     const auto root = jsonDoc.object();
     const auto items = root.value("items").toArray();
     // The model is yet small, we can afford to reload it for now
+    beginResetModel();
     m_impl->tours.clear();
     for (const auto & item : items)
     {
@@ -110,7 +115,6 @@ void AvailableToursModel::OnNetworkReplyFinished(QNetworkReply * reply)
         });
 
         const auto purchaseInfoObj = itemObj.value("purchase").toObject();
-        beginResetModel();
         m_impl->tours.push_back({
             .id = itemObj.value("id").toString(),
             .title = itemObj.value("title").toString(),
@@ -127,9 +131,46 @@ void AvailableToursModel::OnNetworkReplyFinished(QNetworkReply * reply)
                              },
             .tourPath = tourPath
         });
-        endResetModel();
     }
+    endResetModel();
 }
+
+#ifdef QT_DEBUG
+void AvailableToursModel::LoadDraftPreviews(const QString & directory)
+{
+    QList<DisplayTour> previews;
+    for (const auto & draft : TourDraftsModel::ReadDrafts(directory))
+    {
+        if (draft.stops.isEmpty())
+            continue;
+
+        DisplayTour preview;
+        preview.id = QStringLiteral("draft_%1").arg(draft.id);
+        preview.title = draft.title;
+        preview.description = draft.description;
+        preview.imageUrl = draft.localImagePath.toString();
+        preview.tourPath = draft.tourPath;
+        preview.distance = qRound(draft.distance);
+        preview.lang = draft.lang;
+        for (const auto & stop : draft.stops)
+        {
+            DisplayTourStop item;
+            item.sequenceNumber = ++preview.stopCount;
+            item.title = stop.title;
+            item.description = stop.description;
+            item.coords = stop.coords;
+            item.audioUrl = stop.localAudioPath.toString();
+            for (const auto & url : stop.localImagePaths)
+                item.imageUrls.append(url.toString());
+            preview.stops.append(std::move(item));
+        }
+        previews.append(std::move(preview));
+    }
+    beginResetModel();
+    m_draftPreviews = std::move(previews);
+    endResetModel();
+}
+#endif
 
 void AvailableToursModel::Update()
 {
@@ -139,16 +180,31 @@ void AvailableToursModel::Update()
 
 int AvailableToursModel::rowCount(const QModelIndex & parent) const
 {
-    return static_cast<int>(m_impl->tours.size());
+    if (parent.isValid())
+        return 0;
+    auto count = static_cast<int>(m_impl->tours.size());
+#ifdef QT_DEBUG
+    count += static_cast<int>(m_draftPreviews.size());
+#endif
+    return count;
 }
 
 QVariant AvailableToursModel::data(const QModelIndex & index, int role) const
 {
-    assert(index.isValid());
+    if (!index.isValid() || index.row() >= rowCount())
+        return {};
 
-    const auto tour = m_impl->tours.at(index.row());
+#ifdef QT_DEBUG
+    const auto isDraft = index.row() < m_draftPreviews.size();
+    const auto & tour = isDraft ? m_draftPreviews.at(index.row()) : m_impl->tours.at(index.row() - m_draftPreviews.size());
+#else
+    constexpr bool isDraft = false;
+    const auto & tour = m_impl->tours.at(index.row());
+#endif
     switch (role)
     {
+        case IsDraft:
+            return isDraft;
         case Title:
             return tour.title;
         case Description:
@@ -186,6 +242,7 @@ QHash<int, QByteArray> AvailableToursModel::roleNames() const
         ROLENAME(Stops),
         ROLENAME(TourObj),
         ROLENAME(Lang),
+        ROLENAME(IsDraft),
     };
 #undef ROLENAME
 }

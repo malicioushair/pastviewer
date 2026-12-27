@@ -174,7 +174,8 @@ Item {
                     InfoLabel {
                         id: distanceInfoID
 
-                        Layout.preferredWidth: parent.width / 2
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
                         Layout.fillHeight: true
 
                         infoText: qsTr("Distance")
@@ -184,7 +185,8 @@ Item {
                     InfoLabel {
                         id: stopsID
 
-                        Layout.preferredWidth: parent.width / 2
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
                         Layout.fillHeight: true
 
                         infoText: qsTr("Stops")

@@ -156,6 +156,9 @@ QList<QGeoCoordinate> TourController::GetTourPath() const
 
 QAbstractListModel * TourController::GetAvailableToursModel() const
 {
+#ifdef QT_DEBUG
+    m_impl->availableToursModel.LoadDraftPreviews(Tours::GetDraftsLocation());
+#endif
     m_impl->availableToursModel.Update();
     return &m_impl->availableToursModel;
 }

@@ -7,7 +7,7 @@ RowLayout {
     Layout.fillWidth: true
     spacing: 8
 
-    required property string helpAnalyticsId
+    property string helpAnalyticsId: ""
     property string description: ""
 
     default property alias contents: contentHost.data

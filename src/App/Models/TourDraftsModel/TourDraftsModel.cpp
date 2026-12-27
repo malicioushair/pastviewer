@@ -234,11 +234,10 @@ QHash<int, QByteArray> TourDraftsModel::roleNames() const
 #undef ROLENAME
 }
 
-void TourDraftsModel::Update()
+std::vector<Tours::Tour> TourDraftsModel::ReadDrafts(const QString & directory)
 {
-    QJsonDocument doc;
-    const auto dirPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/draft_tours";
-    for (const auto & dirEntry : QDirListing(dirPath))
+    std::vector<Tours::Tour> drafts;
+    for (const auto & dirEntry : QDirListing(directory))
     {
         const auto json = JsonHelpers::ReadJson(dirEntry.absoluteFilePath());
         Tours::Tour tour {
@@ -281,6 +280,16 @@ void TourDraftsModel::Update()
                 .coords = QGeoCoordinate(parts.value(0).toDouble(), parts.value(1).toDouble()),
             };
         });
+        if (std::ranges::find(drafts, tour.id, &Tours::Tour::id) == drafts.end())
+            drafts.push_back(std::move(tour));
+    }
+    return drafts;
+}
+
+void TourDraftsModel::Update()
+{
+    for (const auto & tour : ReadDrafts(Tours::GetDraftsLocation()))
+    {
         if (std::ranges::none_of(m_impl->tours, [&](const Tours::Tour & item) { return item.id == tour.id; }))
         {
             const auto row = static_cast<int>(m_impl->tours.size());

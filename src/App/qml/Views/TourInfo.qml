@@ -67,6 +67,15 @@ BasePage {
         completionKey: "TourInfoIntro"
         active: !rootID.generated && !GuiController.IsOnboardingStepCompleted(completionKey)
         topped: currentIndex === 1 || currentIndex === 2
+        topInset: 10
+
+        // Keep the distance and stop count in view while the overlay blocks scrolling.
+        Binding {
+            target: detailsID
+            property: "contentY"
+            when: tourInfoOnboardingID.active && tourInfoOnboardingID.currentIndex === 1
+            value: Math.max(0, detailsID.contentHeight - detailsID.height)
+        }
 
         highlightSteps: [
             { target: tourInfoPanelID.controlsItem, stepIndex: 1 },
@@ -97,91 +106,109 @@ BasePage {
             margins: 10
         }
 
-        FramedImage {
-            id: tourInfoImageID
+        Flickable {
+            id: detailsID
 
-            Layout.preferredHeight: rootID.generated ? Math.min(150, rootID.availableHeight * 0.23) : 300
-            Layout.fillWidth: true
-            Layout.alignment: Qt.AlignHCenter
-
-            source: rootID.tour.imageUrl
-            fillMode: Image.PreserveAspectFit
-            asynchronous: true
-            visible: status === Image.Ready
-        }
-
-        StyledBusyIndicator {
-            Layout.preferredWidth: 80
-            Layout.preferredHeight: 80
-            Layout.alignment: Qt.AlignHCenter
-
-            visible: rootID.generated ? tourInfoImageID.status === Image.Loading : tourInfoImageID.status !== Image.Ready
-        }
-
-        Label {
-            Layout.alignment: Qt.AlignHCenter
-
-            text: rootID.tour.title
-            font.bold: true
-            font.pixelSize: 20
-        }
-
-        Label {
-            Layout.fillWidth: true
-
-            visible: !rootID.generated
-            text: rootID.tour.description
-            wrapMode: Text.WordWrap
-        }
-
-        Label {
-            Layout.fillWidth: true
-
-            visible: rootID.generated
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-            text: qsTr("%1 min · %2 m · %3 stops").arg(Math.ceil(rootID.tour.estimatedSeconds / rootID.secondsPerMinute))
-                .arg(rootID.tour.distance).arg(rootID.tour.stopCount)
-        }
-
-        Label {
-            Layout.alignment: Qt.AlignHCenter
-
-            visible: rootID.generated
-            text: qsTr("Historical photos · %1").arg(rootID.tour.firstYear === rootID.tour.lastYear
-                ? rootID.tour.firstYear : qsTr("%1–%2").arg(rootID.tour.firstYear).arg(rootID.tour.lastYear))
-        }
-
-        ListView {
             Layout.fillWidth: true
             Layout.fillHeight: true
-
-            visible: rootID.generated
+            Layout.minimumHeight: 0
             clip: true
-            model: rootID.generated ? rootID.tour.stops : []
+            contentWidth: width
+            contentHeight: detailsLayoutID.implicitHeight
+            flickableDirection: Flickable.VerticalFlick
+            boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: ScrollBar {}
-            delegate: Label {
-                required property var modelData
 
-                width: ListView.view.width
-                padding: 6
-                textFormat: Text.PlainText
-                wrapMode: Text.WordWrap
-                text: qsTr("%1. %2").arg(modelData.sequenceNumber).arg(modelData.title)
+            ColumnLayout {
+                id: detailsLayoutID
+
+                width: detailsID.width
+                spacing: 10
+
+                FramedImage {
+                    id: tourInfoImageID
+
+                    readonly property real heightLimit: rootID.generated
+                        ? Math.min(150, rootID.availableHeight * 0.23)
+                        : rootID.availableHeight * 0.35
+
+                    Layout.fillWidth: true
+                    Layout.margins: 5
+                    Layout.preferredHeight: sourceSize.width > 0
+                        ? Math.min(heightLimit, width * sourceSize.height / sourceSize.width)
+                        : 0
+
+                    source: rootID.tour.imageUrl
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                    visible: status === Image.Ready
+                }
+
+                StyledBusyIndicator {
+                    Layout.preferredWidth: 80
+                    Layout.preferredHeight: 80
+                    Layout.alignment: Qt.AlignHCenter
+                    visible: tourInfoImageID.status === Image.Loading
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    text: rootID.tour.title
+                    font.bold: true
+                    font.pixelSize: 20
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    visible: !rootID.generated
+                    text: rootID.tour.description
+                    wrapMode: Text.Wrap
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    visible: rootID.generated
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    text: qsTr("%1 min · %2 m · %3 stops").arg(Math.ceil(rootID.tour.estimatedSeconds / rootID.secondsPerMinute))
+                        .arg(rootID.tour.distance).arg(rootID.tour.stopCount)
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    visible: rootID.generated
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    text: qsTr("Historical photos · %1").arg(rootID.tour.firstYear === rootID.tour.lastYear
+                        ? rootID.tour.firstYear : qsTr("%1–%2").arg(rootID.tour.firstYear).arg(rootID.tour.lastYear))
+                }
+
+                Repeater {
+                    model: rootID.generated ? rootID.tour.stops : []
+                    delegate: Label {
+                        required property var modelData
+
+                        Layout.fillWidth: true
+                        padding: 6
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
+                        text: qsTr("%1. %2").arg(modelData.sequenceNumber).arg(modelData.title)
+                    }
+                }
+
+                TourInfoPanel {
+                    id: tourInfoPanelID
+
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 100
+                    mode: GuiController.TourInfoMode.Info
+                    stopCount: rootID.tour.stopCount
+                    distance: rootID.tour.distance
+                    visible: !rootID.generated
+                }
             }
-        }
-
-        TourInfoPanel {
-            id: tourInfoPanelID
-
-            Layout.fillWidth: true
-            Layout.preferredHeight: 100
-
-            mode: GuiController.TourInfoMode.Info
-
-            stopCount: rootID.tour.stopCount
-            distance: rootID.tour.distance
-            visible: !rootID.generated
         }
 
         StyledButton {
@@ -256,8 +283,10 @@ BasePage {
             horizontalAlignment: Text.AlignHCenter
         }
 
-        RowLayout {
+        GridLayout {
             id: purchaseActionsID
+
+            columns: width < 320 ? 1 : 2
 
             Layout.fillWidth: true
             visible: !GuiController.IsDebug() && !rootID.isOwned
@@ -269,7 +298,8 @@ BasePage {
 
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
-                Layout.preferredHeight: 50
+                Layout.preferredHeight: Math.max(50, contentItem.implicitHeight + 12)
+                verticalPadding: 6
 
                 enabled: !rootID.purchasePending
                 text: qsTr("Unlock tour")
@@ -317,7 +347,8 @@ BasePage {
 
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
-                Layout.preferredHeight: 50
+                Layout.preferredHeight: Math.max(50, contentItem.implicitHeight + 12)
+                verticalPadding: 6
 
                 text: qsTr("Restore purchase")
                 reversedColors: true

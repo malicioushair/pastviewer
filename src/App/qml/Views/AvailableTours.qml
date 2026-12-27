@@ -152,7 +152,7 @@ BasePage {
                                 id: purchasedLabelID
                                 anchors.centerIn: parent
 
-                                text: "✓ " + qsTr("available")
+                                text: model.IsDraft ? qsTr("Draft") : "✓ " + qsTr("available")
                                 color: "white"
                                 font.pixelSize: 11
                                 font.bold: true
